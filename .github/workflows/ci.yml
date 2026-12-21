@@ -24,7 +24,9 @@ jobs:
 
       - name: Read the version and find apksigner
         run: |
-          echo "VERSION=$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)" >> "$GITHUB_ENV"
+          # Assigned first: inside echo, a failing jq would not stop the step
+          version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "APKSIGNER=$ANDROID_HOME/build-tools/37.0.0/apksigner" >> "$GITHUB_ENV"
 
       - name: Sign the release APK
