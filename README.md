@@ -29,7 +29,3 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
 The release APK asks for no permissions.
-
-## Font
-
-The date uses Chakra Petch (SIL Open Font License, `app/src/main/assets/chakra-petch-OFL.txt`).

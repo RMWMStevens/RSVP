@@ -23,7 +23,7 @@
             android:id="@+id/date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/chakra_petch_semibold"
+            android:fontFamily="sans-serif-medium"
             android:format12Hour="EEE, d MMM"
             android:format24Hour="EEE, d MMM"
             android:letterSpacing="0.01"
