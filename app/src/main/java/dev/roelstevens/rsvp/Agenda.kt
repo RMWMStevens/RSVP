@@ -1,0 +1,117 @@
+package dev.roelstevens.rsvp
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+// What the widget lists. Plain Kotlin, so unit tests can run it without a phone.
+
+/** How many days after today are listed. */
+const val DAYS_AHEAD = 14L
+
+private const val MAX_EVENTS = 100
+
+/** One occurrence of an event, as the calendar storage has it. */
+data class CalendarEvent(
+    val id: Long,
+    val calendarId: Long,
+    val calendarName: String,
+    val title: String,
+    val color: Int,
+    val begin: Long,
+    /** The first moment after the event. */
+    val end: Long,
+    /** [begin] and [end] of an all-day event are midnights in UTC, whatever the phone's zone. */
+    val allDay: Boolean,
+    val declined: Boolean = false,
+    val cancelled: Boolean = false,
+)
+
+/** An event in the list. [until] is its last day, for an event of several days that has not started. */
+data class AgendaEvent(val event: CalendarEvent, val onNow: Boolean, val until: LocalDate?)
+
+/**
+ * One heading and the events under it. A [pinned] section holds events of several days that are on,
+ * under their date range; any other section is one day, with [lastDay] equal to [firstDay].
+ */
+data class AgendaSection(
+    val firstDay: LocalDate,
+    val lastDay: LocalDate,
+    val pinned: Boolean,
+    val events: List<AgendaEvent>,
+)
+
+/** [nextChange] is the first moment at which the list can look different. */
+data class Agenda(val today: LocalDate, val sections: List<AgendaSection>, val nextChange: Long)
+
+/** An event with its days and its start and end on the phone's clock. */
+private class Placed(
+    val event: CalendarEvent,
+    val firstDay: LocalDate,
+    val lastDay: LocalDate,
+    val start: Long,
+    val end: Long,
+)
+
+private data class Heading(val firstDay: LocalDate, val lastDay: LocalDate, val pinned: Boolean)
+
+private fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+
+private fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+private fun place(event: CalendarEvent, zone: ZoneId): Placed {
+    val storageZone = if (event.allDay) ZoneOffset.UTC else zone
+    val firstDay = dayOf(event.begin, storageZone)
+    // The last moment of the event, so that an end at 00:00 does not count for the next day
+    val lastDay = maxOf(firstDay, dayOf(event.end - 1, storageZone))
+    return if (event.allDay) {
+        Placed(event, firstDay, lastDay, midnight(firstDay, zone), midnight(lastDay.plusDays(1), zone))
+    } else {
+        Placed(event, firstDay, lastDay, event.begin, event.end)
+    }
+}
+
+/** Returns the list at [now]: events of the [picked] calendars that have not ended. */
+fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: ZoneId): Agenda {
+    val today = dayOf(now, zone)
+    val lastListedDay = today.plusDays(DAYS_AHEAD)
+    val open = events
+        .filter { it.calendarId in picked && !it.declined && !it.cancelled }
+        .map { place(it, zone) }
+        .filter { it.end > now }
+
+    fun heading(placed: Placed): Heading {
+        val pinned = placed.lastDay > placed.firstDay && placed.firstDay <= today
+        return Heading(placed.firstDay, if (pinned) placed.lastDay else placed.firstDay, pinned)
+    }
+
+    val order = compareBy<Pair<Heading, Placed>>(
+        { !it.first.pinned },
+        { it.first.firstDay },
+        { it.first.lastDay },
+        { !it.second.event.allDay },
+        { it.second.start },
+    ).thenBy(String.CASE_INSENSITIVE_ORDER) { it.second.event.title }
+
+    val sections = open
+        .filter { it.firstDay <= lastListedDay }
+        .map { heading(it) to it }
+        .sortedWith(order)
+        .take(MAX_EVENTS)
+        .groupBy({ it.first }, { it.second })
+        .map { (heading, placed) ->
+            AgendaSection(
+                heading.firstDay,
+                heading.lastDay,
+                heading.pinned,
+                placed.map {
+                    val until = it.lastDay.takeIf { last -> !heading.pinned && last > it.firstDay }
+                    AgendaEvent(it.event, onNow = it.start <= now, until = until)
+                },
+            )
+        }
+
+    val changes = open.flatMap { listOf(it.start, it.end) } + midnight(today.plusDays(1), zone)
+    return Agenda(today, sections, changes.filter { it > now }.min())
+}
