@@ -66,12 +66,13 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                 Intent(context, CalendarWidgetProvider::class.java).setAction(ACTION_REDRAW),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-            // RTC does not wake the phone: with the screen off the alarm fires when it next wakes
+            // RTC does not wake the phone: with the screen off the alarm fires when it next wakes.
+            // AllowWhileIdle: without it the alarm does not fire in battery saver
             when {
                 at == null -> alarms.cancel(redraw)
-                alarms.canScheduleExactAlarms() -> alarms.setExact(AlarmManager.RTC, at, redraw)
+                alarms.canScheduleExactAlarms() -> alarms.setExactAndAllowWhileIdle(AlarmManager.RTC, at, redraw)
                 // Android 12 lets the user take exact alarms away: then the redraw can come late
-                else -> alarms.set(AlarmManager.RTC, at, redraw)
+                else -> alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, redraw)
             }
         }
     }

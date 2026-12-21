@@ -56,7 +56,8 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        // No reason wanted before and after a refusal: Android no longer shows the question
+        // No reason wanted before and after a refusal: Android no longer shows the question. Also true
+        // when the question was closed without an answer: the settings page works then too
         val notAskedAnymore = requestCode == REQUEST_FROM_BUTTON &&
             grantResults.firstOrNull() == PackageManager.PERMISSION_DENIED &&
             !reasonWanted &&
@@ -82,7 +83,12 @@ class MainActivity : Activity() {
         val picked = pickedCalendars(this)
         val rowHeight = (48 * resources.displayMetrics.density).toInt()
         list.addView(heading(getString(R.string.calendars), android.R.style.TextAppearance_DeviceDefault_Medium))
-        readCalendars(this).groupBy { it.account }.forEach { (account, calendars) ->
+        val all = readCalendars(this)
+        if (all == null) {
+            list.addView(TextView(this).apply { setText(R.string.cannot_read) })
+            return
+        }
+        all.groupBy { it.account }.forEach { (account, calendars) ->
             list.addView(heading(account, android.R.style.TextAppearance_DeviceDefault_Small))
             for (calendar in calendars) {
                 list.addView(

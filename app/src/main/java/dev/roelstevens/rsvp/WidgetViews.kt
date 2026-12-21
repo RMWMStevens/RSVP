@@ -12,9 +12,9 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 
 const val ACTION_OPEN_EVENT = "dev.roelstevens.rsvp.OPEN_EVENT"
@@ -43,14 +43,24 @@ fun drawWidget(context: Context, now: Long, zone: ZoneId): WidgetDrawing {
     if (!hasCalendarAccess(context)) return message(R.string.needs_access, MainActivity::class.java, null)
     val picked = pickedCalendars(context)
     if (picked.isEmpty()) return message(R.string.pick_calendars, MainActivity::class.java, null)
-    val agenda = agenda(readEvents(context, now, zone), picked, now, zone)
+    val events = readEvents(context, now, zone) ?: return message(
+        R.string.cannot_read,
+        MainActivity::class.java,
+        agenda(emptyList(), picked, now, zone).nextChange,
+    )
+    val agenda = agenda(events, picked, now, zone)
     if (agenda.sections.isEmpty()) {
-        return message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)
+        // The IDs of the picked calendars change when their account is added again
+        return if (readCalendars(context)?.none { it.id in picked } == true) {
+            message(R.string.pick_calendars, MainActivity::class.java, agenda.nextChange)
+        } else {
+            message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)
+        }
     }
 
     views.setViewVisibility(R.id.message, View.GONE)
     views.setViewVisibility(R.id.list, View.VISIBLE)
-    views.setRemoteAdapter(R.id.list, AgendaItems(context, agenda, pattern, zone).build())
+    views.setRemoteAdapter(R.id.list, AgendaItems(context, agenda, pattern).build())
     // Mutable, so that each row can fill in its event
     val openEvent = PendingIntent.getActivity(
         context,
@@ -70,11 +80,9 @@ private class AgendaItems(
     private val context: Context,
     private val agenda: Agenda,
     datePattern: String,
-    zone: ZoneId,
 ) {
-    private val dates = SimpleDateFormat(datePattern, context.resources.configuration.locales[0])
+    private val dates = DateTimeFormatter.ofPattern(datePattern, context.resources.configuration.locales[0])
     private val times = DateFormat.getTimeFormat(context)
-    private val dayZone = zone
 
     fun build(): RemoteViews.RemoteCollectionItems {
         val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2)
@@ -90,8 +98,7 @@ private class AgendaItems(
         return items.build()
     }
 
-    private fun date(day: LocalDate): String =
-        dates.format(Date.from(day.atTime(12, 0).atZone(dayZone).toInstant()))
+    private fun date(day: LocalDate): String = day.format(dates)
 
     private fun heading(section: AgendaSection): RemoteViews {
         val text = when {

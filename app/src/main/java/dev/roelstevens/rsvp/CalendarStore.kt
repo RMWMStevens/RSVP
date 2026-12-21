@@ -33,8 +33,11 @@ fun setCalendarPicked(context: Context, id: Long, picked: Boolean) {
     preferences(context).edit().putStringSet(PICKED, ids.map { it.toString() }.toSet()).apply()
 }
 
-/** Returns every calendar on the phone, also hidden and unsynced ones, by account and name. */
-fun readCalendars(context: Context): List<PhoneCalendar> {
+/**
+ * Returns every calendar on the phone, also hidden and unsynced ones, by account and name, or null
+ * when the calendar storage does not answer.
+ */
+fun readCalendars(context: Context): List<PhoneCalendar>? {
     val projection = arrayOf(
         Calendars._ID,
         Calendars.CALENDAR_DISPLAY_NAME,
@@ -43,12 +46,15 @@ fun readCalendars(context: Context): List<PhoneCalendar> {
     )
     return context.query(Calendars.CONTENT_URI, projection) {
         PhoneCalendar(it.getLong(0), it.getString(1).orEmpty(), it.getString(2).orEmpty(), synced = it.getInt(3) == 1)
-    }.sortedWith(compareBy<PhoneCalendar, String>(String.CASE_INSENSITIVE_ORDER) { it.account }
+    }?.sortedWith(compareBy<PhoneCalendar, String>(String.CASE_INSENSITIVE_ORDER) { it.account }
         .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 }
 
-/** Returns the occurrences of all calendars that can belong in the list at [now]. */
-fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent> {
+/**
+ * Returns the occurrences of all calendars that can belong in the list at [now], or null when the
+ * calendar storage does not answer.
+ */
+fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? {
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     // A day of margin on both sides, because all-day events are stored in UTC
     val from = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -87,7 +93,7 @@ fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent> {
     }
 }
 
-private fun <T> Context.query(uri: Uri, projection: Array<String>, row: (Cursor) -> T): List<T> =
+private fun <T> Context.query(uri: Uri, projection: Array<String>, row: (Cursor) -> T): List<T>? =
     contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
         buildList { while (cursor.moveToNext()) add(row(cursor)) }
-    }.orEmpty()
+    }

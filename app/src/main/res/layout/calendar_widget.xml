@@ -70,6 +70,7 @@
             android:id="@+id/message"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@drawable/tap_ripple"
             android:fontFamily="sans-serif-medium"
             android:minHeight="48dp"
             android:paddingStart="18dp"

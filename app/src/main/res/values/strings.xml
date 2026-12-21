@@ -17,6 +17,7 @@
 
     <string name="needs_access">RSVP needs access to your calendars</string>
     <string name="pick_calendars">Pick your calendars</string>
+    <string name="cannot_read">RSVP can\'t read your calendars</string>
     <string name="no_events">No events in the next 14 days</string>
     <string name="allow_access">Allow access</string>
     <string name="calendars">Calendars</string>

@@ -18,7 +18,7 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 ./gradlew installDebug
 ```
 
-The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app and press **Add widget**.
+The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
 
 ## Release
 
