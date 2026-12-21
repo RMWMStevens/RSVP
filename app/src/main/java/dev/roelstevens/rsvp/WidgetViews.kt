@@ -50,8 +50,10 @@ fun drawWidget(context: Context, now: Long, zone: ZoneId): WidgetDrawing {
     )
     val agenda = agenda(events, picked, now, zone)
     if (agenda.sections.isEmpty()) {
+        val calendars = readCalendars(context)
+            ?: return message(R.string.cannot_read, MainActivity::class.java, agenda.nextChange)
         // The IDs of the picked calendars change when their account is added again
-        return if (readCalendars(context)?.none { it.id in picked } == true) {
+        return if (calendars.none { it.id in picked }) {
             message(R.string.pick_calendars, MainActivity::class.java, agenda.nextChange)
         } else {
             message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)

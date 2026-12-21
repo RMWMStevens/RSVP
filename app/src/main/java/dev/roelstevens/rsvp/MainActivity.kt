@@ -56,8 +56,8 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        // No reason wanted before and after a refusal: Android no longer shows the question. Also true
-        // when the question was closed without an answer: the settings page works then too
+        // No reason wanted before and after a refusal: Android no longer shows the question. A question
+        // closed without an answer looks the same here, and opening the settings page is fine then too
         val notAskedAnymore = requestCode == REQUEST_FROM_BUTTON &&
             grantResults.firstOrNull() == PackageManager.PERMISSION_DENIED &&
             !reasonWanted &&
