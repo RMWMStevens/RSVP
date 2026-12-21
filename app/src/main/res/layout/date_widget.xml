@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The root fills the widget; the inner layout keeps the tap area to the date -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        tools:ignore="UselessParent"
+        android:id="@+id/date_tap"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/tap_ripple"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
+
+        <!-- The formats here are for the widget picker; the app sets the phone's own order -->
+        <TextClock
+            android:id="@+id/date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/chakra_petch_semibold"
+            android:format12Hour="EEE, d MMM"
+            android:format24Hour="EEE, d MMM"
+            android:letterSpacing="0.01"
+            android:shadowColor="#D9000000"
+            android:shadowDy="3"
+            android:shadowRadius="8"
+            android:textColor="#FFFFFF"
+            android:textSize="23sp" />
+
+        <!-- Read by TalkBack after the date. The date itself can't carry it: TextClock overwrites its description -->
+        <ImageView
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:contentDescription="@string/opens_google_calendar" />
+    </LinearLayout>
+</FrameLayout>

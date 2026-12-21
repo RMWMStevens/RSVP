@@ -1,0 +1,23 @@
+# Decision records
+
+One page per topic, one record per question that was settled: the question, what was chosen, the other options, and why. A friend who tests the app can read it and say whether they agree, without reading code.
+
+Each record is short but exact: every number, price, date and name stays, and the prose around them goes. It is at most 1,000 characters, from its heading to its last line. It has:
+
+- **Heading:** the question in plain words, on one line, numbered from 1 on its page, in the order the records were added.
+- **Decision:** one sentence: what was chosen, who chose, the date, and where it comes from ("from a note line" or "from the autopilot question").
+- **Alternatives:** one bullet per option, the chosen one first and marked "(chosen)". When the options were not recorded: "Not recorded, to fill in with Roel." When none were weighed: "No other options were weighed: Roel's wish."
+- **Why:** one or two sentences.
+- **Undo:** what changing it later costs, in a few words.
+
+A friend who reviews can add a line `Review: {name} agrees / disagrees / comment` under a record.
+
+Only decisions the project owner made are recorded. The small choices Claude makes alone stay in the feature's note.
+
+Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision. A later decision on the same topic goes into the same page. When a record replaces an earlier one, the old record gets a line `**Replaced by** {link} ({date}): {what changed}.` and the new one `**Replaces** {link}.`
+
+## Pages
+
+| Page | Topic |
+|---|---|
+| [20261208-build-and-release.md](20261208-build-and-release.md) | Language, how the app gets on the phone, app ID, test phone, release key backup, when the build pipeline runs |
