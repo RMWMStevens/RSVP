@@ -19,7 +19,7 @@ class MainActivity : Activity() {
         val addWidget = findViewById<View>(R.id.add_widget)
         addWidget.visibility = if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
         addWidget.setOnClickListener {
-            widgets.requestPinAppWidget(ComponentName(this, DateWidgetProvider::class.java), null, null)
+            widgets.requestPinAppWidget(ComponentName(this, CalendarWidgetProvider::class.java), null, null)
         }
     }
 }

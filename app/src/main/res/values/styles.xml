@@ -4,5 +4,8 @@
     <style name="Theme.Rsvp" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <!-- Dark system bar icons on the light theme: from Android 15 the bars are see-through -->
+        <item name="android:windowLightStatusBar">?android:attr/isLightTheme</item>
+        <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
     </style>
 </resources>

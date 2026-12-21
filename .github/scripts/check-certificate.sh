@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: check-certificate.sh {apk} {sha256}
 # Fails unless the APK is signed with the certificate that has this SHA-256 fingerprint.
-# APKSIGNER overrides the path of apksigner (on Windows it is apksigner.bat).
+# Set APKSIGNER to the path of apksigner (on Windows it is apksigner.bat).
 set -euo pipefail
 
 apk=$1
@@ -12,8 +12,7 @@ if [ -z "$expected" ]; then
     exit 1
 fi
 
-apksigner=${APKSIGNER:-${ANDROID_HOME:?set ANDROID_HOME or APKSIGNER}/build-tools/37.0.0/apksigner}
-actual=$("$apksigner" verify --print-certs "$apk" | tr -d '\r' | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)
+actual=$("${APKSIGNER:?set APKSIGNER to the path of apksigner}" verify --print-certs "$apk" | tr -d '\r' | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)
 
 if [ "$actual" != "$expected" ]; then
     printf 'Wrong certificate on %s\n expected: %s\n found:    %s\n' "$apk" "$expected" "$actual" >&2

@@ -10,7 +10,7 @@ Needs JDK 21 and the Android SDK (platform 37.0, build-tools 37.0.0). Point `JAV
 ./gradlew build
 ```
 
-This runs the unit tests and Android lint and builds both variants. Every Kotlin and lint warning fails it.
+This runs the unit tests and Android lint and builds both variants. A Kotlin or lint warning fails it; the lint checks for newer versions of Gradle and libraries are off.
 
 ## Test on a phone
 
@@ -22,7 +22,7 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 
 ## Release
 
-`.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. It has never run. Before the first run it needs:
+`.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. The first run needs:
 
 - the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded;
 - the secret `RSVP_KEYSTORE_PASSWORD`;

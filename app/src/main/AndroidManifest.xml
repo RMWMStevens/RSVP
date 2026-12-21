@@ -25,7 +25,7 @@
             android:theme="@android:style/Theme.NoDisplay" />
 
         <receiver
-            android:name=".DateWidgetProvider"
+            android:name=".CalendarWidgetProvider"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -33,7 +33,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/date_widget_info" />
+                android:resource="@xml/calendar_widget_info" />
         </receiver>
     </application>
 </manifest>

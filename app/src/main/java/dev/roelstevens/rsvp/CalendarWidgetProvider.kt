@@ -10,7 +10,7 @@ import android.text.format.DateFormat
 import android.widget.RemoteViews
 
 /** The widget: today's date. The home screen keeps the date current by itself (TextClock). */
-class DateWidgetProvider : AppWidgetProvider() {
+class CalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -29,7 +29,7 @@ class DateWidgetProvider : AppWidgetProvider() {
             Intent(context, OpenCalendarActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val views = RemoteViews(context.packageName, R.layout.date_widget).apply {
+        val views = RemoteViews(context.packageName, R.layout.calendar_widget).apply {
             setCharSequence(R.id.date, "setFormat12Hour", pattern)
             setCharSequence(R.id.date, "setFormat24Hour", pattern)
             setOnClickPendingIntent(R.id.date_tap, openCalendar)
