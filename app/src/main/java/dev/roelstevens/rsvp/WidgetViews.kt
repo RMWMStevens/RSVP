@@ -605,8 +605,10 @@ private class WidgetPainter(
 
     /** Returns [label] in dark text on the style's colour. */
     private fun filledLabel(label: String): CharSequence {
-        // Non-breaking spaces keep the label in one piece, with its padding
-        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
+        // Non-breaking spaces keep the label in one piece, with its padding. A narrow row with large text can be
+        // too short for one piece, so there it breaks between its words, not inside one
+        val inside = if (size.narrow) ' ' else '\u00A0'
+        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', inside)).append('\u00A0')
         listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(NOW_TEXT), RelativeSizeSpan(0.9f))
             .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
