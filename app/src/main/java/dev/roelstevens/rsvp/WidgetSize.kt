@@ -21,3 +21,6 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
     widthDp = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP,
     low = heightDp > 0 && heightDp < 155 + 45 * textScale,
 )
+
+/** Returns how many lines a location gets at [textScale]: with large text, one line shows little of it. */
+fun locationLines(textScale: Float): Int = if (textScale >= 1.3f) 2 else 1

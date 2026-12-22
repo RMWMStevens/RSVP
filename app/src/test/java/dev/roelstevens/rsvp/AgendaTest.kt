@@ -259,6 +259,27 @@ class AgendaTest {
     }
 
     @Test
+    fun locationText_lineBreaks_becomeCommas() {
+        assertEquals("Cafe, Voorbeeldstraat 1, Nergenshuizen", locationText(" Cafe,\r\nVoorbeeldstraat 1\n\nNergenshuizen "))
+    }
+
+    @Test
+    fun locationText_emptyOrSpaces_isNone() {
+        assertNull(locationText(null))
+        assertNull(locationText(""))
+        assertNull(locationText("  \n "))
+    }
+
+    @Test
+    fun rowDescription_reads_locationAfterTheLabelAndBeforeTheCalendar() {
+        assertEquals(
+            "Title, 12:00, Now, Shed, Work, opens",
+            rowDescription("Title", "12:00", "Now", "Shed", "Work", "opens"),
+        )
+        assertEquals("Title, 12:00, Work, opens", rowDescription("Title", "12:00", null, null, "Work", "opens"))
+    }
+
+    @Test
     fun agenda_noEvents_isEmptyAndChangesAtMidnight() {
         val result = build()
 

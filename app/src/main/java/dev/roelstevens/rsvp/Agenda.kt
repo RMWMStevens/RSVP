@@ -31,7 +31,24 @@ data class CalendarEvent(
     val allDay: Boolean,
     val declined: Boolean = false,
     val cancelled: Boolean = false,
+    /** On one line, see [locationText]. Null when the event has none. */
+    val location: String? = null,
 )
+
+/** Returns a stored location on one line, with ", " for its line breaks, or null when there is none. */
+fun locationText(stored: String?): String? =
+    stored.orEmpty().lines().map { it.trim().trimEnd(',') }.filter { it.isNotEmpty() }.joinToString(", ")
+        .ifEmpty { null }
+
+/** Returns what TalkBack reads for an event's row. */
+fun rowDescription(
+    title: String,
+    time: String,
+    label: String?,
+    location: String?,
+    calendar: String,
+    opens: String,
+): String = listOfNotNull(title, time, label, location, calendar, opens).joinToString(", ")
 
 /**
  * An event in the list. [until] is its last day, for an event of several days that has not started.

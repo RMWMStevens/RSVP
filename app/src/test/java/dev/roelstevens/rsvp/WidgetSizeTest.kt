@@ -20,6 +20,12 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun `a location gets a second line from 130 percent text`() {
+        assertEquals(1, locationLines(1.29f))
+        assertEquals(2, locationLines(1.3f))
+    }
+
+    @Test
     fun `a home screen that tells no size gets the header and 250 dp`() {
         assertEquals(WidgetSize(widthDp = 250, low = false), widgetSize(0, 0, 1f))
     }

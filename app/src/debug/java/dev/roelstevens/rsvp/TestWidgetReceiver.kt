@@ -71,13 +71,21 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     private fun at(day: Long, hour: Int, minute: Int = 0): Long =
         today.plusDays(day).atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()
 
-    private fun timed(title: String, color: Int, begin: Long, end: Long) =
-        CalendarEvent(++nextId, 1, "Made up", title, color, begin, end, allDay = false)
+    private fun timed(title: String, color: Int, begin: Long, end: Long, location: String? = null) =
+        CalendarEvent(++nextId, 1, "Made up", title, color, begin, end, allDay = false, location = location)
 
     /** An all-day event from day [first] to day [last], stored in UTC with an exclusive end. */
-    private fun allDay(title: String, color: Int, first: Long, last: Long = first): CalendarEvent {
+    private fun allDay(
+        title: String,
+        color: Int,
+        first: Long,
+        last: Long = first,
+        location: String? = null,
+    ): CalendarEvent {
         fun utc(day: Long) = today.plusDays(day).toEpochDay() * 86_400_000
-        return CalendarEvent(++nextId, 1, "Made up", title, color, utc(first), utc(last + 1), allDay = true)
+        return CalendarEvent(
+            ++nextId, 1, "Made up", title, color, utc(first), utc(last + 1), allDay = true, location = location,
+        )
     }
 
     private fun content(events: List<CalendarEvent>) =
@@ -85,10 +93,13 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
 
     fun mockup() = content(
         listOf(
-            allDay("Wegwerkzaamheden A2", green, -29, 3),
+            allDay("Wegwerkzaamheden A2", green, -29, 3, location = "Knooppunt Voorbeeld"),
             timed("Sterren kijken", lilac, at(-1, 23), at(1, 1)),
-            timed("Pizza-avond", blue, now - 3_600_000, now + 5_400_000),
-            allDay("Klusdag plafond", red, 1),
+            timed(
+                "Pizza-avond", blue, now - 3_600_000, now + 5_400_000,
+                location = "Proeflokaal De Verzonnen Haven, Voorbeeldstraat 123, 1234 AB Nergenshuizen, Nederland",
+            ),
+            allDay("Klusdag plafond", red, 1, location = "Schuur"),
             allDay("Vrije dag", red, 1),
             timed("Wandelen", blue, at(1, 8, 30), at(1, 10)),
             timed("Conferentie", grey, at(2, 7), at(2, 17)),

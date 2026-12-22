@@ -89,6 +89,7 @@ fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? 
         Instances.ALL_DAY,
         Instances.SELF_ATTENDEE_STATUS,
         Instances.STATUS,
+        Instances.EVENT_LOCATION,
     )
     return context.query(uri, projection) {
         CalendarEvent(
@@ -103,6 +104,7 @@ fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? 
             declined = it.getInt(8) == Attendees.ATTENDEE_STATUS_DECLINED,
             // An empty status reads as 0, which means tentative, not cancelled
             cancelled = it.getInt(9) == Events.STATUS_CANCELED,
+            location = locationText(it.getString(10)),
         )
     }
 }
