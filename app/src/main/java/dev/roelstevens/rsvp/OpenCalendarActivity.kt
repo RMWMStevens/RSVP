@@ -25,14 +25,14 @@ class OpenCalendarActivity : Activity() {
             Intent(Intent.ACTION_VIEW, Uri.parse(calendarTimeUri(time)))
         }
         link.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (!opened(Intent(link).setPackage("com.google.android.calendar")) && !opened(link)) {
+        if (!open(Intent(link).setPackage("com.google.android.calendar")) && !open(link)) {
             Toast.makeText(this, R.string.no_calendar_app, Toast.LENGTH_LONG).show()
         }
         finish()
     }
 
-    /** Returns whether an app opened [link]. */
-    private fun opened(link: Intent): Boolean = try {
+    /** Opens [link] in an app that can. Returns false when there is none. */
+    private fun open(link: Intent): Boolean = try {
         startActivity(link)
         true
     } catch (missing: ActivityNotFoundException) {
