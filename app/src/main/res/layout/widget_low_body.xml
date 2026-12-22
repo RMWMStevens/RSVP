@@ -11,10 +11,23 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no">
 
-        <ListView
-            android:id="@+id/list"
-            style="@style/WidgetList"
-            android:fadingEdgeLength="8dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:importantForAccessibility="no">
+
+            <ListView
+                android:id="@+id/list"
+                style="@style/WidgetList.Column"
+                android:fadingEdgeLength="8dp" />
+
+            <ListView
+                android:id="@+id/list_right"
+                style="@style/WidgetList.Column"
+                android:fadingEdgeLength="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <include layout="@layout/widget_message" />
     </FrameLayout>

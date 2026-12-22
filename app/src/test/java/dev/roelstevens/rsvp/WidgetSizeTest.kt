@@ -33,12 +33,60 @@ class WidgetSizeTest {
 
     @Test
     fun locationLines_from130PercentText_isTwo() {
-        assertEquals(1, locationLines(1.29f))
-        assertEquals(2, locationLines(1.3f))
+        assertEquals(1, locationLines(1.29f, narrow = false))
+        assertEquals(2, locationLines(1.3f, narrow = false))
     }
 
     @Test
-    fun widgetSize_noSizeTold_hasHeaderAnd250Dp() {
+    fun locationLines_narrowRow_isTwo() {
+        assertEquals(2, locationLines(1f, narrow = true))
+    }
+
+    @Test
+    fun header_under200DpWide_isGone() {
+        assertFalse(widgetSize(199, 558, 1f).header)
+        assertTrue(widgetSize(200, 558, 1f).header)
+    }
+
+    @Test
+    fun header_lowWidget_isGone() {
+        assertFalse(widgetSize(364, 102, 1f).header)
+    }
+
+    @Test
+    fun widgetSize_narrowButTall_isNotLow() {
+        // Its rows keep their location and its headings their height
+        assertFalse(widgetSize(177, 558, 1f).low)
+    }
+
+    @Test
+    fun narrow_under220Dp_isTrue() {
+        assertTrue(widgetSize(219, 558, 1f).narrow)
+        assertFalse(widgetSize(220, 558, 1f).narrow)
+    }
+
+    @Test
+    fun twoLists_from600Dp_isTrue() {
+        assertFalse(widgetSize(599, 558, 1f).twoLists)
+        assertTrue(widgetSize(600, 558, 1f).twoLists)
+    }
+
+    @Test
+    fun needDrawingEach_sizesThatDrawTheSame_isFalse() {
+        assertFalse(needDrawingEach(emptyList()))
+        assertFalse(needDrawingEach(listOf(widgetSize(364, 558, 1f), widgetSize(560, 300, 1f))))
+    }
+
+    @Test
+    fun needDrawingEach_uprightAndTurnedThatDiffer_isTrue() {
+        // Each pair differs in one thing: two lists, the header for its height, the narrow rows
+        assertTrue(needDrawingEach(listOf(widgetSize(560, 558, 1f), widgetSize(900, 558, 1f))))
+        assertTrue(needDrawingEach(listOf(widgetSize(364, 558, 1f), widgetSize(364, 102, 1f))))
+        assertTrue(needDrawingEach(listOf(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f))))
+    }
+
+    @Test
+    fun widgetSize_noSizeTold_isNotLowAnd250Dp() {
         assertEquals(WidgetSize(widthDp = 250, low = false), widgetSize(0, 0, 1f))
     }
 }

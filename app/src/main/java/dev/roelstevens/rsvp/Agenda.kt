@@ -82,6 +82,32 @@ fun lineLabel(item: AgendaEvent): LineLabel = when {
     else -> LineLabel.START
 }
 
+/** What an event's row shows for its time: [time], then [label] on the style's colour. Each can be null. */
+data class RowTime(val time: String?, val label: String?)
+
+/**
+ * Returns what the "Automatic" time setting shows. [time] is the event's full time, [label] its time left or
+ * "Now" when it is on. A [narrow] row shows only the time left of an event that has one. A row of [oneLine]
+ * shows one thing: [allDay], the time left or [start].
+ */
+fun rowTime(
+    item: AgendaEvent,
+    time: String,
+    start: String,
+    allDay: String,
+    label: String?,
+    narrow: Boolean,
+    oneLine: Boolean,
+): RowTime = when {
+    oneLine -> when (lineLabel(item)) {
+        LineLabel.ALL_DAY -> RowTime(allDay, null)
+        LineLabel.TIME_LEFT -> RowTime(null, label)
+        LineLabel.START -> RowTime(start, null)
+    }
+    narrow && item.minutesLeft != null -> RowTime(null, label)
+    else -> RowTime(time, label)
+}
+
 /** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */
 fun timeLeftText(minutes: Int, underAnHour: String, fromAnHour: String): String =
     if (minutes < 60) underAnHour.format(minutes) else fromAnHour.format(minutes / 60, minutes % 60)
@@ -96,6 +122,17 @@ data class AgendaSection(
     val pinned: Boolean,
     val events: List<AgendaEvent>,
 )
+
+/**
+ * Splits [sections] for the two lists of a wide widget: the pinned ones and the first day with events on the
+ * left, every later day on the right.
+ */
+fun twoLists(sections: List<AgendaSection>): Pair<List<AgendaSection>, List<AgendaSection>> {
+    // Pinned sections come first
+    val firstDay = sections.indexOfFirst { !it.pinned }
+    val left = if (firstDay < 0) sections.size else firstDay + 1
+    return sections.take(left) to sections.drop(left)
+}
 
 /** [nextChange] is the first moment at which the list can look different. */
 data class Agenda(val today: LocalDate, val sections: List<AgendaSection>, val nextChange: Long)

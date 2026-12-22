@@ -24,6 +24,12 @@
         <item name="android:scrollbars">none</item>
     </style>
 
+    <!-- One of the two places for a list: alone it takes the whole width -->
+    <style name="WidgetList.Column">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
     <!-- The rows of the widgets' previews in the widget list -->
     <style name="PreviewCard">
         <item name="android:layout_width">match_parent</item>
@@ -73,8 +79,18 @@
     <!-- The two themes of the widget's layouts: below 65% background text has a shadow -->
     <style name="WidgetShadow">
         <item name="widgetShadow">#D9000000</item>
+        <item name="widgetHyphenation">0</item>
     </style>
     <style name="WidgetPlain">
         <item name="widgetShadow">#00000000</item>
+        <item name="widgetHyphenation">0</item>
+    </style>
+
+    <!-- The same for a narrow row, where a word too long for one line breaks with a hyphen (1 is normal) -->
+    <style name="WidgetShadow.Narrow">
+        <item name="widgetHyphenation">1</item>
+    </style>
+    <style name="WidgetPlain.Narrow">
+        <item name="widgetHyphenation">1</item>
     </style>
 </resources>

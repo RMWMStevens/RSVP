@@ -4,13 +4,22 @@ A home screen calendar widget for Android 12 and newer. It shows today's date an
 
 ## Size
 
-A new widget is 4 x 5 cells. It can be resized down to one row and three columns, and up to the whole page. A widget lower than `155 + 45 x text scale` dp (200 dp at normal text) leaves out the date and the refresh button, so that the list takes all of it (`WidgetSize.kt`).
+A new widget is 4 x 5 cells. It can be resized down to one row and two columns, and up to the whole page. The layout follows its size in dp, not its number of cells (`WidgetSize.kt`):
+
+| Size | What changes |
+|---|---|
+| under 200 dp wide | no date and no refresh button |
+| under 220 dp wide | narrow rows: less padding, an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
+| from 600 dp wide | two lists: what is on and the first day left, later days right |
+| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, no refresh button, no location |
+
+On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, each update holds a drawing for each layout those sizes need, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 
 A second widget with only what is on or still to come today, one line per event: "All day", the time left or the start time, then the title. It has no date, refresh button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
-A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines. It follows the same style and background, and redraws together with the first widget. Add it with **Add today widget** in the app.
+A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It follows the same style and background, and redraws together with the first widget. Add it with **Add today widget** in the app.
 
 ## Look
 

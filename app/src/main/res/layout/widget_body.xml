@@ -124,9 +124,7 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <ListView
-                android:id="@+id/list"
-                style="@style/WidgetList" />
+            <include layout="@layout/widget_lists" />
 
             <include layout="@layout/widget_message" />
         </FrameLayout>
