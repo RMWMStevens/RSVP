@@ -24,3 +24,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261208-event-list.md](20261208-event-list.md) | Which calendars show, declined events, events of several days, today and ended events |
 | [20261208-look.md](20261208-look.md) | The styles, the background, soft edges, which styles get built |
 | [20261208-taps-and-refresh.md](20261208-taps-and-refresh.md) | What a tap does, the time left of an event that is on, what the refresh button does |
+| [20261208-widget-size.md](20261208-widget-size.md) | How wide the widget is |
