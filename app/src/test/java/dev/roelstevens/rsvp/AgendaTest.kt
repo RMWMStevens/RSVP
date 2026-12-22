@@ -1,0 +1,206 @@
+package dev.roelstevens.rsvp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+class AgendaTest {
+
+    private val zone = ZoneId.of("Europe/Amsterdam")
+    private val today = LocalDate.parse("2026-12-22")
+    private val noon = at("2026-12-22T12:00")
+    private var nextId = 0L
+
+    private fun at(time: String): Long = LocalDateTime.parse(time).atZone(zone).toInstant().toEpochMilli()
+
+    private fun timed(title: String, begin: String, end: String, calendar: Long = 1) =
+        CalendarEvent(++nextId, calendar, "Calendar $calendar", title, 0, at(begin), at(end), allDay = false)
+
+    /** An all-day event from [first] to [last], stored in UTC with an exclusive end. */
+    private fun allDay(title: String, first: String, last: String = first): CalendarEvent {
+        fun utc(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        return CalendarEvent(
+            ++nextId, 1, "Calendar 1", title, 0,
+            utc(LocalDate.parse(first)), utc(LocalDate.parse(last).plusDays(1)), allDay = true,
+        )
+    }
+
+    private fun build(vararg events: CalendarEvent, now: Long = noon) = agenda(events.toList(), setOf(1), now, zone)
+
+    private fun Agenda.titles() = sections.map { section -> section.events.map { it.event.title } }
+
+    @Test
+    fun agenda_severalDays_groupsByDayWithAllDayFirstThenStartThenTitle() {
+        val result = build(
+            timed("Later", "2026-12-24T09:00", "2026-12-24T10:00"),
+            timed("b", "2026-12-22T14:00", "2026-12-22T15:00"),
+            timed("A", "2026-12-22T14:00", "2026-12-22T16:00"),
+            timed("Early", "2026-12-22T13:00", "2026-12-22T13:30"),
+            allDay("Holiday", "2026-12-22"),
+        )
+
+        assertEquals(listOf(listOf("Holiday", "Early", "A", "b"), listOf("Later")), result.titles())
+        assertEquals(listOf(today, today.plusDays(2)), result.sections.map { it.firstDay })
+    }
+
+    @Test
+    fun agenda_afterTwoWeeks_isLeftOut() {
+        val result = build(
+            timed("Last day", "2027-01-05T23:00", "2027-01-05T23:30"),
+            timed("Too late", "2027-01-06T00:00", "2027-01-06T01:00"),
+        )
+
+        assertEquals(listOf(listOf("Last day")), result.titles())
+    }
+
+    @Test
+    fun agenda_moreThanHundredEvents_keepsTheFirstHundred() {
+        val events = (100 downTo 0).map { timed("%03d".format(it), "2026-12-23T09:00", "2026-12-23T10:00") }
+
+        val result = build(*events.toTypedArray())
+
+        assertEquals(100, result.sections.single().events.size)
+        assertEquals("099", result.sections.single().events.last().event.title)
+    }
+
+    @Test
+    fun agenda_multiDayOnNow_isPinnedAboveTodayUnderItsRange() {
+        val result = build(
+            allDay("Today", "2026-12-22"),
+            allDay("Trip", "2026-12-20", "2026-12-24"),
+            timed("Also trip", "2026-12-20T17:00", "2026-12-24T14:00"),
+            timed("Older", "2026-11-23T09:00", "2026-12-23T10:00"),
+        )
+
+        assertEquals(listOf(listOf("Older"), listOf("Trip", "Also trip"), listOf("Today")), result.titles())
+        assertEquals(listOf(true, true, false), result.sections.map { it.pinned })
+        assertEquals(LocalDate.parse("2026-12-24"), result.sections[1].lastDay)
+    }
+
+    @Test
+    fun agenda_multiDayLaterToday_isPinnedFromTheStartOfTheDay() {
+        val result = build(timed("Stars", "2026-12-22T23:00", "2026-12-23T01:00"))
+
+        assertTrue(result.sections.single().pinned)
+        assertEquals(false, result.sections.single().events.single().onNow)
+    }
+
+    @Test
+    fun agenda_multiDayNotStarted_standsUnderItsFirstDayWithItsLastDay() {
+        val section = build(timed("Stars", "2026-12-23T23:00", "2026-12-24T01:00")).sections.single()
+
+        assertEquals(false, section.pinned)
+        assertEquals(today.plusDays(1), section.firstDay)
+        assertEquals(today.plusDays(1), section.lastDay)
+        assertEquals(today.plusDays(2), section.events.single().until)
+    }
+
+    @Test
+    fun agenda_endAtMidnight_doesNotCountForTheNextDay() {
+        val section = build(timed("Film", "2026-12-23T22:00", "2026-12-24T00:00")).sections.single()
+
+        assertNull(section.events.single().until)
+    }
+
+    @Test
+    fun agenda_springClockChange_keepsDaysAndTimes() {
+        val now = at("2027-03-27T12:00")
+        val result = build(
+            timed("Night", "2027-03-27T23:00", "2027-03-28T03:30"),
+            allDay("Sunday", "2027-03-28"),
+            now = now,
+        )
+
+        assertEquals(listOf(listOf("Night"), listOf("Sunday")), result.titles())
+        assertNull(result.sections[1].events.single().until)
+        assertEquals(at("2027-03-27T23:00"), result.nextChange)
+
+        val sunday = build(allDay("Sunday", "2027-03-28"), now = at("2027-03-28T12:00"))
+        // The day has 23 hours: the event still ends at the next midnight
+        assertEquals(at("2027-03-29T00:00"), sunday.nextChange)
+    }
+
+    @Test
+    fun agenda_autumnClockChange_keepsAllDayEventToMidnight() {
+        val event = allDay("Sunday", "2026-10-25")
+
+        val late = build(event, now = at("2026-10-25T23:59"))
+        val after = build(event, now = at("2026-10-26T00:00"))
+
+        assertEquals(listOf(listOf("Sunday")), late.titles())
+        assertEquals(at("2026-10-26T00:00"), late.nextChange)
+        assertTrue(after.sections.isEmpty())
+    }
+
+    @Test
+    fun agenda_endedEvent_leavesAtItsEnd() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T12:00")
+
+        assertEquals(listOf(listOf("Call")), build(event, now = noon - 1).titles())
+        assertTrue(build(event, now = noon).sections.isEmpty())
+    }
+
+    @Test
+    fun agenda_allDayEvent_leavesAtMidnightAfterItsLastDay() {
+        val event = allDay("Trip", "2026-12-20", "2026-12-22")
+
+        assertEquals(listOf(listOf("Trip")), build(event, now = at("2026-12-22T23:59")).titles())
+        assertTrue(build(event, now = at("2026-12-23T00:00")).sections.isEmpty())
+    }
+
+    @Test
+    fun agenda_runningEvent_isOnNow() {
+        val events = build(
+            timed("Running", "2026-12-22T12:00", "2026-12-22T13:00"),
+            timed("Next", "2026-12-22T12:01", "2026-12-22T13:00"),
+        ).sections.single().events
+
+        assertEquals(listOf(true, false), events.map { it.onNow })
+    }
+
+    @Test
+    fun agenda_midnight_movesTheDaysUp() {
+        val event = timed("Breakfast", "2026-12-23T08:00", "2026-12-23T09:00")
+
+        val after = build(event, now = at("2026-12-23T00:00"))
+
+        assertEquals(at("2026-12-23T00:00"), build(event).nextChange)
+        assertEquals(after.today, after.sections.single().firstDay)
+    }
+
+    @Test
+    fun agenda_nextChange_isTheNextStartOrEnd() {
+        val running = timed("Running", "2026-12-22T11:00", "2026-12-22T15:00")
+        val next = timed("Next", "2026-12-22T14:00", "2026-12-22T16:00")
+
+        assertEquals(at("2026-12-22T14:00"), build(running, next).nextChange)
+        assertEquals(at("2026-12-22T15:00"), build(running, next, now = at("2026-12-22T14:00")).nextChange)
+    }
+
+    @Test
+    fun agenda_declinedCancelledOrNotPicked_isNeverShown() {
+        val shown = timed("Shown", "2026-12-22T13:00", "2026-12-22T14:00")
+
+        val result = build(
+            shown,
+            shown.copy(title = "Declined", declined = true),
+            shown.copy(title = "Cancelled", cancelled = true),
+            timed("Other calendar", "2026-12-22T13:00", "2026-12-22T14:00", calendar = 2),
+        )
+
+        assertEquals(listOf(listOf("Shown")), result.titles())
+    }
+
+    @Test
+    fun agenda_noEvents_isEmptyAndChangesAtMidnight() {
+        val result = build()
+
+        assertTrue(result.sections.isEmpty())
+        assertEquals(at("2026-12-23T00:00"), result.nextChange)
+    }
+}

@@ -1,0 +1,35 @@
+# The event list
+
+Source: the feature "Events slice". Only Roel's decisions are here.
+
+## 1. Which calendars does the widget show?
+
+**Decision:** only the calendars Roel picks, from every calendar in Google Calendar; none by default (Roel, 2026-12-08, from a note line).
+
+**Alternatives:** Not recorded, to fill in with Roel.
+
+**Why:** the widget shows Roel's own events, not for example a partner's work calendar. **Undo:** easy.
+
+## 2. Are declined events shown?
+
+**Decision:** never (Roel, 2026-12-08, from a note line).
+
+**Alternatives:** Not recorded, to fill in with Roel.
+
+**Why:** a declined event is not on Roel's agenda. **Undo:** easy.
+
+## 3. Where does an event of several days stand?
+
+**Decision:** pinned at the top while it is on, and under its first day before that (Roel, 2026-12-08, from a note line).
+
+**Alternatives:** Not recorded, to fill in with Roel.
+
+**Why:** what is on now stays in view. **Undo:** easy.
+
+## 4. What stands out, and when does an event leave?
+
+**Decision:** every event left today is highlighted, and an event leaves the list right after it ends (Roel, 2026-12-08, from a note line).
+
+**Alternatives:** Not recorded, to fill in with Roel.
+
+**Why:** the widget shows what is still to come. **Undo:** easy.

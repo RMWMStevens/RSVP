@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">RSVP</string>
     <string name="version">Version %1$s</string>
     <string name="add_widget">Add widget</string>
-    <string name="widget_description">Today\'s date. A tap opens Google Calendar.</string>
+    <string name="widget_description">Your coming events. A tap opens them in Google Calendar.</string>
     <string name="opens_google_calendar">Opens Google Calendar</string>
+
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <!-- Two dates or two times: a plain hyphen, as in the design -->
+    <string name="range" tools:ignore="TypographyDashes">%1$s - %2$s</string>
+    <string name="all_day">All day</string>
+    <string name="until">", until %1$s"</string>
+    <string name="now">Now</string>
+    <string name="no_title">(No title)</string>
+
+    <string name="needs_access">RSVP needs access to your calendars</string>
+    <string name="pick_calendars">Pick your calendars</string>
+    <string name="cannot_read">RSVP can\'t read your calendars</string>
+    <string name="no_events">No events in the next 14 days</string>
+    <string name="allow_access">Allow access</string>
+    <string name="calendars">Calendars</string>
+    <string name="not_synced">%1$s\nNot synced on this phone</string>
 </resources>

@@ -33,5 +33,31 @@
             android:layout_marginTop="24dp"
             android:minHeight="48dp"
             android:text="@string/add_widget" />
+
+        <TextView
+            android:id="@+id/access_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="@string/needs_access"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/allow_access"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:text="@string/allow_access"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/calendars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
     </LinearLayout>
 </ScrollView>

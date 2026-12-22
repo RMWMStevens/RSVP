@@ -1,6 +1,6 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. So far it shows today's date; a tap opens Google Calendar at today. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. A tap on the date opens Google Calendar at today, a tap on an event opens that event. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Build
 
@@ -18,7 +18,7 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 ./gradlew installDebug
 ```
 
-The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app and press **Add widget**.
+The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
 
 ## Release
 
@@ -28,4 +28,4 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 - the secret `RSVP_KEYSTORE_PASSWORD`;
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
-The release APK asks for no permissions.
+The release APK asks to read calendars and to set exact alarms, nothing else.

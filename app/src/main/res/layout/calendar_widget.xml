@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The root fills the widget; the inner layout keeps the tap area to the date -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<!-- The header with the date, then the list of events or a message about why there is none -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
     <LinearLayout
-        tools:ignore="UselessParent"
         android:id="@+id/date_tap"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -39,4 +38,49 @@
             android:layout_height="1dp"
             android:contentDescription="@string/opens_google_calendar" />
     </LinearLayout>
-</FrameLayout>
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="22dp"
+        android:layout_marginEnd="22dp"
+        android:background="@drawable/header_line"
+        android:importantForAccessibility="no" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- No scrollbar; the fading edges show that there is more -->
+        <ListView
+            android:id="@+id/list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:fadingEdgeLength="32dp"
+            android:listSelector="@android:color/transparent"
+            android:paddingBottom="24dp"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none" />
+
+        <TextView
+            android:id="@+id/message"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/tap_ripple"
+            android:fontFamily="sans-serif-medium"
+            android:minHeight="48dp"
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="18dp"
+            android:shadowColor="#D9000000"
+            android:shadowDy="3"
+            android:shadowRadius="8"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
