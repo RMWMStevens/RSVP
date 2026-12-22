@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Why there are no events, in the list's place. A message can't scroll, so its text gets smaller when
+     a low widget has no room for it -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/message"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="16sp"
+    android:autoSizeMinTextSize="12sp"
+    android:autoSizeTextType="uniform"
+    android:background="@drawable/tap_ripple"
+    android:fontFamily="sans-serif-medium"
+    android:minHeight="48dp"
+    android:paddingStart="18dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="18dp"
+    android:shadowColor="?attr/widgetShadow"
+    android:shadowDy="3"
+    android:shadowRadius="8"
+    android:textColor="#FFFFFF"
+    android:visibility="gone" />

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The soft background behind the widget, at the opacity of the background setting -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/background_image"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/soft_background"
+    android:visibility="gone" />

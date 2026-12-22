@@ -2,6 +2,10 @@
 
 A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left. A tap on an event opens that event, a tap on a message about access or calendars opens RSVP, and a tap anywhere else but the refresh button opens Google Calendar. The widget redraws after a change in the calendars, the time zone or the language and after a restart, and its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
+## Size
+
+A new widget is 4 x 5 cells. It can be resized down to one row and three columns, and up to the whole page. A widget lower than `155 + 45 x text scale` dp (200 dp at normal text) leaves out the date and the refresh button, so that the list takes all of it (`WidgetSize.kt`).
+
 ## Look
 
 Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
