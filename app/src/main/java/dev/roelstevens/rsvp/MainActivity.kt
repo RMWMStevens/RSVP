@@ -52,7 +52,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         showCalendars()
-        CalendarWidgetProvider.redraw(this)
+        CalendarWidgetProvider.redrawLater(this)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -98,7 +98,7 @@ class MainActivity : Activity() {
                         minHeight = rowHeight
                         setOnCheckedChangeListener { _, checked ->
                             setCalendarPicked(context, calendar.id, checked)
-                            CalendarWidgetProvider.redraw(context)
+                            CalendarWidgetProvider.redrawLater(context)
                         }
                     },
                 )

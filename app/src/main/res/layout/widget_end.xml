@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The space after the last row, so that it can scroll clear of the fading edge. A row of its own,
+     not padding on the list, so that a tap here opens Google Calendar too -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no"
+    android:minHeight="24dp" />

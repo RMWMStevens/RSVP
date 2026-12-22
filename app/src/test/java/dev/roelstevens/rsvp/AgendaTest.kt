@@ -174,12 +174,69 @@ class AgendaTest {
     }
 
     @Test
-    fun agenda_nextChange_isTheNextStartOrEnd() {
-        val running = timed("Running", "2026-12-22T11:00", "2026-12-22T15:00")
-        val next = timed("Next", "2026-12-22T14:00", "2026-12-22T16:00")
+    fun agenda_nextChange_isTheNextStartWhileNothingIsOn() {
+        val first = timed("First", "2026-12-22T14:00", "2026-12-22T15:00")
+        val second = timed("Second", "2026-12-22T16:00", "2026-12-22T17:00")
 
-        assertEquals(at("2026-12-22T14:00"), build(running, next).nextChange)
-        assertEquals(at("2026-12-22T15:00"), build(running, next, now = at("2026-12-22T14:00")).nextChange)
+        assertEquals(at("2026-12-22T14:00"), build(first, second).nextChange)
+        assertEquals(at("2026-12-22T16:00"), build(first, second, now = at("2026-12-22T15:00")).nextChange)
+    }
+
+    private fun Agenda.minutesLeft() = sections.single().events.single().minutesLeft
+
+    @Test
+    fun agenda_timedEventOnNow_countsWholeMinutesRoundedUp() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T12:15")
+
+        assertEquals(15, build(event).minutesLeft())
+        assertEquals(15, build(event, now = noon + 59_999).minutesLeft())
+        assertEquals(14, build(event, now = noon + 60_000).minutesLeft())
+        assertEquals(1, build(event, now = at("2026-12-22T12:15") - 1).minutesLeft())
+    }
+
+    @Test
+    fun agenda_notOnOrAllDay_hasNoTimeLeft() {
+        assertNull(build(timed("Later", "2026-12-22T13:00", "2026-12-22T14:00")).minutesLeft())
+        assertNull(build(allDay("Holiday", "2026-12-22")).minutesLeft())
+    }
+
+    @Test
+    fun agenda_timeLeft_changesAtEachMinuteBeforeTheEnd() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T12:15")
+
+        assertEquals(noon + 60_000, build(event).nextChange)
+        assertEquals(noon + 60_000, build(event, now = noon + 30_000).nextChange)
+        assertEquals(at("2026-12-22T12:15"), build(event, now = at("2026-12-22T12:14")).nextChange)
+    }
+
+    @Test
+    fun agenda_dayOrMoreLeft_showsTheTimeLeftFrom23h59m() {
+        val event = timed("Trip", "2026-12-22T11:00", "2026-12-23T18:00")
+        val shownFrom = at("2026-12-22T18:01")
+
+        assertNull(build(event).minutesLeft())
+        assertEquals(shownFrom, build(event, now = at("2026-12-22T17:00")).nextChange)
+        assertNull(build(event, now = shownFrom - 1).minutesLeft())
+        assertEquals(1439, build(event, now = shownFrom).minutesLeft())
+    }
+
+    @Test
+    fun agenda_midnight_followsThePhonesZone() {
+        val london = ZoneId.of("Europe/London")
+
+        assertEquals(at("2026-12-23T00:00"), agenda(emptyList(), setOf(1), noon, zone).nextChange)
+        assertEquals(at("2026-12-23T01:00"), agenda(emptyList(), setOf(1), noon, london).nextChange)
+    }
+
+    @Test
+    fun timeLeftText_fromAnHour_showsHoursAndTwoDigitMinutes() {
+        fun text(minutes: Int) = timeLeftText(minutes, "%1\$d min left", "%1\$dh%2\$02dm left")
+
+        assertEquals("15 min left", text(15))
+        assertEquals("59 min left", text(59))
+        assertEquals("1h00m left", text(60))
+        assertEquals("1h05m left", text(65))
+        assertEquals("23h59m left", text(1439))
     }
 
     @Test

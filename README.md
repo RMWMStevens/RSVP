@@ -1,6 +1,6 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. A tap on the date opens Google Calendar at today, a tap on an event opens that event. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left. A tap on an event opens that event, a tap anywhere else opens Google Calendar. The widget redraws after a change in the calendars, the time zone or the language and after a restart, and its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Build
 
@@ -20,6 +20,17 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 
 The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
 
+## After installing
+
+Android can stop an app that is not opened for months, and take its calendar access away. Turn that off once per install (for the debug build, use its app ID):
+
+```
+adb shell cmd appops set dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore
+adb shell cmd appops get dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED
+```
+
+The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Android does not document this command.
+
 ## Release
 
 `.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. The first run needs:
@@ -28,4 +39,4 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 - the secret `RSVP_KEYSTORE_PASSWORD`;
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
-The release APK asks to read calendars and to set exact alarms, nothing else.
+The release APK asks to read calendars, to set exact alarms and to start after a restart, nothing else.
