@@ -177,13 +177,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             }
             val options = manager.getAppWidgetOptions(id)
             val sizes = if (changesSize(context)) launcherSizes(context, options) else emptyMap()
-            // The today widget's drawing only differs between narrow rows and others
-            val eachSize = if (todayWidget) {
-                sizes.values.distinctBy { it.narrow }.size > 1
-            } else {
-                needDrawingEach(sizes.values)
-            }
-            return if (eachSize) {
+            return if (needDrawingEach(sizes.values, todayWidget)) {
                 drawEach(sizes, ::draw)
             } else {
                 draw(uprightSize(context, options), HashMap())

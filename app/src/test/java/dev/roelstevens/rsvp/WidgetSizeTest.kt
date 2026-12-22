@@ -73,17 +73,28 @@ class WidgetSizeTest {
 
     @Test
     fun needDrawingEach_sizesThatDrawTheSame_isFalse() {
-        assertFalse(needDrawingEach(emptyList()))
-        assertFalse(needDrawingEach(listOf(widgetSize(364, 558, 1f), widgetSize(560, 300, 1f))))
+        assertFalse(needDrawingEach(emptyList(), todayWidget = false))
+        val sizes = listOf(widgetSize(364, 558, 1f), widgetSize(560, 300, 1f))
+        assertFalse(needDrawingEach(sizes, todayWidget = false))
     }
+
+    /** Returns whether the first widget, or with [todayWidget] the today widget, needs both sizes drawn. */
+    private fun differ(one: WidgetSize, other: WidgetSize, todayWidget: Boolean = false): Boolean =
+        needDrawingEach(listOf(one, other), todayWidget)
 
     @Test
     fun needDrawingEach_uprightAndTurnedThatDiffer_isTrue() {
         // Two lists, a low widget, narrow rows, and the header for its width
-        assertTrue(needDrawingEach(listOf(widgetSize(560, 558, 1f), widgetSize(900, 558, 1f))))
-        assertTrue(needDrawingEach(listOf(widgetSize(364, 558, 1f), widgetSize(364, 102, 1f))))
-        assertTrue(needDrawingEach(listOf(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f))))
-        assertTrue(needDrawingEach(listOf(widgetSize(190, 558, 1f), widgetSize(210, 558, 1f))))
+        assertTrue(differ(widgetSize(560, 558, 1f), widgetSize(900, 558, 1f)))
+        assertTrue(differ(widgetSize(364, 558, 1f), widgetSize(364, 102, 1f)))
+        assertTrue(differ(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f)))
+        assertTrue(differ(widgetSize(190, 558, 1f), widgetSize(210, 558, 1f)))
+    }
+
+    @Test
+    fun needDrawingEach_todayWidget_looksOnlyAtNarrowRows() {
+        assertFalse(differ(widgetSize(560, 558, 1f), widgetSize(900, 102, 1f), todayWidget = true))
+        assertTrue(differ(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f), todayWidget = true))
     }
 
     @Test

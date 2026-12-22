@@ -39,8 +39,10 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
 )
 
 /** Returns whether widgets of these [sizes] can't all take the same drawing. */
-fun needDrawingEach(sizes: Collection<WidgetSize>): Boolean =
-    sizes.map { listOf(it.low, it.header, it.narrow, it.twoLists) }.distinct().size > 1
+fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean): Boolean = sizes
+    // The today widget's drawing only differs between narrow rows and others
+    .map { if (todayWidget) listOf(it.narrow) else listOf(it.low, it.header, it.narrow, it.twoLists) }
+    .distinct().size > 1
 
 /** The text scale from which one line shows too little. */
 private const val LARGE_TEXT = 1.3f
