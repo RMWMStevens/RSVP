@@ -95,6 +95,7 @@
                 <!-- Shown for a moment after a tap, in the icon's place -->
                 <ProgressBar
                     android:id="@+id/refresh_ring"
+                    android:background="@drawable/refresh_ring_shade"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"

@@ -283,11 +283,11 @@ class AgendaTest {
         assertEquals("Title, 12:00, Work, opens", rowDescription("Title", "12:00", null, null, "Work", "opens"))
     }
 
-    private fun today(vararg events: CalendarEvent, now: Long = noon) = todayEvents(build(*events, now = now))
+    private fun buildToday(vararg events: CalendarEvent, now: Long = noon) = todayEvents(build(*events, now = now))
 
     @Test
     fun todayEvents_mixedEvents_hasOnlyTodayAllDayFirstThenStartThenTitle() {
-        val result = today(
+        val result = buildToday(
             timed("b", "2026-12-22T14:00", "2026-12-22T15:00"),
             timed("A", "2026-12-22T14:00", "2026-12-22T16:00"),
             allDay("Holiday", "2026-12-22"),
@@ -302,7 +302,7 @@ class AgendaTest {
 
     @Test
     fun todayEvents_severalDaysOn_haveTheirLastDay() {
-        val result = today(
+        val result = buildToday(
             allDay("Trip", "2026-12-20", "2026-12-24"),
             timed("Stars", "2026-12-22T23:00", "2026-12-23T01:00"),
             allDay("Today", "2026-12-22"),
@@ -316,8 +316,8 @@ class AgendaTest {
         val late = timed("Late", "2026-12-22T23:00", "2026-12-23T00:00")
         val early = timed("Early", "2026-12-23T00:00", "2026-12-23T01:00")
 
-        val before = today(late, early, now = at("2026-12-23T00:00") - 1)
-        val after = today(late, early, now = at("2026-12-23T00:00"))
+        val before = buildToday(late, early, now = at("2026-12-23T00:00") - 1)
+        val after = buildToday(late, early, now = at("2026-12-23T00:00"))
 
         assertEquals(listOf("Late"), before.map { it.event.title })
         assertEquals(listOf("Early"), after.map { it.event.title })
@@ -325,13 +325,13 @@ class AgendaTest {
 
     @Test
     fun todayEvents_clockChanges_keepTheDay() {
-        val spring = today(
+        val spring = buildToday(
             timed("Night", "2027-03-28T23:30", "2027-03-28T23:45"),
             allDay("Sunday", "2027-03-28"),
             allDay("Monday", "2027-03-29"),
             now = at("2027-03-28T00:00"),
         )
-        val autumn = today(
+        val autumn = buildToday(
             allDay("Sunday", "2026-10-25"),
             allDay("Monday", "2026-10-26"),
             now = at("2026-10-25T23:59"),
@@ -343,7 +343,7 @@ class AgendaTest {
 
     @Test
     fun todayEvents_nothingLeft_isEmpty() {
-        val result = today(
+        val result = buildToday(
             timed("Done", "2026-12-22T11:00", "2026-12-22T12:00"),
             timed("Tomorrow", "2026-12-23T09:00", "2026-12-23T10:00"),
         )
@@ -353,7 +353,7 @@ class AgendaTest {
 
     @Test
     fun lineLabel_eachKindOfEvent_isAllDayTimeLeftOrStart() {
-        val result = today(
+        val result = buildToday(
             allDay("Holiday", "2026-12-22"),
             timed("Long", "2026-12-21T09:00", "2026-12-23T18:00"),
             timed("On now", "2026-12-22T11:00", "2026-12-22T12:15"),
