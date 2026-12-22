@@ -1,0 +1,23 @@
+package dev.roelstevens.rsvp
+
+// The size of a placed widget, as far as the drawing depends on it. Plain Kotlin, so a unit test can
+// run it without a phone.
+
+/**
+ * The upright width of a widget. A [low] one has no room for the header with a day heading and an event
+ * under it: it has no header, and the list takes all of it.
+ */
+data class WidgetSize(val widthDp: Int, val low: Boolean)
+
+/** The width of a widget of which the home screen tells no size. */
+private const val DEFAULT_WIDTH_DP = 250
+
+/**
+ * Returns the size of a widget [widthDp] by [heightDp] with text at [textScale]. Each is 0 when the home
+ * screen tells none: then the widget gets the header. The header and the padding take the same room at
+ * every text size, so the height that a low widget stays under grows by less than the text does.
+ */
+fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = WidgetSize(
+    widthDp = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP,
+    low = heightDp > 0 && heightDp < 155 + 45 * textScale,
+)

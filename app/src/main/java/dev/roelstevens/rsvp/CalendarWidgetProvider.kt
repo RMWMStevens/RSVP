@@ -29,9 +29,6 @@ private const val RING_MILLIS = 1_000L
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
 
-/** The width of a widget of which the home screen tells no size. */
-private const val DEFAULT_WIDTH_DP = 250
-
 // One thread for all drawing, so that two signals never draw at the same time
 private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
 
@@ -66,7 +63,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         drawInBackground { draw(context, appWidgetManager, appWidgetIds) }
     }
 
-    /** A widget got another size: the drawn date and headings wrap at its width. */
+    /** A widget got another size: its height picks the layout, and the drawn texts wrap at its width. */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -124,9 +121,15 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         fun placed(context: Context, manager: AppWidgetManager): IntArray =
             manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
 
-        fun widthDp(manager: AppWidgetManager, id: Int): Int =
-            manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-                .takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
+        /** The size of a placed widget with the screen upright: the narrowest width and the tallest height. */
+        fun size(context: Context, manager: AppWidgetManager, id: Int): WidgetSize {
+            val options = manager.getAppWidgetOptions(id)
+            return widgetSize(
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                context.resources.configuration.fontScale,
+            )
+        }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             if (ids.isEmpty()) return
@@ -139,11 +142,12 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
                 val drawStarted = SystemClock.elapsedRealtime()
-                val drawing = drawWidget(context, loaded.content, look, today, widthDp(manager, id))
+                val size = size(context, manager, id)
+                val drawing = drawWidget(context, loaded.content, look, today, size)
                 manager.updateAppWidget(id, drawing.views)
                 if (BuildConfig.DEBUG) {
                     val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, loaded.content, look, drawing, millis)
+                    log(id, size, loaded.content, look, drawing, millis)
                 }
             }
             // A drawn date does not move by itself, so it needs midnight also when there are no events
@@ -154,14 +158,15 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             if (BuildConfig.DEBUG) Log.d("RSVP", "Next redraw in ${next?.let { (it - now) / 1000 }} s")
         }
 
-        /** Logs the size of an update and how long loading and drawing it took. */
-        fun log(id: Int, content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
+        /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
+        fun log(id: Int, size: WidgetSize, content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
             val events = (content as? WidgetContent.Events)?.agenda?.sections?.sumOf { it.events.size } ?: 0
             val parcel = Parcel.obtain()
             drawing.views.writeToParcel(parcel, 0)
             Log.d(
                 "RSVP",
-                "Update of widget $id: ${look.style} ${look.background}%, $events events, " +
+                "Update of widget $id, ${size.widthDp} dp wide${if (size.low) ", low" else ""}: " +
+                    "${look.style} ${look.background}%, $events events, " +
                     "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
             parcel.recycle()
@@ -169,11 +174,13 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
         private fun showRing(context: Context, ring: Boolean) {
             val manager = AppWidgetManager.getInstance(context)
-            // The layout of the last drawing: a part of another layout does not apply
-            val views = RemoteViews(context.packageName, widgetLayout(savedLook(context).background))
+            // The layout of the last drawing: a part of another layout would take the widget's place, so a
+            // low widget, which has no button, gets none
+            val views = RemoteViews(context.packageName, widgetLayout(savedLook(context).background, low = false))
             views.setViewVisibility(R.id.refresh_icon, if (ring) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.refresh_ring, if (ring) View.VISIBLE else View.GONE)
-            manager.partiallyUpdateAppWidget(placed(context, manager), views)
+            val withButton = placed(context, manager).filter { !size(context, manager, it).low }
+            manager.partiallyUpdateAppWidget(withButton.toIntArray(), views)
         }
 
         /**

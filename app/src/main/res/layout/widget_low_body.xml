@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget too low for the header: the background and the list, which fades over less of it. A tap
+     that nothing else takes opens Google Calendar -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <include layout="@layout/widget_background" />
+
+    <FrameLayout
+        android:id="@+id/widget"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no">
+
+        <ListView
+            android:id="@+id/list"
+            style="@style/WidgetList"
+            android:fadingEdgeLength="8dp" />
+
+        <include layout="@layout/widget_message" />
+    </FrameLayout>
+</merge>

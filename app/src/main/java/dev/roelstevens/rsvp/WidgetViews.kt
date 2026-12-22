@@ -69,18 +69,24 @@ fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
     return LoadedContent(WidgetContent.Events(agenda, zone), agenda.nextChange)
 }
 
-/** Returns the widget's layout at [background] percent: with or without a text shadow. */
-fun widgetLayout(background: Int): Int =
-    if (hasShadow(background)) R.layout.calendar_widget else R.layout.calendar_widget_plain
+/**
+ * Returns the widget's layout at [background] percent, with or without a text shadow, and without the
+ * header when it is [low].
+ */
+fun widgetLayout(background: Int, low: Boolean): Int = if (hasShadow(background)) {
+    if (low) R.layout.calendar_widget_low else R.layout.calendar_widget
+} else {
+    if (low) R.layout.calendar_widget_low_plain else R.layout.calendar_widget_plain
+}
 
 /**
- * Draws a widget [widthDp] wide: the date of [today] above [content], in [look]. It reads no settings or
+ * Draws a widget of [size]: the date of [today] above [content], in [look]. It reads no settings or
  * calendars, so the debug build can draw made-up events.
  */
-fun drawWidget(context: Context, content: WidgetContent, look: Look, today: LocalDate, widthDp: Int): WidgetDrawing =
-    WidgetPainter(context, look, widthDp).widget(content, today)
+fun drawWidget(context: Context, content: WidgetContent, look: Look, today: LocalDate, size: WidgetSize): WidgetDrawing =
+    WidgetPainter(context, look, size).widget(content, today)
 
-private class WidgetPainter(private val context: Context, private val look: Look, private val widthDp: Int) {
+private class WidgetPainter(private val context: Context, private val look: Look, private val size: WidgetSize) {
     private val style = look.style
     private val shadow = hasShadow(look.background)
     private val locale = context.resources.configuration.locales[0]
@@ -90,11 +96,13 @@ private class WidgetPainter(private val context: Context, private val look: Look
     private var imageBytes = 0
 
     fun widget(content: WidgetContent, today: LocalDate): WidgetDrawing {
-        val views = layout(widgetLayout(look.background))
+        val views = layout(widgetLayout(look.background, size.low))
         // A widget can be drawn over the one before it: every part is set, also the hidden ones
         views.show(R.id.background_image, look.background > 0)
         views.setInt(R.id.background_image, "setImageAlpha", alphaOf(look.background))
-        header(views, today)
+        // The free space
+        views.setOnClickPendingIntent(R.id.widget, activity(OpenCalendarActivity::class.java))
+        if (!size.low) header(views, today)
         views.show(R.id.list, content is WidgetContent.Events)
         views.show(R.id.message, content is WidgetContent.Message)
         when (content) {
@@ -114,8 +122,6 @@ private class WidgetPainter(private val context: Context, private val look: Look
         views.setCharSequence(R.id.date, "setFormat12Hour", pattern)
         views.setCharSequence(R.id.date, "setFormat24Hour", pattern)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
-        // The free space
-        views.setOnClickPendingIntent(R.id.widget, activity(OpenCalendarActivity::class.java))
         views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
         views.setImageViewResource(R.id.refresh_icon, if (shadow) R.drawable.refresh_outlined else R.drawable.refresh)
         // A ring from a refresh that was cut short must not stay
@@ -125,7 +131,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
         val text = date(today)
         // The refresh button takes 56 dp, the header's padding 8 after the image's margins, and the TalkBack
         // image after the date 1
-        val image = image(text, 23f, 0.01f, TEXT, widthDp - 65, DATE_HALO)
+        val image = image(text, 23f, 0.01f, TEXT, size.widthDp - 65, DATE_HALO)
         views.setImageViewBitmap(R.id.date_image, image)
         views.setContentDescription(R.id.date_image, text)
     }
@@ -170,7 +176,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
         views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
         if (style.drawnText) {
             // 18 dp from both edges of the widget
-            val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, widthDp - 36)
+            val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, size.widthDp - 36)
             views.setImageViewBitmap(R.id.heading_image, image)
             views.setContentDescription(R.id.heading_image, text)
         } else {
@@ -244,7 +250,10 @@ private class WidgetPainter(private val context: Context, private val look: Look
         return views
     }
 
-    /** Puts [label] after the time, as part of the same text, so that it wraps with large text. */
+    /**
+     * Puts [label] after the time, as part of the same text: when they don't fit side by side, on a narrow
+     * widget or with large text, the label moves below the time.
+     */
     private fun withLabel(time: String, label: String): CharSequence {
         val text = SpannableStringBuilder(time).append("  ")
         val start = text.length

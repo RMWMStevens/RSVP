@@ -1,0 +1,26 @@
+package dev.roelstevens.rsvp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WidgetSizeTest {
+
+    @Test
+    fun `at normal text a widget is low under 200 dp`() {
+        assertTrue(widgetSize(364, 199, 1f).low)
+        assertFalse(widgetSize(364, 200, 1f).low)
+    }
+
+    @Test
+    fun `at 200 percent text a widget is low under 245 dp`() {
+        assertTrue(widgetSize(364, 244, 2f).low)
+        assertFalse(widgetSize(364, 245, 2f).low)
+    }
+
+    @Test
+    fun `a home screen that tells no size gets the header and 250 dp`() {
+        assertEquals(WidgetSize(widthDp = 250, low = false), widgetSize(0, 0, 1f))
+    }
+}
