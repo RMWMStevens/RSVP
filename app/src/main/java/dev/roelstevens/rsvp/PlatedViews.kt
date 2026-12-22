@@ -110,11 +110,7 @@ class PlatedViews(
     }
 
     /** Returns the words of a date's flaps, or the date as the style writes it. */
-    fun written(date: String): String = when (plates.dateKind) {
-        DateKind.BAR -> date.replace(",", "").lowercase(locale)
-        DateKind.FLAPS -> date.replace(",", "").uppercase(locale)
-        DateKind.GRADIENT, DateKind.TEXT -> date
-    }
+    fun written(date: String): String = plates.dateKind.written(date, locale)
 
     /** Takes the date's plate away, for a top bar without room for a date. */
     fun noDate(views: RemoteViews) = views.setInt(R.id.date_tap, "setBackgroundResource", 0)
@@ -187,11 +183,7 @@ class PlatedViews(
     /** Returns a day heading that shows [text], for a list [widthDp] wide. */
     fun heading(text: String, widthDp: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_plate_heading)
-        val shown = when (plates.headCase) {
-            HeadingCase.AS_WRITTEN -> text
-            HeadingCase.UPPER -> text.uppercase(locale)
-            HeadingCase.LOWER -> text.lowercase(locale)
-        }
+        val shown = plates.headCase.written(text, locale)
         val image = plates.dateKind == DateKind.GRADIENT
         val caps = plates.dateKind == DateKind.FLAPS
         views.show(R.id.heading_image, image)

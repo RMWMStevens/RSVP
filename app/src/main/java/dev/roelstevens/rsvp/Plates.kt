@@ -1,5 +1,7 @@
 package dev.roelstevens.rsvp
 
+import java.util.Locale
+
 // What differs between the styles in which every text stands on a plate of its own. Their colours are
 // resources, so that the home screen can follow the phone's theme and wallpaper.
 
@@ -62,6 +64,19 @@ enum class DateKind {
 }
 
 enum class HeadingCase { AS_WRITTEN, UPPER, LOWER }
+
+/** Returns [date] as a date of this kind is written, in [locale]'s casing. */
+fun DateKind.written(date: String, locale: Locale): String = when (this) {
+    DateKind.BAR -> date.replace(",", "").lowercase(locale)
+    DateKind.FLAPS -> date.replace(",", "").uppercase(locale)
+    DateKind.GRADIENT, DateKind.TEXT -> date
+}
+
+fun HeadingCase.written(heading: String, locale: Locale): String = when (this) {
+    HeadingCase.AS_WRITTEN -> heading
+    HeadingCase.UPPER -> heading.uppercase(locale)
+    HeadingCase.LOWER -> heading.lowercase(locale)
+}
 
 class Plates(
     val colors: Colors,

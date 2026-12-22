@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -40,6 +41,17 @@ class WidgetStyleTest {
         assertTrue(hasShadow(64))
         assertFalse(hasShadow(65))
         assertFalse(hasShadow(MAX_BACKGROUND))
+    }
+
+    @Test
+    fun written_metroDateAndHeading_isLowercaseWithoutCommaInTheLanguage() {
+        val dutch = Locale.forLanguageTag("nl-NL")
+
+        assertEquals("wo 30 aug", DateKind.BAR.written("Wo, 30 aug", dutch))
+        assertEquals("wed 30 aug", DateKind.BAR.written("Wed, 30 Aug", Locale.UK))
+        assertEquals("vandaag", HeadingCase.LOWER.written("Vandaag", dutch))
+        assertEquals("today", HeadingCase.LOWER.written("Today", Locale.UK))
+        assertEquals(DateKind.BAR to HeadingCase.LOWER, METRO_PLATES.dateKind to METRO_PLATES.headCase)
     }
 
     @Test
