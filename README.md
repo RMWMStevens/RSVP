@@ -8,7 +8,7 @@ A new widget is 4 x 5 cells. It can be resized down to one row and three columns
 
 ## RSVP today
 
-A second widget with only what is on or still to come today, one line per event: the calendar's colour, then "All day", the time left or the start time, then the title. It has no date, refresh button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only what is on or still to come today, one line per event: "All day", the time left or the start time, then the title. It has no date, refresh button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
 A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines. It follows the same style and background, and redraws together with the first widget. Add it with **Add today widget** in the app.
 

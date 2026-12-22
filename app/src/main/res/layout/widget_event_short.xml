@@ -5,5 +5,5 @@
     android:layout_height="wrap_content"
     android:theme="@style/WidgetShadow">
 
-    <include layout="@layout/widget_line_body" />
+    <include layout="@layout/widget_event_short_body" />
 </FrameLayout>

@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         setUpLook()
     }
 
-    /** The style buttons and the background slider. A change is saved and shows in the widget at once. */
+    /** The style buttons and the background slider. A change is saved and shows in the widgets at once. */
     private fun setUpLook() {
         val buttons = mapOf(
             WidgetStyle.SYNTH to R.id.style_synth,

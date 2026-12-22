@@ -121,7 +121,19 @@ private class WidgetPainter(private val context: Context, private val look: Look
                 message(views, content.text, content.opens)
             else -> message(views, R.string.no_events_today, OpenCalendarActivity::class.java)
         }
+        padMessage(views)
         return WidgetDrawing(views, imageBytes, events)
+    }
+
+    /**
+     * Sets the message's padding. Two columns are narrower than the first widget gets: there a long message
+     * at large text needs the room of the padding.
+     */
+    private fun padMessage(views: RemoteViews) {
+        val narrow = size.widthDp < 220
+        val density = context.resources.displayMetrics.density
+        val side = ((if (narrow) 8 else 18) * density).toInt()
+        views.setViewPadding(R.id.message, side, ((if (narrow) 4 else 14) * density).toInt(), side, 0)
     }
 
     /** Returns the widget's layout with its background, before the list or a message is in it. */
@@ -275,7 +287,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
 
         val views = layout(
             when {
-                oneLine -> if (shadow) R.layout.widget_line else R.layout.widget_line_plain
+                oneLine -> if (shadow) R.layout.widget_event_short else R.layout.widget_event_short_plain
                 else -> if (shadow) R.layout.widget_event else R.layout.widget_event_plain
             },
         )
@@ -297,7 +309,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
         } else {
             when (lineLabel(item)) {
                 LineLabel.ALL_DAY -> context.getString(R.string.all_day)
-                LineLabel.TIME_LEFT -> pill(label.orEmpty())
+                LineLabel.TIME_LEFT -> filledLabel(label.orEmpty())
                 LineLabel.START -> times.format(Date(event.begin))
             }
         }
@@ -329,10 +341,10 @@ private class WidgetPainter(private val context: Context, private val look: Look
      * widget or with large text, the label moves below the time.
      */
     private fun withLabel(time: String, label: String): CharSequence =
-        SpannableStringBuilder(time).append("  ").append(pill(label))
+        SpannableStringBuilder(time).append("  ").append(filledLabel(label))
 
     /** Returns [label] in dark text on the style's colour. */
-    private fun pill(label: String): CharSequence {
+    private fun filledLabel(label: String): CharSequence {
         // Non-breaking spaces keep the label in one piece, with its padding
         val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
         listOf(

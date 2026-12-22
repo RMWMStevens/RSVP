@@ -18,7 +18,7 @@
         style="@style/PreviewCard"
         android:backgroundTint="#1FFFFFFF">
 
-        <!-- The pills are decoration: the style keeps them out of TalkBack -->
+        <!-- The pills are decoration, so TalkBack skips them -->
         <ImageView
             style="@style/PreviewPill"
             android:importantForAccessibility="no"

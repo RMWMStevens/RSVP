@@ -15,7 +15,8 @@ import java.time.ZoneId
  * - `style` (synth, clean, classic) and `background` (0 to 95) are saved, as the app screen does;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, today, none: the message for no events, or many: 40 events under 28 headings) shows
- *   made-up events instead of the calendar. Run `today` before 20:30, else its later events have passed.
+ *   made-up events instead of the calendar. Run `today` between 01:00 and 20:30: later, its 20:30 event
+ *   is on or over; earlier, the event that is on began yesterday.
  *
  * `wall` and `events` hold for this one drawing: a resize, an alarm or opening the app draws the calendar
  * again, and another background can drop the wall. So send them with each screenshot.
@@ -33,7 +34,6 @@ class TestWidgetReceiver : BroadcastReceiver() {
         intent.getStringExtra("style")?.let { look = look.copy(style = WidgetStyle.valueOf(it.uppercase())) }
         look = look.copy(background = intent.getIntExtra("background", look.background))
         saveLook(context, look)
-
         val started = SystemClock.elapsedRealtime()
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()

@@ -286,7 +286,7 @@ class AgendaTest {
     private fun today(vararg events: CalendarEvent, now: Long = noon) = todayEvents(build(*events, now = now))
 
     @Test
-    fun todayEvents_severalDays_hasAllDayFirstThenStartThenTitle() {
+    fun todayEvents_mixedEvents_hasOnlyTodayAllDayFirstThenStartThenTitle() {
         val result = today(
             timed("b", "2026-12-22T14:00", "2026-12-22T15:00"),
             timed("A", "2026-12-22T14:00", "2026-12-22T16:00"),

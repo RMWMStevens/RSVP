@@ -65,7 +65,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         drawInBackground { draw(context, appWidgetManager, appWidgetIds) }
     }
 
-    /** A widget got another size: its height picks the layout, and the drawn texts wrap at its width. */
+    /**
+     * A widget got another size. In the first widget, the height picks the layout and the drawn texts wrap at
+     * the width. In the today widget, the width picks one or two lines per event.
+     */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,
