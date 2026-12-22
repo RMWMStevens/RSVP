@@ -47,7 +47,8 @@
 
             <!-- The time, or Ticket's stub, then the label on its fill. The app gives the line or the stub a
                  minimum width, so that titles line up, except after a time left or, without a stub, when
-                 nothing of the time shows -->
+                 nothing of the time shows. Both children fill the height: else a time of two lines does not
+                 count for the card's height, and its second line is cut -->
             <LinearLayout
                 android:id="@+id/time_line"
                 android:layout_width="wrap_content"
@@ -59,20 +60,25 @@
                     android:layout_height="match_parent"
                     android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:maxLines="2"
+                    android:maxLines="3"
                     android:textSize="13sp" />
 
-                <TextView
-                    android:id="@+id/label"
+                <FrameLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:background="@drawable/white"
-                    android:maxLines="1"
-                    android:paddingStart="3dp"
-                    android:paddingEnd="3dp"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
+                    android:layout_height="match_parent">
+
+                    <TextView
+                        android:id="@+id/label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:background="@drawable/white"
+                        android:maxLines="1"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
             <FrameLayout

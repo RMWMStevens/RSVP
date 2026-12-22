@@ -98,7 +98,7 @@
         <item name="widgetRipple">#66FFFFFF</item>
     </style>
     <style name="WidgetPlated" parent="WidgetPlain">
-        <item name="widgetRipple">#4D808080</item>
+        <item name="widgetRipple">#99B0B0B0</item>
     </style>
 
     <!-- The same for a narrow row, where a word too long for one line breaks with a hyphen (1 is normal) -->

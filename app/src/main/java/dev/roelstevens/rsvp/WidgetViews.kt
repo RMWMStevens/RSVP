@@ -595,11 +595,12 @@ private class WidgetPainter(
     }
 
     /**
-     * Puts [label] after the time, as part of the same text: when they don't fit side by side, on a narrow
-     * widget or with large text, the label moves below the time.
+     * Puts [label] after the time, as part of the same text: with large text, when they don't fit side by
+     * side, the label moves below the time. In a narrow row it always starts its own line.
      */
     private fun withLabel(time: String, label: String): CharSequence =
-        SpannableStringBuilder(time).append("  ").append(filledLabel(label))
+        // A narrow row's label can break, so after the time on one line it would split there
+        SpannableStringBuilder(time).append(if (size.narrow) "\n" else "  ").append(filledLabel(label))
 
     /** Returns [label] in dark text on the style's colour. */
     private fun filledLabel(label: String): CharSequence {
