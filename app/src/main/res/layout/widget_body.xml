@@ -40,7 +40,7 @@
                     android:paddingEnd="6dp">
 
                     <!-- Synth and Clean: the date as an image. The margins take away the room around its
-                         text. The app sets the description -->
+                         text. TalkBack reads the date from the description of `date_tap` -->
                     <ImageView
                         tools:ignore="ContentDescription"
                         android:id="@+id/date_image"

@@ -1,6 +1,6 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Settings
 
@@ -24,11 +24,13 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location |
 
+In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
+
 On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size when those sizes need different layouts, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 
-A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's past events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
 A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
 

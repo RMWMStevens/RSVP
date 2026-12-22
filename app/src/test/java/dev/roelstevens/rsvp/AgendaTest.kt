@@ -536,7 +536,9 @@ class AgendaTest {
         val event = timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")
 
         assertEquals(noon + 60_000, build(AgendaOptions(), event).nextChange)
-        assertEquals(at("2026-12-22T13:00"), build(AgendaOptions(timeLeft = false), event).nextChange)
+        val without = build(AgendaOptions(timeLeft = false), event)
+        assertEquals(at("2026-12-22T13:00"), without.nextChange)
+        assertNull(without.minutesLeft())
     }
 
     @Test

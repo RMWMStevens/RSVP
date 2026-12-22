@@ -260,7 +260,8 @@ fun agenda(
                         it.event,
                         onNow = !ended && it.start <= now,
                         until = until,
-                        minutesLeft = if (ended) null else minutesLeft(it, now),
+                        // Without the minute redraw a number would go stale in what TalkBack reads
+                        minutesLeft = if (ended || !options.timeLeft) null else minutesLeft(it, now),
                         ended = ended,
                     )
                 },
