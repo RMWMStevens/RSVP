@@ -84,15 +84,21 @@
         <item name="android:layout_marginStart">6dp</item>
     </style>
 
-    <!-- The two themes of the widget's layouts: below 65% background the text of a style without plates has
-         a shadow. A style with plates always has the plain theme -->
+    <!-- The themes of the widget's layouts: below 65% background the text of a style without plates has a
+         shadow. A style with plates has no shadow, and a grey press highlight that shows on its light and its
+         dark cards -->
     <style name="WidgetShadow">
         <item name="widgetShadow">#D9000000</item>
         <item name="widgetHyphenation">0</item>
+        <item name="widgetRipple">#66FFFFFF</item>
     </style>
     <style name="WidgetPlain">
         <item name="widgetShadow">#00000000</item>
         <item name="widgetHyphenation">0</item>
+        <item name="widgetRipple">#66FFFFFF</item>
+    </style>
+    <style name="WidgetPlated" parent="WidgetPlain">
+        <item name="widgetRipple">#4D808080</item>
     </style>
 
     <!-- The same for a narrow row, where a word too long for one line breaks with a hyphen (1 is normal) -->
@@ -100,6 +106,9 @@
         <item name="widgetHyphenation">1</item>
     </style>
     <style name="WidgetPlain.Narrow">
+        <item name="widgetHyphenation">1</item>
+    </style>
+    <style name="WidgetPlated.Narrow">
         <item name="widgetHyphenation">1</item>
     </style>
 </resources>

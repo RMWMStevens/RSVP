@@ -435,14 +435,16 @@ class EditActivity : Activity() {
             minHeight = dp(48)
         }
 
-        fun add() {
+        /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
+        fun add(): Boolean {
             val label = normalizeLabel(input.text.toString(), boxes.keys)
             if (label == null) {
                 input.error = getString(R.string.label_refused)
-                return
+                return false
             }
             (boxes[label] ?: addBox(label)).isChecked = true
             input.text.clear()
+            return true
         }
         input.setOnEditorActionListener { _, _, event ->
             // Enter on a keyboard comes here twice, when pressed and when released
@@ -455,11 +457,16 @@ class EditActivity : Activity() {
         content.addView(line)
         content.addView(softText(getString(R.string.label_rule)))
 
-        dialog = AlertDialog.Builder(this)
+        val shown = AlertDialog.Builder(this)
             .setTitle(getString(R.string.labels_of, calendar.name))
             .setView(ScrollView(this).apply { addView(content) })
             .setPositiveButton(R.string.done, null)
             .show()
+        dialog = shown
+        // Done keeps a label that is typed and not added yet. Set after show(), so that the dialog can stay open
+        shown.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (input.text.isBlank() || add()) shown.dismiss()
+        }
     }
 
     /** Returns each placed widget's name, numbered when there are more of its kind. */

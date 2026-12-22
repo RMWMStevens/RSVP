@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToOutline="true"
-    android:theme="@style/WidgetPlain">
+    android:theme="@style/WidgetPlated">
 
     <include layout="@layout/widget_low_body" />
 </FrameLayout>

@@ -4,4 +4,6 @@
     <attr name="widgetShadow" format="color" />
     <!-- How an event's title breaks a long word: a widget can't change that from code either -->
     <attr name="widgetHyphenation" format="integer" />
+    <!-- The colour of a press: a layout that shows one needs a theme that sets it -->
+    <attr name="widgetRipple" format="color" />
 </resources>
