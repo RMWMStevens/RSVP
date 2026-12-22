@@ -174,13 +174,12 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
         private fun showRing(context: Context, ring: Boolean) {
             val manager = AppWidgetManager.getInstance(context)
-            // The layout of the last drawing: a part of another layout would take the widget's place, so a
-            // low widget, which has no button, gets none
-            val views = RemoteViews(context.packageName, widgetLayout(savedLook(context).background, low = false))
+            // Android adds these two changes to each widget's last drawing, whatever its layout. A low
+            // widget has no button, and skips them
+            val views = RemoteViews(context.packageName, R.layout.calendar_widget)
             views.setViewVisibility(R.id.refresh_icon, if (ring) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.refresh_ring, if (ring) View.VISIBLE else View.GONE)
-            val withButton = placed(context, manager).filter { !size(context, manager, it).low }
-            manager.partiallyUpdateAppWidget(withButton.toIntArray(), views)
+            manager.partiallyUpdateAppWidget(placed(context, manager), views)
         }
 
         /**

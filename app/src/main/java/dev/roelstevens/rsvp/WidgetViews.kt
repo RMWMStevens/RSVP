@@ -28,7 +28,7 @@ const val EXTRA_EVENT_ID = "eventId"
 /** The time of the day that a row without an event opens. Without it: today. */
 const val EXTRA_TIME = "time"
 
-/** What the widget says under the date. */
+/** What the widget shows: the coming events, or a message. */
 sealed interface WidgetContent {
     data class Events(val agenda: Agenda, val zone: ZoneId) : WidgetContent
 
@@ -73,15 +73,15 @@ fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
  * Returns the widget's layout at [background] percent, with or without a text shadow, and without the
  * header when it is [low].
  */
-fun widgetLayout(background: Int, low: Boolean): Int = if (hasShadow(background)) {
+private fun widgetLayout(background: Int, low: Boolean): Int = if (hasShadow(background)) {
     if (low) R.layout.calendar_widget_low else R.layout.calendar_widget
 } else {
     if (low) R.layout.calendar_widget_low_plain else R.layout.calendar_widget_plain
 }
 
 /**
- * Draws a widget of [size]: the date of [today] above [content], in [look]. It reads no settings or
- * calendars, so the debug build can draw made-up events.
+ * Draws a widget of [size]: [content] in [look], under the date of [today] unless the widget is low. It
+ * reads no settings or calendars, so the debug build can draw made-up events.
  */
 fun drawWidget(context: Context, content: WidgetContent, look: Look, today: LocalDate, size: WidgetSize): WidgetDrawing =
     WidgetPainter(context, look, size).widget(content, today)
