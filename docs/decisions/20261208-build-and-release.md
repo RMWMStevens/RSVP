@@ -14,7 +14,7 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 ## 2. How does the app get on the phone?
 
-**Decision:** built from a private GitHub repo and installed from the PC over USB; the Play Store only if Android leaves no other way (Roel, 2026-12-08, from a note line).
+**Decision:** built from its GitHub repo and installed from the PC over USB; the Play Store only if Android leaves no other way (Roel, 2026-12-08, from a note line).
 
 **Alternatives**
 - **GitHub and a USB install (chosen):** no store, no developer account, no fee.
@@ -40,7 +40,7 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 ## 5. Where is the backup of the release key?
 
-**Decision:** in Roel's private cloud storage (STACK), in its own folder for RSVP (Roel, 2026-12-08, from a note line).
+**Decision:** in Roel's private storage (Roel, 2026-12-08, from a note line).
 
 **Alternatives:** Not recorded, to fill in with Roel.
 
@@ -56,6 +56,8 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 **Why:** Roel does not want to use any build minutes now. **Undo:** easy: add the automatic start.
 
+**Replaced by** record 9 (2026-12-22): the tests now run by themselves while the repo is public; a release still starts by hand only.
+
 ## 7. How is a tablet tested?
 
 **Decision:** once on Roel's Samsung tablet, uninstalled afterwards (Roel, 2026-12-22, from the autopilot question). A fold is not tested.
@@ -66,3 +68,26 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 - **Only the phone:** no tablet launcher.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** nothing to undo.
+
+## 8. Who may see and reuse the code?
+
+**Decision:** the repo goes public, with a copyright notice, no open licence and no outside code merged (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Public, all rights reserved (chosen):** others may view and fork on GitHub, not reuse.
+- **Public with an open licence:** others may reuse and sell it.
+- **Stay private:** paid build minutes.
+
+**Why:** only for the free build minutes. **Undo:** private again is one setting, but copies others made stay.
+
+## 9. Which checks run by themselves?
+
+**Decision:** tests and lint while the repo is public; a faster build without tests when it is private (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Full when public, fast when private (chosen):** tests run by themselves only when they are free.
+- **By hand only:** no build minutes, but nothing runs the tests by itself.
+
+**Why:** build minutes are free in a public repo. **Undo:** easy: change the pipeline.
+
+**Replaces** record 6 (2026-12-21), for the tests.
