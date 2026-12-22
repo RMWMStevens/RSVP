@@ -15,6 +15,10 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:colorAccent">@color/edit_accent</item>
+        <!-- The wallpaper shows behind both system bars, as on the home screen. From Android 15 it always does -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its

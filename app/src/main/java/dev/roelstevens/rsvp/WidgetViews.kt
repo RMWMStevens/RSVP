@@ -132,10 +132,15 @@ private class WidgetPainter(
             today.isNotEmpty() -> todayList(views, today)
             // Why the calendars can't be shown. "No events in the next 14 days" is about the other widget
             content is WidgetContent.Message && content.reason != Reason.NO_EVENTS -> message(views, content)
-            else -> message(views, context.getText(R.string.no_events_today), activity(OpenCalendarActivity::class.java))
+            // This widget has no other place for the filter, so the message names it
+            else -> message(views, noEventsToday(), activity(OpenCalendarActivity::class.java))
         }
         return drawn(views)
     }
+
+    private fun noEventsToday(): CharSequence =
+        filter.shown?.let { context.getString(R.string.no_events_today_for, it) }
+            ?: context.getText(R.string.no_events_today)
 
     private fun drawn(views: RemoteViews) =
         WidgetDrawing(views, images.values.sumOf { it.allocationByteCount }, events, listOf(size))

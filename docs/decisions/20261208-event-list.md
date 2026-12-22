@@ -10,6 +10,8 @@ Source: the feature "Events slice". Only Roel's decisions are here.
 
 **Why:** the widget shows Roel's own events, not for example a partner's work calendar. **Undo:** easy.
 
+**Replaced by** [record 10 of the settings](20261222-settings.md) (2026-12-22): each widget has its own pick, and a new widget starts with the calendars picked last.
+
 ## 2. Are declined events shown?
 
 **Decision:** never (Roel, 2026-12-08, from a note line).

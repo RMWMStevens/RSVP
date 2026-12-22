@@ -11,6 +11,7 @@
     <string name="today_widget_name">RSVP today</string>
     <string name="today_widget_description">Today\'s events, one line each. A tap opens them in Google Calendar.</string>
     <string name="no_events_today">No more events today</string>
+    <string name="no_events_today_for">No more events for “%1$s” today</string>
     <!-- Made-up events in the widget list's preview -->
     <string name="preview_first" translatable="false">Festival</string>
     <string name="preview_second_time" translatable="false">19:00</string>
@@ -47,7 +48,7 @@
     <string name="calendars">Calendars</string>
     <string name="not_synced">%1$s\nNot synced on this phone</string>
     <string name="ended">Ended</string>
-    <string name="hold_widget">Press and hold a widget, then tap the gear, to change its settings</string>
+    <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
 
     <!-- The filter by label: the button in the widget's top bar, and the first heading without a top bar -->
     <string name="all">all</string>

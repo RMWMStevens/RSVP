@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
@@ -93,6 +94,9 @@ class EditActivity : Activity() {
             tab = Tab.entries[it.getInt(TAB)]
             atTop = it.getBoolean(TOP)
         }
+        // Up to Android 14 a window stays clear of the system bars unless asked; from 15 it never does
+        @Suppress("DEPRECATION")
+        window.setDecorFitsSystemWindows(false)
         setContentView(screen())
     }
 
@@ -441,14 +445,29 @@ class EditActivity : Activity() {
     private fun labelSourceRow(): View {
         val source = labelSource()?.let { getString(R.string.labels_same, widgetNames()[it]) }
             ?: getString(R.string.labels_own)
-        return Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-            isAllCaps = false
-            textSize = 16f
-            setTextColor(getColor(R.color.edit_text))
-            gravity = Gravity.CENTER_VERTICAL or Gravity.START
-            setPadding(0, dp(4), 0, dp(4))
-            text = getString(R.string.two_lines, getString(R.string.labels), source)
+        val lines = column().apply {
+            addView(text(getString(R.string.labels), 16f))
+            addView(softText(source))
+        }
+        val arrow = softText("›").apply {
+            textSize = 24f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        return row().apply {
+            minimumHeight = dp(48)
+            setPadding(0, dp(4), dp(8), dp(4))
+            background = selectable(android.R.attr.selectableItemBackground)
+            isFocusable = true
+            // TalkBack reads the two lines and calls the row a button
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Button::class.java.name
+                }
+            }
             setOnClickListener { labelSourceDialog() }
+            addView(lines, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(arrow)
         }
     }
 
