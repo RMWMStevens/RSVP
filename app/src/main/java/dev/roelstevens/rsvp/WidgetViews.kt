@@ -209,13 +209,8 @@ private class WidgetPainter(private val context: Context, private val look: Look
                 timeLeftText(it, context.getString(R.string.minutes_left), context.getString(R.string.hours_left))
             } ?: context.getString(R.string.now)
         }
-        val description = listOfNotNull(
-            title,
-            time,
-            label,
-            event.calendarName,
-            context.getString(R.string.opens_google_calendar),
-        ).joinToString(", ")
+        val opensCalendar = context.getString(R.string.opens_google_calendar)
+        val description = rowDescription(title, time, label, event.location, event.calendarName, opensCalendar)
         // The calendar storage can hand out a colour without an alpha value
         val color = event.color or 0xFF000000.toInt()
 
@@ -234,9 +229,13 @@ private class WidgetPainter(private val context: Context, private val look: Look
             views.setInt(R.id.pill, "setColorFilter", color)
         }
         views.setTextViewText(R.id.time, if (label != null) withLabel(time, label) else time)
-        views.setTextColor(R.id.time, if (today) TEXT else TEXT_SOFT)
+        views.setTextColor(R.id.time, detailColor(today))
         views.setTextViewText(R.id.title, title)
         views.setTextColor(R.id.title, TEXT)
+        views.show(R.id.location, event.location != null)
+        views.setTextViewText(R.id.location, event.location.orEmpty())
+        views.setTextColor(R.id.location, detailColor(today))
+        views.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale))
         views.setContentDescription(R.id.card, description)
         views.setOnClickFillInIntent(
             R.id.card,

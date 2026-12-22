@@ -74,6 +74,17 @@
                     android:shadowDy="3"
                     android:shadowRadius="8"
                     android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/location"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

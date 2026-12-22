@@ -15,7 +15,7 @@ const val SHADOW_BELOW = 65
 
 const val TEXT = 0xFFFFFFFF.toInt()
 
-/** The time of an event of a later day. */
+/** The time and location of an event of a later day. */
 const val TEXT_SOFT = 0xD9FFFFFF.toInt()
 const val HEADING_TEXT = 0xDBFFFFFF.toInt()
 
@@ -89,6 +89,9 @@ enum class WidgetStyle(
 data class Look(val style: WidgetStyle, val background: Int)
 
 fun hasShadow(background: Int): Boolean = background < SHADOW_BELOW
+
+/** Returns the colour of an event's time and location, on today's card or a later day's. */
+fun detailColor(today: Boolean): Int = if (today) TEXT else TEXT_SOFT
 
 /** Returns a percentage as an alpha value of 0 to 255. */
 fun alphaOf(percent: Int): Int = (percent * 255 + 50) / 100

@@ -66,9 +66,9 @@ class WidgetStyleTest {
                     check("refresh icon", 3.0, white(100), base)
                     check("day heading", 4.5, HEADING_TEXT, base)
                     check("title, today", 4.5, TEXT, today)
-                    check("time, today", 4.5, TEXT, today)
+                    check("time and location, today", 4.5, detailColor(today = true), today)
                     check("title, later day", 4.5, TEXT, later)
-                    check("time, later day", 4.5, TEXT_SOFT, later)
+                    check("time and location, later day", 4.5, detailColor(today = false), later)
                     check("Now label", 4.5, NOW_TEXT, over(style.nowFill, today))
                 }
             }
