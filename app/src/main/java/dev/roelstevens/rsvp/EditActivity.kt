@@ -1,0 +1,739 @@
+package dev.roelstevens.rsvp
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
+import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.Switch
+import android.widget.TextView
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+private const val TAB = "tab"
+private const val TOP = "top"
+
+/** The share of the screen's height that the panel takes, at normal and at large text. */
+private const val PANEL_SHARE = 0.54f
+private const val PANEL_SHARE_LARGE = 0.62f
+
+/** From this text size on, the whole panel scrolls, not only the tab's content. */
+private const val LARGE_TEXT = 1.5f
+
+private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.string.tab_look), EVENTS(R.string.tab_events) }
+
+/**
+ * The Edit screen of one widget: a panel over the home screen, so that the widget itself shows what each
+ * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu, and
+ * the widget's "Pick your calendars" opens it too.
+ */
+class EditActivity : Activity() {
+
+    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private val store by lazy { SettingsStore(preferences(this)) }
+    private val widgets by lazy { getSystemService(AppWidgetManager::class.java) }
+    private val access = AccessRequest(this)
+    private val zone = ZoneId.systemDefault()
+
+    /** What the phone's storage held when the screen came to the front. */
+    private var data = CalendarData(false, null, null)
+
+    private var tab = Tab.CALENDARS
+    private var atTop = false
+    private var bars: android.graphics.Insets = android.graphics.Insets.NONE
+    private var dialog: AlertDialog? = null
+    private var shownChoices: List<String> = emptyList()
+
+    private lateinit var panel: LinearLayout
+    private lateinit var move: ImageButton
+    private lateinit var showRow: FlowLayout
+    private lateinit var result: TextView
+    private lateinit var body: LinearLayout
+    private val tabs = mutableListOf<Button>()
+
+    private val isToday by lazy {
+        widgetId in widgets.getAppWidgetIds(ComponentName(this, TodayWidgetProvider::class.java))
+    }
+    private val settings get() = store.settings(widgetId)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (widgetId !in placed()) {
+            finish()
+            return
+        }
+        // Also when Back closes the screen: the widget stays
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
+        savedInstanceState?.let {
+            tab = Tab.entries[it.getInt(TAB)]
+            atTop = it.getBoolean(TOP)
+        }
+        setContentView(screen())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Removed while the screen was away
+        if (widgetId !in placed()) {
+            finish()
+            return
+        }
+        data = CalendarWidgetProvider.read(this, System.currentTimeMillis(), zone, MAX_DAYS)
+        showChoices()
+        showTab()
+        CalendarWidgetProvider.drawSoon(this, listOf(widgetId))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(TAB, tab.ordinal)
+        outState.putBoolean(TOP, atTop)
+    }
+
+    override fun onDestroy() {
+        dialog?.dismiss()
+        super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        access.answered(requestCode, grantResults)
+    }
+
+    private fun placed(): List<Int> = CalendarWidgetProvider.placed(this, widgets).toList()
+
+    // The screen
+
+    private fun screen(): View {
+        val large = resources.configuration.fontScale >= LARGE_TEXT
+        panel = column().apply {
+            // A tap on the panel must not close the screen
+            isClickable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        panel.addView(topBar())
+        val fixed = column()
+        fixed.addView(softText(getString(R.string.show)).apply { setPadding(0, dp(4), 0, 0) })
+        showRow = choiceRow()
+        fixed.addView(showRow)
+        result = text(getString(R.string.changes_at_once), 14f).apply {
+            background = GradientDrawable().apply {
+                setColor(getColor(R.color.edit_box))
+                cornerRadius = dp(12).toFloat()
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        fixed.addView(result, matchWidth())
+        fixed.addView(tabBar(large))
+        fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.edit_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
+
+        body = column().apply { setPadding(0, dp(4), 0, dp(16)) }
+        val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
+        if (large) {
+            val both = column()
+            both.addView(fixed)
+            both.addView(body)
+            panel.addView(ScrollView(this).apply { addView(both) }, rest)
+        } else {
+            panel.addView(fixed)
+            panel.addView(ScrollView(this).apply { addView(body) }, rest)
+        }
+
+        val root = FrameLayout(this)
+        root.addView(panel)
+        root.setOnClickListener { finish() }
+        root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            placePanel()
+            insets
+        }
+        placePanel()
+        return root
+    }
+
+    /** Puts the panel at the bottom or the top of the screen, clear of the system bars. */
+    private fun placePanel() {
+        val share = if (resources.configuration.fontScale >= LARGE_TEXT) PANEL_SHARE_LARGE else PANEL_SHARE
+        val inset = if (atTop) bars.top else bars.bottom
+        val height = (resources.displayMetrics.heightPixels * share).toInt() + inset
+        panel.layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, height, if (atTop) Gravity.TOP else Gravity.BOTTOM)
+        panel.setBackgroundResource(if (atTop) R.drawable.edit_panel_top else R.drawable.edit_panel)
+        panel.setPadding(
+            dp(16) + bars.left,
+            dp(8) + if (atTop) bars.top else 0,
+            dp(16) + bars.right,
+            if (atTop) dp(8) else bars.bottom,
+        )
+        move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
+    }
+
+    private fun topBar(): View {
+        val bar = row()
+        val name = getString(if (isToday) R.string.today_widget else R.string.events_widget)
+        bar.addView(heading(name, 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        move = ImageButton(this).apply {
+            setImageResource(R.drawable.move_panel)
+            imageTintList = ColorStateList.valueOf(getColor(R.color.edit_accent))
+            background = selectable(android.R.attr.selectableItemBackgroundBorderless)
+            setOnClickListener {
+                atTop = !atTop
+                placePanel()
+            }
+        }
+        bar.addView(move, LinearLayout.LayoutParams(dp(48), dp(48)))
+        bar.addView(textButton(getString(R.string.done)) { finish() })
+        return bar
+    }
+
+    private fun tabBar(large: Boolean): View {
+        // At large text the three names do not fit next to each other
+        val bar = if (large) FlowLayout(this) else row()
+        for (each in Tab.entries) {
+            val button = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                setText(each.title)
+                isAllCaps = false
+                textSize = 14f
+                setBackgroundResource(R.drawable.edit_tab)
+                setTextColor(stateColours(android.R.attr.state_selected, R.color.edit_accent, R.color.edit_text_soft))
+                contentDescription = getString(R.string.tab, getString(each.title))
+                minHeight = dp(48)
+                setOnClickListener {
+                    tab = each
+                    showTab()
+                }
+            }
+            tabs += button
+            if (large) bar.addView(button) else bar.addView(button, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        return bar
+    }
+
+    /** The filter: all, and each label in use. */
+    private fun showChoices() {
+        val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
+        val all = getString(R.string.all)
+        val names = listOf(all) + filter.choices
+        val chosen = names.indexOf(filter.shown ?: all)
+        if (names == shownChoices) {
+            for (index in names.indices) (showRow.getChildAt(index) as RadioButton).isChecked = index == chosen
+            return
+        }
+        shownChoices = names
+        showRow.removeAllViews()
+        addChoices(showRow, names, chosen) { index ->
+            val label = names[index].takeIf { index > 0 }
+            store.setShow(widgetId, label)
+            say(resources.getQuantityString(R.plurals.label_events, count(), names[index], count()))
+        }
+    }
+
+    /** Draws the widgets that changed and says in the result line what the change did. */
+    private fun say(message: String, changed: List<Int> = listOf(widgetId)) {
+        CalendarWidgetProvider.drawSoon(this, changed)
+        showChoices()
+        result.text = message
+    }
+
+    /** Returns how many events the widget lists now. */
+    private fun count(): Int {
+        val content = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).second.content
+        val agenda = (content as? WidgetContent.Events)?.agenda ?: return 0
+        return if (isToday) todayEvents(agenda).size else agenda.sections.sumOf { it.events.size }
+    }
+
+    private fun save(change: WidgetSettings.() -> WidgetSettings) = store.save(widgetId, settings.change())
+
+    private fun showTab() {
+        tabs.forEachIndexed { index, button -> button.isSelected = index == tab.ordinal }
+        body.removeAllViews()
+        when (tab) {
+            Tab.CALENDARS -> calendarsTab()
+            Tab.LOOK -> lookTab()
+            Tab.EVENTS -> eventsTab()
+        }
+    }
+
+    // Calendars and their labels
+
+    private fun calendarsTab() {
+        if (!data.access) {
+            body.addView(text(getString(R.string.needs_access), 16f))
+            body.addView(textButton(getString(R.string.allow_access)) { access.ask() })
+            return
+        }
+        val calendars = data.calendars
+        if (calendars == null) {
+            body.addView(text(getString(R.string.cannot_read), 16f))
+            return
+        }
+        val others = placed() - widgetId
+        if (others.isNotEmpty()) body.addView(labelSourceRow())
+        val ticked = settings.calendars
+        val labels = store.labels(widgetId)
+        calendars.groupBy { it.account }.forEach { (account, ofAccount) ->
+            body.addView(softText(account).apply {
+                isAccessibilityHeading = true
+                setPadding(0, dp(12), 0, 0)
+            })
+            ofAccount.forEach { body.addView(calendarRow(it, it.id in ticked, labelsOf(it, labels))) }
+        }
+    }
+
+    private fun calendarRow(calendar: PhoneCalendar, ticked: Boolean, labels: Set<String>): View {
+        val line = row()
+        val box = CheckBox(this).apply {
+            text = if (calendar.synced) calendar.name else getString(R.string.not_synced, calendar.name)
+            textSize = 16f
+            setTextColor(getColor(R.color.edit_text))
+            isChecked = ticked
+            minHeight = dp(48)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
+            compoundDrawablePadding = dp(8)
+            setOnCheckedChangeListener { _, checked ->
+                save { copy(calendars = if (checked) calendars + calendar.id else calendars - calendar.id) }
+                val message = if (checked) R.plurals.calendar_on else R.plurals.calendar_off
+                say(resources.getQuantityString(message, count(), calendar.name, count()))
+            }
+        }
+        line.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val button = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            isAllCaps = false
+            textSize = 14f
+            setBackgroundResource(R.drawable.edit_choice)
+            setTextColor(getColor(R.color.edit_text_soft))
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            minHeight = dp(48)
+            minimumHeight = dp(48)
+            minWidth = dp(56)
+            minimumWidth = dp(56)
+            maxWidth = (resources.displayMetrics.widthPixels * 0.4f).toInt()
+        }
+        showLabels(button, calendar, labels)
+        button.setOnClickListener { labelsDialog(calendar, button) }
+        line.addView(button)
+        return line
+    }
+
+    private fun showLabels(button: Button, calendar: PhoneCalendar, labels: Set<String>) {
+        val names = sortedLabels(labels).joinToString()
+        button.text = names.ifEmpty { getString(R.string.add_label) }
+        button.contentDescription =
+            getString(R.string.labels_spoken, calendar.name, names.ifEmpty { getString(R.string.none) })
+    }
+
+    private fun dot(color: Int) = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(color or 0xFF000000.toInt())
+        setStroke(dp(1), getColor(R.color.edit_outline))
+        setSize(dp(12), dp(12))
+    }
+
+    /** Ticks the labels of [calendar], and adds new ones. [button] is the calendar's button behind it. */
+    private fun labelsDialog(calendar: PhoneCalendar, button: Button) {
+        val content = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
+        val list = column()
+        content.addView(list)
+        val boxes = mutableMapOf<String, CheckBox>()
+
+        fun current() = labelsOf(calendar, store.labels(widgetId))
+
+        fun apply(labels: Set<String>) {
+            store.setLabels(widgetId, calendar.id, labels)
+            showLabels(button, calendar, labels)
+            val names = sortedLabels(labels)
+            val message = if (names.isEmpty()) {
+                getString(R.string.shows_only_all, calendar.name)
+            } else {
+                val joined = names.reduce { first, next -> getString(R.string.label_join, first, next) }
+                getString(R.string.shows_under, calendar.name, joined)
+            }
+            say(message, store.sharing(widgetId, placed()))
+        }
+
+        fun addBox(label: String): CheckBox = CheckBox(this).apply {
+            text = label
+            textSize = 16f
+            minHeight = dp(48)
+            isChecked = label in current()
+            setOnCheckedChangeListener { _, checked -> apply(if (checked) current() + label else current() - label) }
+            boxes[label] = this
+            list.addView(this)
+        }
+
+        val used = store.labels(widgetId).values.flatten()
+        sortedLabels(listOf(ME, WORK) + used).forEach { addBox(it) }
+
+        val input = EditText(this).apply {
+            hint = getString(R.string.new_label)
+            filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL))
+            inputType = InputType.TYPE_CLASS_TEXT
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            minHeight = dp(48)
+        }
+
+        fun add() {
+            val label = normalizeLabel(input.text.toString(), boxes.keys)
+            if (label == null) {
+                input.error = getString(R.string.label_refused)
+                return
+            }
+            (boxes[label] ?: addBox(label)).isChecked = true
+            input.text.clear()
+        }
+        input.setOnEditorActionListener { _, _, _ ->
+            add()
+            true
+        }
+        val line = row()
+        line.addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        line.addView(textButton(getString(R.string.add)) { add() })
+        content.addView(line)
+        content.addView(softText(getString(R.string.label_rule)))
+
+        dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.labels_of, calendar.name))
+            .setView(ScrollView(this).apply { addView(content) })
+            .setPositiveButton(R.string.done, null)
+            .show()
+    }
+
+    /** Returns each placed widget's name, numbered when there are more of its kind. */
+    private fun widgetNames(): Map<Int, String> = listOf(
+        CalendarWidgetProvider::class.java to R.string.events_widget,
+        TodayWidgetProvider::class.java to R.string.today_widget,
+    ).flatMap { (provider, title) ->
+        val ids = widgets.getAppWidgetIds(ComponentName(this, provider)).sorted()
+        ids.mapIndexed { index, id ->
+            val name = getString(title)
+            id to if (ids.size == 1) name else getString(R.string.numbered_widget, name, index + 1)
+        }
+    }.toMap()
+
+    /** Returns the first other widget with the same labels, null when this widget's are its own. */
+    private fun labelSource(): Int? = store.sharing(widgetId, placed()).firstOrNull { it != widgetId }
+
+    private fun labelSourceRow(): View {
+        val source = labelSource()?.let { getString(R.string.labels_same, widgetNames()[it]) }
+            ?: getString(R.string.labels_own)
+        return Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            isAllCaps = false
+            textSize = 16f
+            setTextColor(getColor(R.color.edit_text))
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(0, dp(4), 0, dp(4))
+            text = getString(R.string.two_lines, getString(R.string.labels), source)
+            setOnClickListener { labelSourceDialog() }
+        }
+    }
+
+    private fun labelSourceDialog() {
+        val group = RadioGroup(this).apply { setPadding(dp(24), dp(8), dp(24), 0) }
+        val names = widgetNames()
+        val calendars = data.calendars.orEmpty()
+        val own = RadioButton(this)
+        val choices = mutableListOf<Pair<RadioButton, Int?>>()
+
+        fun choice(button: RadioButton, other: Int?, title: String, hint: String) {
+            button.id = View.generateViewId()
+            button.text = getString(R.string.two_lines, title, hint)
+            button.textSize = 16f
+            button.minHeight = dp(56)
+            group.addView(button)
+            choices += button to other
+        }
+
+        choice(own, null, getString(R.string.labels_own), getString(R.string.labels_own_hint))
+        for (other in placed() - widgetId) {
+            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).choices
+            val hint = if (theirs.isEmpty()) {
+                getString(R.string.labels_empty_hint)
+            } else {
+                getString(R.string.labels_same_hint, theirs.joinToString())
+            }
+            choice(RadioButton(this), other, getString(R.string.labels_same, names[other]), hint)
+        }
+        val source = labelSource()
+        group.check(choices.firstOrNull { it.second == source }?.first?.id ?: own.id)
+        group.setOnCheckedChangeListener { _, checked ->
+            val other = choices.first { it.first.id == checked }.second
+            val message = if (other == null) {
+                store.ownLabels(widgetId)
+                getString(R.string.labels_now_own)
+            } else {
+                store.shareLabels(widgetId, other)
+                getString(R.string.labels_now_same, names[other])
+            }
+            say(message)
+            showTab()
+        }
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.labels)
+            .setView(ScrollView(this).apply { addView(group) })
+            .setPositiveButton(R.string.close, null)
+            .show()
+    }
+
+    // Look
+
+    private fun lookTab() {
+        body.addView(heading(getString(R.string.style), 16f))
+        val styles = WidgetStyle.entries
+        val names = listOf(R.string.style_synth, R.string.style_clean, R.string.style_classic).map { getString(it) }
+        val flow = choiceRow()
+        addChoices(flow, names, settings.look.style.ordinal) { index ->
+            save { copy(look = look.copy(style = styles[index])) }
+            say(getString(R.string.style_now, names[index].lowercase()))
+        }
+        body.addView(flow)
+
+        val line = row()
+        line.addView(heading(getString(R.string.background), 16f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val percent = text(getString(R.string.percent, settings.look.background), 16f)
+        line.addView(percent)
+        body.addView(line)
+        val slider = SeekBar(this).apply {
+            max = MAX_BACKGROUND / BACKGROUND_STEP
+            progress = settings.look.background / BACKGROUND_STEP
+            minHeight = dp(48)
+            contentDescription = getString(R.string.background)
+            // Else TalkBack reads the share of the slider, not the background
+            stateDescription = getString(R.string.percent, settings.look.background)
+        }
+        slider.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val value = progress * BACKGROUND_STEP
+                    percent.text = getString(R.string.percent, value)
+                    bar.stateDescription = getString(R.string.percent, value)
+                    save { copy(look = look.copy(background = value)) }
+                    val message =
+                        if (value < SHADOW_BELOW) R.string.background_light else R.string.background_readable
+                    say(getString(message, value))
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            },
+        )
+        body.addView(slider, matchWidth())
+    }
+
+    // Events
+
+    private fun eventsTab() {
+        if (!isToday) daysAhead()
+        body.addView(heading(getString(R.string.time_of_event), 16f))
+        val switches = column()
+        val time = settings.time
+        val flow = choiceRow()
+        val names = listOf(getString(R.string.automatic), getString(R.string.choose))
+        addChoices(flow, names, if (time.automatic) 0 else 1) { index ->
+            save { copy(time = this.time.copy(automatic = index == 0)) }
+            switches.visibility = if (index == 0) View.GONE else View.VISIBLE
+            say(getString(if (index == 0) R.string.time_automatic else R.string.time_choose))
+        }
+        body.addView(flow)
+
+        fun part(title: Int, on: Boolean, change: TimeSetting.(Boolean) -> TimeSetting) =
+            switches.addView(switch(title, on) { checked ->
+                save { copy(time = this.time.change(checked)) }
+                val now = settings.time
+                say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.titles_only))
+            })
+        part(R.string.start_time, time.start) { copy(start = it) }
+        part(R.string.end_time, time.end) { copy(end = it) }
+        part(R.string.time_left, time.left) { copy(left = it) }
+        switches.visibility = if (time.automatic) View.GONE else View.VISIBLE
+        body.addView(switches)
+
+        if (!isToday) {
+            body.addView(switch(R.string.location_switch, settings.location) { checked ->
+                save { copy(location = checked) }
+                say(getString(if (checked) R.string.location_on else R.string.location_off))
+            })
+        }
+        body.addView(switch(R.string.ended_switch, settings.ended) { checked ->
+            save { copy(ended = checked) }
+            say(getString(if (checked) R.string.ended_on else R.string.ended_off))
+        })
+        body.addView(switch(R.string.all_day_switch, settings.allDay) { checked ->
+            val before = count()
+            save { copy(allDay = checked) }
+            sayDifference(before, if (checked) R.plurals.all_day_added else R.plurals.all_day_removed)
+        })
+        body.addView(switch(R.string.invites_switch, settings.invites) { checked ->
+            val before = count()
+            save { copy(invites = checked) }
+            sayDifference(before, if (checked) R.plurals.invites_added else R.plurals.invites_removed)
+        })
+    }
+
+    private fun sayDifference(before: Int, message: Int) {
+        val difference = kotlin.math.abs(count() - before)
+        say(resources.getQuantityString(message, difference, difference))
+    }
+
+    private fun daysAhead() {
+        body.addView(heading(getString(R.string.days_ahead), 16f))
+        val line = row()
+        val shown = text("", 16f).apply {
+            gravity = Gravity.CENTER
+            minWidth = dp(88)
+        }
+        lateinit var fewer: Button
+        lateinit var more: Button
+
+        fun show() {
+            val days = settings.days
+            shown.text = resources.getQuantityString(R.plurals.days, days, days)
+            fewer.isEnabled = days > 1
+            more.isEnabled = days < MAX_DAYS
+        }
+
+        fun step(by: Int) {
+            save { copy(days = (days + by).coerceIn(1, MAX_DAYS)) }
+            show()
+            val locale = resources.configuration.locales[0]
+            val last = dayOf(System.currentTimeMillis(), zone).plusDays(settings.days.toLong())
+            val day = last.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale))
+            say(resources.getQuantityString(R.plurals.shows_up_to, count(), day, count()))
+        }
+        fewer = roundButton(R.string.minus, R.string.day_fewer) { step(-1) }
+        more = roundButton(R.string.plus, R.string.day_more) { step(1) }
+        line.addView(fewer, LinearLayout.LayoutParams(dp(48), dp(48)))
+        line.addView(shown)
+        line.addView(more, LinearLayout.LayoutParams(dp(48), dp(48)))
+        body.addView(line)
+        show()
+    }
+
+    // Views
+
+    private fun choiceRow() = FlowLayout(this).also { it.gap = dp(8) }
+
+    /** Adds one button per name to [flow], of which [chosen] is checked. A tap checks another. */
+    private fun addChoices(flow: FlowLayout, names: List<String>, chosen: Int, pick: (Int) -> Unit) {
+        val buttons = names.map { RadioButton(this) }
+        buttons.forEachIndexed { index, button ->
+            val name = names[index]
+            button.apply {
+                buttonDrawable = null
+                setBackgroundResource(R.drawable.edit_choice)
+                setTextColor(stateColours(android.R.attr.state_checked, R.color.edit_accent, R.color.edit_text_soft))
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(4), dp(14), dp(4))
+                minHeight = dp(48)
+                minWidth = dp(64)
+                // The tick says without colour which one is chosen. TalkBack reads "checked" instead
+                contentDescription = name
+                text = name
+                setOnCheckedChangeListener { _, checked ->
+                    text = if (checked) getString(R.string.chosen, name) else name
+                }
+                isChecked = index == chosen
+                setOnClickListener {
+                    buttons.forEach { it.isChecked = it === button }
+                    pick(index)
+                }
+            }
+            flow.addView(button)
+        }
+    }
+
+    private fun switch(title: Int, on: Boolean, change: (Boolean) -> Unit) = Switch(this).apply {
+        setText(title)
+        textSize = 16f
+        setTextColor(getColor(R.color.edit_text))
+        minHeight = dp(48)
+        isChecked = on
+        setOnCheckedChangeListener { _, checked -> change(checked) }
+    }
+
+    private fun roundButton(sign: Int, spoken: Int, tap: () -> Unit) =
+        Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            setText(sign)
+            textSize = 24f
+            setTextColor(stateColours(android.R.attr.state_enabled, R.color.edit_text, R.color.edit_outline))
+            contentDescription = getString(spoken)
+            setBackgroundResource(R.drawable.edit_choice)
+            minWidth = 0
+            minimumWidth = 0
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(0, 0, 0, 0)
+            setOnClickListener { tap() }
+        }
+
+    private fun textButton(title: String, tap: () -> Unit) =
+        Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            text = title
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(getColor(R.color.edit_accent))
+            minHeight = dp(48)
+            minimumHeight = dp(48)
+            setOnClickListener { tap() }
+        }
+
+    private fun text(content: String, size: Float) = TextView(this).apply {
+        text = content
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        setTextColor(getColor(R.color.edit_text))
+    }
+
+    private fun softText(content: String) = text(content, 14f).apply { setTextColor(getColor(R.color.edit_text_soft)) }
+
+    private fun heading(content: String, size: Float) = text(content, size).apply {
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        isAccessibilityHeading = true
+        setPadding(0, dp(8), 0, dp(4))
+    }
+
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+    private fun row() = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+
+    private fun selectable(attribute: Int) = obtainStyledAttributes(intArrayOf(attribute)).let {
+        val drawable = it.getDrawable(0)
+        it.recycle()
+        drawable
+    }
+
+    private fun stateColours(state: Int, on: Int, off: Int) = ColorStateList(
+        arrayOf(intArrayOf(state), intArrayOf()),
+        intArrayOf(getColor(on), getColor(off)),
+    )
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+}

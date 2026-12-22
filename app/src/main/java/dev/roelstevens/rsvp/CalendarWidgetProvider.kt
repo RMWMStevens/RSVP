@@ -26,6 +26,8 @@ import java.time.ZoneId
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
 private const val ACTION_REFRESH = "dev.roelstevens.rsvp.REFRESH"
+private const val ACTION_LABEL = "dev.roelstevens.rsvp.LABEL"
+private const val EXTRA_LABEL = "label"
 
 /** How long the refresh button shows its turning ring. */
 private const val RING_MILLIS = 1_000L
@@ -67,8 +69,22 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         when (intent.action) {
             ACTION_REDRAW -> drawInBackground { redraw(context) }
             ACTION_REFRESH -> refresh(context)
+            ACTION_LABEL -> drawInBackground { showLabel(context, intent) }
             else -> super.onReceive(context, intent)
         }
+    }
+
+    /** The label button's tap: filters that widget by the label the intent names, or by none. */
+    private fun showLabel(context: Context, intent: Intent) {
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val manager = AppWidgetManager.getInstance(context)
+        if (id !in placed(context, manager)) return
+        SettingsStore(preferences(context)).setShow(id, intent.getStringExtra(EXTRA_LABEL))
+        draw(context, manager, intArrayOf(id))
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        drawInBackground { SettingsStore(preferences(context)).remove(appWidgetIds) }
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -128,6 +144,45 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_IMMUTABLE,
         )
 
+        /** The tap on the label button of widget [id], which shows [next], null for all. */
+        fun labelIntent(context: Context, id: Int, next: String?): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            id,
+            Intent(context, CalendarWidgetProvider::class.java)
+                .setAction(ACTION_LABEL)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .putExtra(EXTRA_LABEL, next)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        // The widgets that a queued drawing still has to draw
+        private val waiting = mutableSetOf<Int>()
+
+        /**
+         * Draws [ids] on the drawing thread. Calls that come while that drawing waits join it, so that a
+         * moving slider never queues up old values.
+         */
+        fun drawSoon(context: Context, ids: List<Int>) {
+            val application = context.applicationContext
+            val queue = synchronized(waiting) { waiting.isEmpty().also { waiting.addAll(ids) } }
+            if (!queue) return
+            drawer.post {
+                val manager = AppWidgetManager.getInstance(application)
+                val due = synchronized(waiting) { waiting.toList().also { waiting.clear() } }
+                val placed = placed(application, manager)
+                draw(application, manager, due.filter { it in placed }.toIntArray())
+            }
+        }
+
+        /** Reads the calendars once, for every widget that is drawn or set up. */
+        fun read(context: Context, now: Long, zone: ZoneId, days: Int): CalendarData =
+            if (hasCalendarAccess(context)) {
+                CalendarData(true, readCalendars(context), readEvents(context, now, zone, days))
+            } else {
+                CalendarData(false, null, null)
+            }
+
         /** Draws every placed widget again, on the drawing thread. [then] is told whether there is one. */
         fun redrawLater(context: Context, then: (widgets: Boolean) -> Unit = {}) {
             val application = context.applicationContext
@@ -160,7 +215,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             manager: AppWidgetManager,
             id: Int,
             content: WidgetContent,
-            look: Look,
+            widget: DrawnWidget,
             today: LocalDate,
             ring: Boolean = false,
             finish: (RemoteViews) -> Unit = {},
@@ -168,9 +223,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val todayWidget = id in ids(context, manager, TodayWidgetProvider::class.java)
             fun draw(size: WidgetSize, images: MutableMap<Any, Bitmap>): WidgetDrawing {
                 val drawing = if (todayWidget) {
-                    drawTodayWidget(context, content, look, size, images)
+                    drawTodayWidget(context, content, widget, size, images)
                 } else {
-                    drawWidget(context, content, look, today, size, images, ring)
+                    drawWidget(context, content, widget, today, size, images, ring)
                 }
                 finish(drawing.views)
                 return drawing
@@ -214,22 +269,28 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val zone = ZoneId.systemDefault()
             val today = dayOf(now, zone)
-            val look = savedLook(context)
-            val loaded = loadContent(context, now, zone)
+            val store = SettingsStore(preferences(context))
+            // Every placed widget, also one that is not drawn now: the one alarm is for all of them
+            val all = (placed(context, manager) + ids).distinct()
+            val data = read(context, now, zone, all.maxOf { store.settings(it).days })
+            val widgets = all.associateWith { loadWidget(store, data, it, now, zone) }
             val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
                 val drawStarted = SystemClock.elapsedRealtime()
-                val drawing = drawing(context, manager, id, loaded.content, look, today, ring)
+                val (widget, loaded) = widgets.getValue(id)
+                val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
                 manager.updateAppWidget(id, drawing.views)
                 if (BuildConfig.DEBUG) {
                     val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, look, drawing, millis)
+                    log(id, widget.settings.look, drawing, millis)
                 }
             }
             // A drawn date does not move by itself, so it needs midnight also without calendar access or a picked
             // calendar
             val nextMidnight = midnight(today.plusDays(1), zone)
-            val change = loaded.nextChange ?: nextMidnight.takeIf { look.style.drawnText }
+            val change = widgets.values.mapNotNull { (widget, loaded) ->
+                loaded.nextChange ?: nextMidnight.takeIf { widget.settings.look.style.drawnText }
+            }.minOrNull()
             val next = nextRedraw(change, secondReadAt, now)
             setAlarm(context, next)
             TextSizeJob.waitForChange(context)

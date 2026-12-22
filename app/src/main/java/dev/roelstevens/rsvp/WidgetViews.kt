@@ -1,13 +1,18 @@
 package dev.roelstevens.rsvp
 
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.provider.CalendarContract
+import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
 import android.text.format.DateFormat
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
@@ -20,9 +25,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private const val ACTION_OPEN_ROW = "dev.roelstevens.rsvp.OPEN_ROW"
+
+/** The date in the header, and the space between its letters. */
+private const val DATE_SP = 23f
+private const val DATE_SPACING = 0.01f
 
 /** A row's event. A row without one opens a day. */
 const val EXTRA_EVENT_ID = "eventId"
@@ -30,49 +40,11 @@ const val EXTRA_EVENT_ID = "eventId"
 /** The time of the day that a row without an event opens. Without it: today. */
 const val EXTRA_TIME = "time"
 
-/** What the widget shows: the coming events, or a message. */
-sealed interface WidgetContent {
-    data class Events(val agenda: Agenda, val zone: ZoneId) : WidgetContent
-
-    /** Why there are no events, and the screen a tap on it opens. */
-    data class Message(val text: Int, val opens: Class<*>) : WidgetContent
-}
-
-/** [nextChange] is when to look again, null for only on a new signal. */
-class LoadedContent(val content: WidgetContent, val nextChange: Long?)
-
 /**
  * The widget as drawn, the size of the images drawn for it, how many events it lists and the size or sizes it
  * is drawn for.
  */
 class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int, val sizes: List<WidgetSize>)
-
-/** Returns what the widget has to say at [now]: the coming events, or the reason there are none. */
-fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
-    fun message(text: Int, opens: Class<*>, nextChange: Long?) =
-        LoadedContent(WidgetContent.Message(text, opens), nextChange)
-
-    if (!hasCalendarAccess(context)) return message(R.string.needs_access, MainActivity::class.java, null)
-    val picked = pickedCalendars(context)
-    if (picked.isEmpty()) return message(R.string.pick_calendars, MainActivity::class.java, null)
-    val events = readEvents(context, now, zone) ?: return message(
-        R.string.cannot_read,
-        MainActivity::class.java,
-        agenda(emptyList(), picked, now, zone).nextChange,
-    )
-    val agenda = agenda(events, picked, now, zone)
-    if (agenda.sections.isEmpty()) {
-        val calendars = readCalendars(context)
-            ?: return message(R.string.cannot_read, MainActivity::class.java, agenda.nextChange)
-        // The IDs of the picked calendars change when their account is added again
-        return if (calendars.none { it.id in picked }) {
-            message(R.string.pick_calendars, MainActivity::class.java, agenda.nextChange)
-        } else {
-            message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)
-        }
-    }
-    return LoadedContent(WidgetContent.Events(agenda, zone), agenda.nextChange)
-}
 
 /**
  * Returns the widget's layout at [background] percent, with or without a text shadow, and with or without the
@@ -85,28 +57,28 @@ private fun widgetLayout(background: Int, header: Boolean): Int = if (hasShadow(
 }
 
 /**
- * Draws a widget of [size]: [content] in [look], under the date of [today] when it has a header, there with
- * the refresh button turning when [ring]. Its images go in [images]. It reads no settings or calendars, so the
- * debug build can draw made-up events.
+ * Draws [widget] at [size]: [content], under the date of [today] when it has a header, there with the label
+ * button and the refresh button, turning when [ring]. Its images go in [images]. It reads no settings or
+ * calendars, so the debug build can draw made-up events.
  */
 fun drawWidget(
     context: Context,
     content: WidgetContent,
-    look: Look,
+    widget: DrawnWidget,
     today: LocalDate,
     size: WidgetSize,
     images: MutableMap<Any, Bitmap>,
     ring: Boolean,
-): WidgetDrawing = WidgetPainter(context, look, size, images).widget(content, today, ring)
+): WidgetDrawing = WidgetPainter(context, widget, size, images).widget(content, today, ring)
 
 /** Draws a today widget of [size]: what is left of today, from the same [content] as the other widget. */
 fun drawTodayWidget(
     context: Context,
     content: WidgetContent,
-    look: Look,
+    widget: DrawnWidget,
     size: WidgetSize,
     images: MutableMap<Any, Bitmap>,
-): WidgetDrawing = WidgetPainter(context, look, size, images).todayWidget(content)
+): WidgetDrawing = WidgetPainter(context, widget, size, images).todayWidget(content)
 
 /**
  * Returns one drawing that holds [draw] of each of [sizes], by the size in dp that the home screen gives.
@@ -126,15 +98,19 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, B
 
 private class WidgetPainter(
     private val context: Context,
-    private val look: Look,
+    private val widget: DrawnWidget,
     private val size: WidgetSize,
     private val images: MutableMap<Any, Bitmap>,
 ) {
+    private val settings = widget.settings
+    private val look = settings.look
+    private val filter = widget.filter
     private val style = look.style
     private val shadow = hasShadow(look.background)
     private val locale = context.resources.configuration.locales[0]
     private val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
     private val dates = DateTimeFormatter.ofPattern(pattern, locale)
+    private val shortPattern = DateFormat.getBestDateTimePattern(locale, "dMMM")
     private val times = DateFormat.getTimeFormat(context)
     private var events = 0
 
@@ -142,7 +118,7 @@ private class WidgetPainter(
         val views = frame(size.header)
         if (size.header) header(views, today, ring)
         when (content) {
-            is WidgetContent.Message -> message(views, content.text, content.opens)
+            is WidgetContent.Message -> message(views, content)
             is WidgetContent.Events -> list(views, content.agenda, content.zone)
         }
         return drawn(views)
@@ -155,9 +131,8 @@ private class WidgetPainter(
         when {
             today.isNotEmpty() -> todayList(views, today)
             // Why the calendars can't be shown. "No events in the next 14 days" is about the other widget
-            content is WidgetContent.Message && content.text != R.string.no_events ->
-                message(views, content.text, content.opens)
-            else -> message(views, R.string.no_events_today, OpenCalendarActivity::class.java)
+            content is WidgetContent.Message && content.reason != Reason.NO_EVENTS -> message(views, content)
+            else -> message(views, context.getText(R.string.no_events_today), activity(OpenCalendarActivity::class.java))
         }
         return drawn(views)
     }
@@ -185,42 +160,119 @@ private class WidgetPainter(
         return views
     }
 
-    private fun message(views: RemoteViews, text: Int, opens: Class<*>) {
+    /** Puts why there are no events in the list's place, with what a tap on it opens. */
+    private fun message(views: RemoteViews, message: WidgetContent.Message) {
+        val resources = context.resources
+        val days = message.days
+        val text: CharSequence = when (message.reason) {
+            Reason.NEEDS_ACCESS -> context.getText(R.string.needs_access)
+            Reason.PICK_CALENDARS -> context.getText(R.string.pick_calendars)
+            Reason.CANNOT_READ -> context.getText(R.string.cannot_read)
+            Reason.NO_EVENTS -> message.label?.let {
+                resources.getQuantityString(R.plurals.no_events_for, days, it, days)
+            } ?: resources.getQuantityString(R.plurals.no_events, days, days)
+        }
+        val opens = when (message.reason) {
+            Reason.PICK_CALENDARS -> editScreen()
+            Reason.NO_EVENTS -> activity(OpenCalendarActivity::class.java)
+            Reason.NEEDS_ACCESS, Reason.CANNOT_READ -> activity(MainActivity::class.java)
+        }
+        message(views, text, opens)
+    }
+
+    private fun message(views: RemoteViews, text: CharSequence, opens: PendingIntent) {
         views.show(R.id.list, false)
         views.show(R.id.list_right, false)
         views.show(R.id.message, true)
         padMessage(views)
-        views.setTextViewText(R.id.message, context.getText(text))
-        views.setOnClickPendingIntent(R.id.message, activity(opens))
+        views.setTextViewText(R.id.message, text)
+        views.setOnClickPendingIntent(R.id.message, opens)
     }
 
     private fun header(views: RemoteViews, today: LocalDate, ring: Boolean) {
         views.show(R.id.date, !style.drawnText)
         views.show(R.id.date_image, style.drawnText)
         views.show(R.id.header_line, style.headerLine)
-        views.setCharSequence(R.id.date, "setFormat12Hour", pattern)
-        views.setCharSequence(R.id.date, "setFormat24Hour", pattern)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
         views.setImageViewResource(R.id.refresh_icon, if (shadow) R.drawable.refresh_outlined else R.drawable.refresh)
         // A ring from a refresh that was cut short must not stay
         views.show(R.id.refresh_icon, !ring)
         views.show(R.id.refresh_ring, ring)
-        if (!style.drawnText) return
-        val text = date(today)
+        val labelWidth = labelButton(views)
         // The refresh button takes 56 dp, the header's padding 8 after the image's margins, and the TalkBack
         // image after the date 1
-        val image = image(text, 23f, 0.01f, TEXT, size.widthDp - 65, DATE_HALO)
-        views.setImageViewBitmap(R.id.date_image, image)
-        views.setContentDescription(R.id.date_image, text)
+        val room = size.widthDp - 65 - labelWidth
+        if (style.drawnText) drawnDate(views, today, room) else clockDate(views, today, room)
+    }
+
+    /**
+     * Sets the button that shows the filter, and returns its width in dp: 0 without a label in use, when there
+     * is no button.
+     */
+    private fun labelButton(views: RemoteViews): Int {
+        val there = filter.choices.isNotEmpty()
+        views.show(R.id.label, there)
+        if (!there) return 0
+        val shown = filter.shown ?: context.getString(R.string.all)
+        val next = filter.next ?: context.getString(R.string.all)
+        views.setTextViewText(R.id.label_text, shown)
+        views.setContentDescription(R.id.label, context.getString(R.string.label_button, shown, next))
+        views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
+        // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
+        // button at each side of the pill, and 48 dp or more in all
+        val pill = maxOf(36, textWidthDp(shown, 13f, 0f, Typeface.DEFAULT) + 18)
+        return maxOf(48, pill + 4)
+    }
+
+    /** Returns the width of [text], in dp. */
+    private fun textWidthDp(text: String, sizeSp: Float, spacing: Float, typeface: Typeface): Int {
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.typeface = typeface
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
+            letterSpacing = spacing
+        }
+        return ceil(Layout.getDesiredWidth(text, paint) / context.resources.displayMetrics.density).toInt()
+    }
+
+    /**
+     * Returns the date for [room] dp: with its weekday when that fits, else without, and then the size it
+     * takes to fit.
+     */
+    private fun fittingDate(today: LocalDate, room: Int, typeface: Typeface): Triple<Boolean, String, Float> {
+        val full = date(today)
+        if (textWidthDp(full, DATE_SP, DATE_SPACING, typeface) <= room) return Triple(true, full, DATE_SP)
+        val short = today.format(DateTimeFormatter.ofPattern(shortPattern, locale))
+        val width = textWidthDp(short, DATE_SP, DATE_SPACING, typeface)
+        return Triple(false, short, if (width <= room) DATE_SP else DATE_SP * room / width)
+    }
+
+    private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
+        val chakra = context.resources.getFont(R.font.chakra_petch)
+        val (_, text, size) = fittingDate(today, room, chakra)
+        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, DATE_HALO))
+        // TalkBack reads the date whole
+        views.setContentDescription(R.id.date_image, date(today))
+    }
+
+    private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
+        val (weekday, _, size) = fittingDate(today, room, Typeface.create("sans-serif-medium", Typeface.NORMAL))
+        val shown = if (weekday) pattern else shortPattern
+        views.setCharSequence(R.id.date, "setFormat12Hour", shown)
+        views.setCharSequence(R.id.date, "setFormat24Hour", shown)
+        views.setTextViewTextSize(R.id.date, TypedValue.COMPLEX_UNIT_SP, size)
+        // Without the weekday, TalkBack still reads the whole date
+        views.setContentDescription(R.id.date, date(today))
     }
 
     private fun list(views: RemoteViews, agenda: Agenda, zone: ZoneId) {
         val (left, right) = if (size.twoLists) twoLists(agenda.sections) else agenda.sections to emptyList()
         val width = if (right.isEmpty()) size.widthDp else size.widthDp / 2
-        fill(views, R.id.list, sectionRows(left, agenda.today, zone, width))
+        fill(views, R.id.list, sectionRows(left, agenda.today, zone, width, first = true))
         views.show(R.id.list_right, right.isNotEmpty())
-        if (right.isNotEmpty()) fill(views, R.id.list_right, sectionRows(right, agenda.today, zone, width))
+        if (right.isNotEmpty()) {
+            fill(views, R.id.list_right, sectionRows(right, agenda.today, zone, width, first = false))
+        }
     }
 
     /** Returns the headings and events of [sections], for a list of [widthDp]. */
@@ -229,17 +281,24 @@ private class WidgetPainter(
         today: LocalDate,
         zone: ZoneId,
         widthDp: Int,
+        first: Boolean,
     ): RemoteViews.RemoteCollectionItems.Builder {
         // Seven: the heading, event and narrow event layouts with a shadow and without, so a change of look or
         // width fits the list, and the space after the last row
         val items = items(viewTypes = 7)
-        for (section in sections) {
+        for ((index, section) in sections.withIndex()) {
             // Headings have negative IDs, so that they never match an event's
             val headingId = -(section.firstDay.toEpochDay() * 100_000 + section.lastDay.toEpochDay())
-            items.addItem(headingId, heading(section, today, zone, widthDp))
+            // Without a header the first heading names the filter, so that it is not a surprise
+            val label = filter.shown.takeIf { index == 0 && !size.header && first }
+            items.addItem(headingId, heading(section, today, zone, widthDp, label))
             for (item in section.events) {
                 events++
-                val row = row(item, today = section.pinned || section.firstDay == today, showLocation = !size.low)
+                val row = row(
+                    item,
+                    today = !item.ended && (section.pinned || section.firstDay == today),
+                    showLocation = settings.location && !size.low,
+                )
                 items.addItem(rowId(item), row)
             }
         }
@@ -281,7 +340,13 @@ private class WidgetPainter(
         views.setPendingIntentTemplate(list, openRow)
     }
 
-    private fun heading(section: AgendaSection, today: LocalDate, zone: ZoneId, widthDp: Int): RemoteViews {
+    private fun heading(
+        section: AgendaSection,
+        today: LocalDate,
+        zone: ZoneId,
+        widthDp: Int,
+        label: String?,
+    ): RemoteViews {
         val text = when {
             section.pinned -> context.getString(R.string.range, date(section.firstDay), date(section.lastDay))
             section.firstDay == today -> context.getString(R.string.today)
@@ -289,11 +354,12 @@ private class WidgetPainter(
             else -> date(section.firstDay)
         }
         // Two dates take two lines in a narrow row: there only the last one shows. TalkBack reads both
-        val shown = if (section.pinned && size.narrow) {
+        val day = if (section.pinned && size.narrow) {
             context.getString(R.string.until_day, date(section.lastDay))
         } else {
             text
         }
+        val shown = label?.let { context.getString(R.string.filtered_heading, day, it) } ?: day
         val views = layout(if (shadow) R.layout.widget_heading else R.layout.widget_heading_plain)
         views.show(R.id.heading_text, !style.drawnText)
         views.show(R.id.heading_image, style.drawnText)
@@ -321,7 +387,7 @@ private class WidgetPainter(
             opens.putExtra(EXTRA_TIME, section.firstDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
         }
         // Starts with what shows, so that voice control finds the row by it
-        val read = if (shown == text) text else "$shown, $text"
+        val read = if (day == text) shown else "$shown, $text"
         views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_google_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
@@ -339,17 +405,18 @@ private class WidgetPainter(
     ): RemoteViews {
         val event = item.event
         val title = event.title.ifBlank { context.getString(R.string.no_title) }
-        var time = if (event.allDay) {
-            context.getString(R.string.all_day)
-        } else {
-            context.getString(R.string.range, times.format(Date(event.begin)), times.format(Date(event.end)))
+        val until = item.until?.let { context.getString(R.string.until, date(it)) }.orEmpty()
+        val start = times.format(Date(event.begin))
+        val end = times.format(Date(event.end))
+        val time = until.let {
+            if (event.allDay) context.getString(R.string.all_day) + it
+            else context.getString(R.string.range, start, end) + it
         }
-        item.until?.let { time += context.getString(R.string.until, date(it)) }
-        // Null when the event is not on
-        val label = if (!item.onNow) {
-            null
-        } else {
-            item.minutesLeft?.let {
+        // Null when the event is not on and did not end today
+        val label = when {
+            item.ended -> context.getString(R.string.ended)
+            !item.onNow -> null
+            else -> item.minutesLeft?.let {
                 timeLeftText(it, context.getString(R.string.minutes_left), context.getString(R.string.hours_left))
             } ?: context.getString(R.string.now)
         }
@@ -381,12 +448,15 @@ private class WidgetPainter(
             views.setInt(R.id.pill, "setColorFilter", color)
         }
         val allDay = context.getString(R.string.all_day)
-        val shown = rowTime(item, time, times.format(Date(event.begin)), allDay, label, narrow, oneLine)
+        val endOnly = context.getString(R.string.until_day, end) + until
+        val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
         val shownTime: CharSequence = when {
             shown.label == null -> shown.time.orEmpty()
             shown.time == null -> filledLabel(shown.label)
             else -> withLabel(shown.time, shown.label)
         }
+        // With Choose and everything off, a row is its title and location
+        views.show(R.id.time, shownTime.isNotEmpty())
         views.setTextViewText(R.id.time, shownTime)
         views.setTextColor(R.id.time, detailColor(today))
         views.setTextViewText(R.id.title, title)
@@ -454,4 +524,11 @@ private class WidgetPainter(
 
     private fun activity(opens: Class<*>): PendingIntent =
         PendingIntent.getActivity(context, 0, Intent(context, opens), PendingIntent.FLAG_IMMUTABLE)
+
+    private fun editScreen(): PendingIntent = PendingIntent.getActivity(
+        context,
+        widget.id,
+        Intent(context, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widget.id),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 }

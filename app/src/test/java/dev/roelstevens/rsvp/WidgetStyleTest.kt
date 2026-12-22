@@ -64,6 +64,9 @@ class WidgetStyleTest {
                     // Large text needs 3:1. The halo lightens what is behind the date
                     check("date", 3.0, TEXT, if (style.drawnText) over(DATE_HALO, base) else base)
                     check("refresh icon", 3.0, white(100), base)
+                    // The colours of `widget_body.xml` and `label_outline.xml`
+                    check("label button text", 4.5, 0xD9FFFFFF.toInt(), base)
+                    check("label button edge", 3.0, 0x8CFFFFFF.toInt(), base)
                     check("day heading", 4.5, HEADING_TEXT, base)
                     check("title, today", 4.5, TEXT, today)
                     check("time and location, today", 4.5, detailColor(today = true), today)

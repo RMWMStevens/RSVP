@@ -12,40 +12,22 @@ import android.provider.CalendarContract.Events
 import android.provider.CalendarContract.Instances
 import java.time.ZoneId
 
-// The phone's calendar storage, which RSVP only reads, and what is picked in RSVP
+// The phone's calendar storage, which RSVP only reads
 
-private const val PICKED = "calendars"
-private const val STYLE = "style"
-private const val BACKGROUND = "background"
-
-/** A calendar on the phone. */
-data class PhoneCalendar(val id: Long, val name: String, val account: String, val synced: Boolean)
+/** A calendar on the phone. [owned] is one of the person's own, as the storage says. */
+data class PhoneCalendar(
+    val id: Long,
+    val name: String,
+    val account: String,
+    val synced: Boolean,
+    val owned: Boolean = false,
+    val color: Int = 0,
+)
 
 fun hasCalendarAccess(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
 fun preferences(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-
-fun pickedCalendars(context: Context): Set<Long> =
-    preferences(context).getStringSet(PICKED, null).orEmpty().map { it.toLong() }.toSet()
-
-fun setCalendarPicked(context: Context, id: Long, picked: Boolean) {
-    val ids = pickedCalendars(context).let { if (picked) it + id else it - id }
-    preferences(context).edit().putStringSet(PICKED, ids.map { it.toString() }.toSet()).apply()
-}
-
-/** Returns the picked style and background: Synth with no background until another is picked. */
-fun savedLook(context: Context): Look {
-    val saved = preferences(context)
-    return Look(
-        WidgetStyle.entries.firstOrNull { it.name == saved.getString(STYLE, null) } ?: WidgetStyle.SYNTH,
-        saved.getInt(BACKGROUND, 0),
-    )
-}
-
-fun saveLook(context: Context, look: Look) {
-    preferences(context).edit().putString(STYLE, look.style.name).putInt(BACKGROUND, look.background).apply()
-}
 
 /**
  * Returns every calendar on the phone, also hidden and unsynced ones, by account and name, or null
@@ -57,22 +39,31 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
         Calendars.CALENDAR_DISPLAY_NAME,
         Calendars.ACCOUNT_NAME,
         Calendars.SYNC_EVENTS,
+        Calendars.CALENDAR_ACCESS_LEVEL,
+        Calendars.CALENDAR_COLOR,
     )
     return context.query(Calendars.CONTENT_URI, projection) {
-        PhoneCalendar(it.getLong(0), it.getString(1).orEmpty(), it.getString(2).orEmpty(), synced = it.getInt(3) == 1)
+        PhoneCalendar(
+            it.getLong(0),
+            it.getString(1).orEmpty(),
+            it.getString(2).orEmpty(),
+            synced = it.getInt(3) == 1,
+            owned = it.getInt(4) == Calendars.CAL_ACCESS_OWNER,
+            color = it.getInt(5),
+        )
     }?.sortedWith(compareBy<PhoneCalendar, String>(String.CASE_INSENSITIVE_ORDER) { it.account }
         .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 }
 
 /**
- * Returns the occurrences of all calendars that can belong in the list at [now], or null when the
- * calendar storage does not answer.
+ * Returns the occurrences of all calendars that can belong in a list of [days] after today at [now], or null
+ * when the calendar storage does not answer.
  */
-fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? {
+fun readEvents(context: Context, now: Long, zone: ZoneId, days: Int): List<CalendarEvent>? {
     val today = dayOf(now, zone)
     // A day of margin on both sides, because all-day events are stored in UTC
     val from = midnight(today.minusDays(1), zone)
-    val to = midnight(today.plusDays(DAYS_AHEAD + 2), zone)
+    val to = midnight(today.plusDays(days + 2L), zone)
     // Not Instances.query(): that leaves out calendars that are hidden in Google Calendar
     val uri = Instances.CONTENT_URI.buildUpon().also {
         ContentUris.appendId(it, from)
@@ -102,6 +93,7 @@ fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? 
             end = it.getLong(6),
             allDay = it.getInt(7) == 1,
             declined = it.getInt(8) == Attendees.ATTENDEE_STATUS_DECLINED,
+            invited = it.getInt(8) == Attendees.ATTENDEE_STATUS_INVITED,
             // An empty status reads as 0, which means tentative, not cancelled
             cancelled = it.getInt(9) == Events.STATUS_CANCELED,
             location = locationText(it.getString(10)),

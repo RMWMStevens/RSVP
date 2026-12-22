@@ -60,6 +60,7 @@
                         android:format12Hour="EEE, d MMM"
                         android:format24Hour="EEE, d MMM"
                         android:letterSpacing="0.01"
+                        android:maxLines="1"
                         android:shadowColor="?attr/widgetShadow"
                         android:shadowDy="3"
                         android:shadowRadius="8"
@@ -73,6 +74,40 @@
                         android:layout_height="1dp"
                         android:contentDescription="@string/opens_google_calendar" />
                 </LinearLayout>
+            </FrameLayout>
+
+            <!-- The filter that is on; a tap goes to the next one. Only there when a label is in use -->
+            <FrameLayout
+                android:id="@+id/label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tap_ripple"
+                android:focusable="true"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/label_outline"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:maxLines="1"
+                    android:minWidth="36dp"
+                    android:paddingStart="9dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="9dp"
+                    android:paddingBottom="3dp"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textColor="#D9FFFFFF"
+                    android:textSize="13sp" />
             </FrameLayout>
 
             <FrameLayout
