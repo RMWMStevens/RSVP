@@ -18,5 +18,4 @@
     android:shadowDy="3"
     android:shadowRadius="8"
     android:textColor="#FFFFFF"
-    android:textSize="16sp"
     android:visibility="gone" />
