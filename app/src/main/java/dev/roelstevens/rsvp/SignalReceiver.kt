@@ -4,14 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-// What can change the widget from outside: the calendars, the clock, the language, a restart, an update
+// What can change the widget from outside: the calendars, the clock, the language. After a restart and an
+// update Android asks the widget itself to redraw
 private val SIGNALS = setOf(
     Intent.ACTION_PROVIDER_CHANGED,
     Intent.ACTION_TIMEZONE_CHANGED,
     Intent.ACTION_TIME_CHANGED,
     Intent.ACTION_LOCALE_CHANGED,
-    Intent.ACTION_BOOT_COMPLETED,
-    Intent.ACTION_MY_PACKAGE_REPLACED,
 )
 
 /**

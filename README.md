@@ -39,4 +39,4 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 - the secret `RSVP_KEYSTORE_PASSWORD`;
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
-The release APK asks to read calendars, to set exact alarms and to start after a restart, nothing else.
+The release APK asks to read calendars and to set exact alarms, nothing else.
