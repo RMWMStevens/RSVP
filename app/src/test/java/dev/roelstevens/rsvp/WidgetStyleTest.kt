@@ -63,6 +63,7 @@ class WidgetStyleTest {
 
                     // Large text needs 3:1. The halo lightens what is behind the date
                     check("date", 3.0, TEXT, if (style.drawnText) over(DATE_HALO, base) else base)
+                    check("refresh icon", 3.0, white(100), base)
                     check("day heading", 4.5, HEADING_TEXT, base)
                     check("title, today", 4.5, TEXT, today)
                     check("time, today", 4.5, TEXT, today)

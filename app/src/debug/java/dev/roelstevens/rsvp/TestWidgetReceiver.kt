@@ -78,7 +78,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     }
 
     private fun content(events: List<CalendarEvent>) =
-        WidgetContent.Events(agenda(events, setOf(1), now, zone))
+        WidgetContent.Events(agenda(events, setOf(1), now, zone), zone)
 
     fun mockup() = content(
         listOf(

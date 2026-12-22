@@ -1,10 +1,10 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. A tap on the date opens Google Calendar at today, a tap on an event opens that event. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left. A tap on an event opens that event, a tap on a message about access or calendars opens RSVP, and a tap anywhere else but the refresh button opens Google Calendar. The widget redraws after a change in the calendars, the time zone or the language and after a restart, and its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Look
 
-Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
+Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
 
 Synth and Clean draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
@@ -25,6 +25,17 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 ```
 
 The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. It also takes a message from adb that draws the widget with made-up events on a plain backdrop, for screenshots (see `app/src/debug/.../TestWidgetReceiver.kt`). With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
+
+## After installing
+
+Android can stop an app that is not opened for months, and take its calendar access away. Turn that off once per install (for the debug build, use its app ID):
+
+```
+adb shell cmd appops set dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore
+adb shell cmd appops get dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED
+```
+
+The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Android does not document this command.
 
 ## Release
 

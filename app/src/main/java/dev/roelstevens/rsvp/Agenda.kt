@@ -12,6 +12,11 @@ const val DAYS_AHEAD = 14L
 
 private const val MAX_EVENTS = 100
 
+private const val MINUTE = 60_000L
+
+/** The longest time left that is shown: 23h59m. */
+private const val MAX_MINUTES_LEFT = 24 * 60 - 1
+
 /** One occurrence of an event, as the calendar storage has it. */
 data class CalendarEvent(
     val id: Long,
@@ -28,8 +33,15 @@ data class CalendarEvent(
     val cancelled: Boolean = false,
 )
 
-/** An event in the list. [until] is its last day, for an event of several days that has not started. */
-data class AgendaEvent(val event: CalendarEvent, val onNow: Boolean, val until: LocalDate?)
+/**
+ * An event in the list. [until] is its last day, for an event of several days that has not started.
+ * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away.
+ */
+data class AgendaEvent(val event: CalendarEvent, val onNow: Boolean, val until: LocalDate?, val minutesLeft: Int?)
+
+/** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */
+fun timeLeftText(minutes: Int, underAnHour: String, fromAnHour: String): String =
+    if (minutes < 60) underAnHour.format(minutes) else fromAnHour.format(minutes / 60, minutes % 60)
 
 /**
  * One heading and the events under it. A [pinned] section holds events of several days that are on,
@@ -72,6 +84,22 @@ private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     }
 }
 
+/** The whole minutes until the end of [placed], rounded up, so never 0 before the end. */
+private fun minutesToEnd(placed: Placed, now: Long): Long = (placed.end - now + MINUTE - 1) / MINUTE
+
+/** Returns the time left of a timed event that is on, or null when none is shown for it. */
+private fun minutesLeft(placed: Placed, now: Long): Int? {
+    if (placed.event.allDay || placed.start > now) return null
+    return minutesToEnd(placed, now).takeIf { it <= MAX_MINUTES_LEFT }?.toInt()
+}
+
+/** Returns when the time left of [placed] first shows or next changes, or null when it never does. */
+private fun nextMinute(placed: Placed, now: Long): Long? {
+    if (placed.event.allDay || placed.start > now) return null
+    val minutes = minOf(minutesToEnd(placed, now), MAX_MINUTES_LEFT + 1L)
+    return placed.end - (minutes - 1) * MINUTE
+}
+
 /** Returns the list at [now]: events of the [picked] calendars that have not ended. */
 fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: ZoneId): Agenda {
     val today = dayOf(now, zone)
@@ -107,11 +135,12 @@ fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: Zone
                 heading.pinned,
                 placed.map {
                     val until = it.lastDay.takeIf { last -> !heading.pinned && last > it.firstDay }
-                    AgendaEvent(it.event, onNow = it.start <= now, until = until)
+                    AgendaEvent(it.event, onNow = it.start <= now, until = until, minutesLeft = minutesLeft(it, now))
                 },
             )
         }
 
-    val changes = open.flatMap { listOf(it.start, it.end) } + midnight(today.plusDays(1), zone)
+    val changes = open.flatMap { listOfNotNull(it.start, it.end, nextMinute(it, now)) } +
+        midnight(today.plusDays(1), zone)
     return Agenda(today, sections, changes.filter { it > now }.min())
 }

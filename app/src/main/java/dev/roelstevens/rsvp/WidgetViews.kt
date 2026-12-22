@@ -20,12 +20,17 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import kotlin.math.roundToInt
 
-const val ACTION_OPEN_EVENT = "dev.roelstevens.rsvp.OPEN_EVENT"
+private const val ACTION_OPEN_ROW = "dev.roelstevens.rsvp.OPEN_ROW"
+
+/** A row's event. A row without one opens a day. */
 const val EXTRA_EVENT_ID = "eventId"
+
+/** The time of the day that a row without an event opens. Without it: today. */
+const val EXTRA_TIME = "time"
 
 /** What the widget says under the date. */
 sealed interface WidgetContent {
-    data class Events(val agenda: Agenda) : WidgetContent
+    data class Events(val agenda: Agenda, val zone: ZoneId) : WidgetContent
 
     /** Why there are no events, and the screen a tap on it opens. */
     data class Message(val text: Int, val opens: Class<*>) : WidgetContent
@@ -61,8 +66,12 @@ fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
             message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)
         }
     }
-    return LoadedContent(WidgetContent.Events(agenda), agenda.nextChange)
+    return LoadedContent(WidgetContent.Events(agenda, zone), agenda.nextChange)
 }
+
+/** Returns the widget's layout at [background] percent: with or without a text shadow. */
+fun widgetLayout(background: Int): Int =
+    if (hasShadow(background)) R.layout.calendar_widget else R.layout.calendar_widget_plain
 
 /**
  * Draws a widget [widthDp] wide: the date of [today] above [content], in [look]. It reads no settings or
@@ -81,7 +90,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
     private var imageBytes = 0
 
     fun widget(content: WidgetContent, today: LocalDate): WidgetDrawing {
-        val views = layout(if (shadow) R.layout.calendar_widget else R.layout.calendar_widget_plain)
+        val views = layout(widgetLayout(look.background))
         // A widget can be drawn over the one before it: every part is set, also the hidden ones
         views.show(R.id.background_image, look.background > 0)
         views.setInt(R.id.background_image, "setImageAlpha", alphaOf(look.background))
@@ -93,7 +102,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
                 views.setTextViewText(R.id.message, context.getText(content.text))
                 views.setOnClickPendingIntent(R.id.message, activity(content.opens))
             }
-            is WidgetContent.Events -> list(views, content.agenda)
+            is WidgetContent.Events -> list(views, content.agenda, content.zone)
         }
         return WidgetDrawing(views, imageBytes)
     }
@@ -105,38 +114,49 @@ private class WidgetPainter(private val context: Context, private val look: Look
         views.setCharSequence(R.id.date, "setFormat12Hour", pattern)
         views.setCharSequence(R.id.date, "setFormat24Hour", pattern)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
+        // The free space
+        views.setOnClickPendingIntent(R.id.widget, activity(OpenCalendarActivity::class.java))
+        views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
+        views.setImageViewResource(R.id.refresh_icon, if (shadow) R.drawable.refresh_outlined else R.drawable.refresh)
+        // A ring from a refresh that was cut short must not stay
+        views.show(R.id.refresh_icon, true)
+        views.show(R.id.refresh_ring, false)
         if (!style.drawnText) return
         val text = date(today)
-        // The header's padding takes 28 dp, the image's room at the end 6, the TalkBack image after it 1
-        val image = image(text, 23f, 0.01f, TEXT, widthDp - 35, DATE_HALO)
+        // The refresh button takes 56 dp, the header's padding 8 after the image's margins, and the TalkBack
+        // image after the date 1
+        val image = image(text, 23f, 0.01f, TEXT, widthDp - 65, DATE_HALO)
         views.setImageViewBitmap(R.id.date_image, image)
         views.setContentDescription(R.id.date_image, text)
     }
 
-    private fun list(views: RemoteViews, agenda: Agenda) {
-        // Four: the heading and event layouts with a shadow and without, so a change of look fits the list
-        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(4)
+    private fun list(views: RemoteViews, agenda: Agenda, zone: ZoneId) {
+        // Five: the heading and event layouts with a shadow and without, so a change of look fits the list,
+        // and the space after the last row
+        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(5)
         for (section in agenda.sections) {
             // Headings have negative IDs, so that they never match an event's
             val headingId = -(section.firstDay.toEpochDay() * 100_000 + section.lastDay.toEpochDay())
-            items.addItem(headingId, heading(section, agenda.today))
+            items.addItem(headingId, heading(section, agenda.today, zone))
             for (item in section.events) {
                 val id = (item.event.id shl 32) + item.event.begin / 60_000
                 items.addItem(id, row(item, today = section.pinned || section.firstDay == agenda.today))
             }
         }
+        // No heading or event gets this ID
+        items.addItem(Long.MIN_VALUE, layout(R.layout.widget_end).apply { setOnClickFillInIntent(R.id.row, Intent()) })
         views.setRemoteAdapter(R.id.list, items.build())
-        // Mutable, so that each row can fill in its event
-        val openEvent = PendingIntent.getActivity(
+        // Mutable, so that each row can fill in its event or day
+        val openRow = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, OpenCalendarActivity::class.java).setAction(ACTION_OPEN_EVENT),
+            Intent(context, OpenCalendarActivity::class.java).setAction(ACTION_OPEN_ROW),
             PendingIntent.FLAG_MUTABLE,
         )
-        views.setPendingIntentTemplate(R.id.list, openEvent)
+        views.setPendingIntentTemplate(R.id.list, openRow)
     }
 
-    private fun heading(section: AgendaSection, today: LocalDate): RemoteViews {
+    private fun heading(section: AgendaSection, today: LocalDate, zone: ZoneId): RemoteViews {
         val text = when {
             section.pinned -> context.getString(R.string.range, date(section.firstDay), date(section.lastDay))
             section.firstDay == today -> context.getString(R.string.today)
@@ -157,6 +177,12 @@ private class WidgetPainter(private val context: Context, private val look: Look
             views.setTextViewText(R.id.heading_text, text)
             views.setTextColor(R.id.heading_text, HEADING_TEXT)
         }
+        // A pinned heading is a range: it opens today. Noon is in the day in every zone and season
+        val opens = Intent()
+        if (!section.pinned) {
+            opens.putExtra(EXTRA_TIME, section.firstDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
+        }
+        views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }
 
@@ -169,10 +195,18 @@ private class WidgetPainter(private val context: Context, private val look: Look
             context.getString(R.string.range, times.format(Date(event.begin)), times.format(Date(event.end)))
         }
         item.until?.let { time += context.getString(R.string.until, date(it)) }
+        // Null when the event is not on
+        val label = if (!item.onNow) {
+            null
+        } else {
+            item.minutesLeft?.let {
+                timeLeftText(it, context.getString(R.string.minutes_left), context.getString(R.string.hours_left))
+            } ?: context.getString(R.string.now)
+        }
         val description = listOfNotNull(
             title,
             time,
-            context.getString(R.string.now).takeIf { item.onNow },
+            label,
             event.calendarName,
             context.getString(R.string.opens_google_calendar),
         ).joinToString(", ")
@@ -193,7 +227,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
             views.setImageViewResource(R.id.pill, pill)
             views.setInt(R.id.pill, "setColorFilter", color)
         }
-        views.setTextViewText(R.id.time, if (item.onNow) withNowLabel(time) else time)
+        views.setTextViewText(R.id.time, if (label != null) withLabel(time, label) else time)
         views.setTextColor(R.id.time, if (today) TEXT else TEXT_SOFT)
         views.setTextViewText(R.id.title, title)
         views.setTextColor(R.id.title, TEXT)
@@ -205,15 +239,17 @@ private class WidgetPainter(private val context: Context, private val look: Look
                 .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
                 .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
         )
+        // The gap around the card is free space: it opens today
+        views.setOnClickFillInIntent(R.id.row, Intent())
         return views
     }
 
-    /** Puts "Now" after the time, as part of the same text, so that it wraps with large text. */
-    private fun withNowLabel(time: String): CharSequence {
+    /** Puts [label] after the time, as part of the same text, so that it wraps with large text. */
+    private fun withLabel(time: String, label: String): CharSequence {
         val text = SpannableStringBuilder(time).append("  ")
         val start = text.length
-        // Non-breaking spaces keep the label's padding with the word
-        text.append('\u00A0').append(context.getString(R.string.now)).append('\u00A0')
+        // Non-breaking spaces keep the label in one piece, with its padding
+        text.append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
         listOf(
             BackgroundColorSpan(style.nowFill),
             ForegroundColorSpan(NOW_TEXT),

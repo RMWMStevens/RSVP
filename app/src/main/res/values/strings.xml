@@ -13,6 +13,9 @@
     <string name="all_day">All day</string>
     <string name="until">", until %1$s"</string>
     <string name="now">Now</string>
+    <string name="minutes_left">%1$d min left</string>
+    <string name="hours_left">%1$dh%2$02dm left</string>
+    <string name="refresh">Refresh</string>
     <string name="no_title">(No title)</string>
 
     <string name="needs_access">RSVP needs access to your calendars</string>
