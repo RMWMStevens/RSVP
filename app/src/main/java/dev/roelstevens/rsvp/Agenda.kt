@@ -72,14 +72,28 @@ fun todayEvents(agenda: Agenda): List<AgendaEvent> = agenda.sections
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.event.title },
     )
 
-/** What stands before the title in a row of one line. */
-enum class LineLabel { ALL_DAY, TIME_LEFT, START }
+/** What an event's row shows for its time: [time], then [label] on the style's colour. Each can be null. */
+data class RowTime(val time: String?, val label: String?)
 
-/** Returns the label of [item]: an event on now with 24 hours or more left counts as all day. */
-fun lineLabel(item: AgendaEvent): LineLabel = when {
-    item.minutesLeft != null -> LineLabel.TIME_LEFT
-    item.event.allDay || item.onNow -> LineLabel.ALL_DAY
-    else -> LineLabel.START
+/**
+ * Returns what the "Automatic" time setting shows. [time] is the event's full time, [label] its time left or
+ * "Now" when it is on. A [narrow] row shows only the time left of an event that has one. A row of [oneLine]
+ * shows one thing: [allDay], the time left or [start].
+ */
+fun rowTime(
+    item: AgendaEvent,
+    time: String,
+    start: String,
+    allDay: String,
+    label: String?,
+    narrow: Boolean,
+    oneLine: Boolean,
+): RowTime = when {
+    (oneLine || narrow) && item.minutesLeft != null -> RowTime(null, label)
+    !oneLine -> RowTime(time, label)
+    // An event on now with 24 hours or more left counts as all day
+    item.event.allDay || item.onNow -> RowTime(allDay, null)
+    else -> RowTime(start, null)
 }
 
 /** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */
@@ -96,6 +110,17 @@ data class AgendaSection(
     val pinned: Boolean,
     val events: List<AgendaEvent>,
 )
+
+/**
+ * Splits [sections] for the two lists of a wide widget: the pinned ones and the first day with events on the
+ * left, every later day on the right.
+ */
+fun twoLists(sections: List<AgendaSection>): Pair<List<AgendaSection>, List<AgendaSection>> {
+    // Pinned sections come first
+    val firstDay = sections.indexOfFirst { !it.pinned }
+    val left = if (firstDay < 0) sections.size else firstDay + 1
+    return sections.take(left) to sections.drop(left)
+}
 
 /** [nextChange] is the first moment at which the list can look different. */
 data class Agenda(val today: LocalDate, val sections: List<AgendaSection>, val nextChange: Long)

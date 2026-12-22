@@ -352,18 +352,81 @@ class AgendaTest {
     }
 
     @Test
-    fun lineLabel_eachKindOfEvent_isAllDayTimeLeftOrStart() {
-        val result = buildToday(
-            allDay("Holiday", "2026-12-22"),
-            timed("Long", "2026-12-21T09:00", "2026-12-23T18:00"),
-            timed("On now", "2026-12-22T11:00", "2026-12-22T12:15"),
-            timed("Later", "2026-12-22T20:30", "2026-12-22T21:00"),
+    fun rowTime_onNowWithADayOrMoreLeft_countsAsAllDayOnOneLine() {
+        val event = timed("Long", "2026-12-21T09:00", "2026-12-23T18:00")
+
+        assertEquals(RowTime("All day", null), time(event, oneLine = true))
+        assertEquals(RowTime("11:00 - 13:00", "Now"), time(event, narrow = true))
+    }
+
+    /** Returns the row time of [event] at noon, on the first widget's rows unless [narrow] or [oneLine]. */
+    private fun time(event: CalendarEvent, narrow: Boolean = false, oneLine: Boolean = false): RowTime {
+        val item = build(event).sections.single().events.single()
+        val label = if (!item.onNow) null else if (item.minutesLeft != null) "left" else "Now"
+        return rowTime(item, "11:00 - 13:00", "11:00", "All day", label, narrow, oneLine)
+    }
+
+    @Test
+    fun rowTime_eventOnNow_showsOnlyTheTimeLeftInANarrowRow() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")
+
+        assertEquals(RowTime("11:00 - 13:00", "left"), time(event))
+        assertEquals(RowTime(null, "left"), time(event, narrow = true))
+        assertEquals(RowTime(null, "left"), time(event, oneLine = true))
+    }
+
+    @Test
+    fun rowTime_onNowWithoutATimeLeft_keepsItsTimeInANarrowRow() {
+        val event = allDay("Holiday", "2026-12-22")
+
+        assertEquals(RowTime("11:00 - 13:00", "Now"), time(event, narrow = true))
+        assertEquals(RowTime("All day", null), time(event, oneLine = true))
+    }
+
+    @Test
+    fun rowTime_notOn_showsItsTimeOrOnOneLineItsStart() {
+        val event = timed("Later", "2026-12-22T14:00", "2026-12-22T15:00")
+
+        assertEquals(RowTime("11:00 - 13:00", null), time(event, narrow = true))
+        assertEquals(RowTime("11:00", null), time(event, oneLine = true))
+    }
+
+    /** Returns the titles under the headings of each of the two lists. */
+    private fun twoListsTitles(vararg events: CalendarEvent): Pair<List<String>, List<String>> {
+        val (left, right) = twoLists(build(*events).sections)
+        fun titles(sections: List<AgendaSection>) = sections.flatMap { s -> s.events.map { it.event.title } }
+        return titles(left) to titles(right)
+    }
+
+    @Test
+    fun twoLists_pinnedAndDays_haveThePinnedAndTheFirstDayLeft() {
+        val lists = twoListsTitles(
+            allDay("Trip", "2026-12-21", "2026-12-23"),
+            timed("Today", "2026-12-22T14:00", "2026-12-22T15:00"),
+            timed("Tomorrow", "2026-12-23T14:00", "2026-12-23T15:00"),
+            timed("Later", "2026-12-24T14:00", "2026-12-24T15:00"),
         )
 
-        assertEquals(
-            listOf(LineLabel.ALL_DAY, LineLabel.ALL_DAY, LineLabel.TIME_LEFT, LineLabel.START),
-            result.map { lineLabel(it) },
+        assertEquals(listOf("Trip", "Today") to listOf("Tomorrow", "Later"), lists)
+    }
+
+    @Test
+    fun twoLists_noEventToday_haveTheFirstDayWithEventsLeft() {
+        val lists = twoListsTitles(
+            timed("Tomorrow", "2026-12-23T14:00", "2026-12-23T15:00"),
+            timed("Later", "2026-12-24T14:00", "2026-12-24T15:00"),
         )
+
+        assertEquals(listOf("Tomorrow") to listOf("Later"), lists)
+    }
+
+    @Test
+    fun twoLists_oneSectionOrOnlyPinned_leaveTheRightEmpty() {
+        val one = twoListsTitles(timed("Today", "2026-12-22T14:00", "2026-12-22T15:00"))
+        val pinned = twoListsTitles(allDay("Trip", "2026-12-21", "2026-12-23"))
+
+        assertEquals(listOf("Today") to emptyList<String>(), one)
+        assertEquals(listOf("Trip") to emptyList<String>(), pinned)
     }
 
     @Test

@@ -50,15 +50,15 @@ class TestWidgetReceiver : BroadcastReceiver() {
         val loadMillis = SystemClock.elapsedRealtime() - started
         for (id in CalendarWidgetProvider.placed(context, manager)) {
             val drawStarted = SystemClock.elapsedRealtime()
-            val size = CalendarWidgetProvider.size(context, manager, id)
-            val drawing = CalendarWidgetProvider.drawing(context, manager, id, content, look, today, size)
-            intent.getStringExtra("wall")?.let {
-                val color = if (it == "none") Color.TRANSPARENT else Color.parseColor(it)
-                drawing.views.setInt(android.R.id.background, "setBackgroundColor", color)
+            val drawing = CalendarWidgetProvider.drawing(context, manager, id, content, look, today) { views ->
+                intent.getStringExtra("wall")?.let {
+                    val color = if (it == "none") Color.TRANSPARENT else Color.parseColor(it)
+                    views.setInt(android.R.id.background, "setBackgroundColor", color)
+                }
             }
             manager.updateAppWidget(id, drawing.views)
             val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-            CalendarWidgetProvider.log(id, size, look, drawing, millis)
+            CalendarWidgetProvider.log(id, look, drawing, millis)
         }
     }
 }

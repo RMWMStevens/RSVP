@@ -2,4 +2,6 @@
 <resources>
     <!-- The colour of the dark shadow behind the widget's text: a widget can't change a shadow from code -->
     <attr name="widgetShadow" format="color" />
+    <!-- How an event's title breaks a long word: a widget can't change that from code either -->
+    <attr name="widgetHyphenation" format="integer" />
 </resources>

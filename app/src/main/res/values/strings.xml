@@ -24,6 +24,8 @@
     <string name="range" tools:ignore="TypographyDashes">%1$s - %2$s</string>
     <string name="all_day">All day</string>
     <string name="until">", until %1$s"</string>
+    <!-- The heading of an event of several days in a narrow widget: its last day -->
+    <string name="until_day">Until %1$s</string>
     <string name="now">Now</string>
     <string name="minutes_left">%1$d min left</string>
     <string name="hours_left">%1$dh%2$02dm left</string>

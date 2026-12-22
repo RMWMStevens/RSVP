@@ -124,9 +124,23 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <ListView
-                android:id="@+id/list"
-                style="@style/WidgetList" />
+            <!-- The list of events, and the second one that a wide widget shows beside it. Each scrolls by
+                 itself -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:importantForAccessibility="no">
+
+                <ListView
+                    android:id="@+id/list"
+                    style="@style/WidgetList.Column" />
+
+                <ListView
+                    android:id="@+id/list_right"
+                    style="@style/WidgetList.Column"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <include layout="@layout/widget_message" />
         </FrameLayout>

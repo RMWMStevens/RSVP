@@ -9,6 +9,8 @@ import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -16,6 +18,7 @@ import android.os.Parcel
 import android.os.SystemClock
 import android.provider.CalendarContract
 import android.util.Log
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import java.time.LocalDate
@@ -29,6 +32,12 @@ private const val RING_MILLIS = 1_000L
 
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
+
+/** The smallest screen width in dp from which Android calls a device a tablet. */
+private const val TABLET_WIDTH_DP = 600
+
+/** The most sizes that one drawing can hold. */
+private const val MAX_SIZES = 16
 
 // One thread for all drawing, so that two signals never draw at the same time
 private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
@@ -67,8 +76,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * A widget got another size. In the first widget, the height picks the layout and the drawn texts wrap at
-     * the width. In the today widget, the width picks one or two lines per event.
+     * A widget got another size. In the first widget, the height and the width pick the layout and the drawn
+     * texts wrap at the width. In the today widget, the width picks one or two lines per event, and narrow
+     * rows.
      */
     override fun onAppWidgetOptionsChanged(
         context: Context,
@@ -92,10 +102,13 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         drawer.post {
             syncCalendars()
             secondReadAt = System.currentTimeMillis() + SECOND_READ_MILLIS
-            redraw(context)
-            showRing(context, true)
+            // A tablet's or fold's drawing can hold a layout per size, and Android changes none of them in
+            // part: there the ring comes with the whole widget
+            val whole = changesSize(context)
+            redraw(context, ring = whole)
+            if (!whole) showRing(context, true)
             drawer.postDelayed({
-                showRing(context, false)
+                if (whole) redraw(context) else showRing(context, false)
                 pending.finish()
             }, RING_MILLIS)
         }
@@ -125,9 +138,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         }
 
         /** Draws every placed widget again. Call it on the drawing thread. */
-        fun redraw(context: Context) {
+        fun redraw(context: Context, ring: Boolean = false) {
             val manager = AppWidgetManager.getInstance(context)
-            draw(context, manager, placed(context, manager))
+            draw(context, manager, placed(context, manager), ring)
         }
 
         /** Returns every placed widget, of both kinds. */
@@ -138,7 +151,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         private fun ids(context: Context, manager: AppWidgetManager, provider: Class<*>): IntArray =
             manager.getAppWidgetIds(ComponentName(context, provider))
 
-        /** Draws the placed widget [id], in the way of its kind. */
+        /**
+         * Draws the placed widget [id], in the way of its kind: for one size, or on a tablet or fold for each
+         * size the home screen can give it. [finish] gets the views of each size.
+         */
         fun drawing(
             context: Context,
             manager: AppWidgetManager,
@@ -146,25 +162,53 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             content: WidgetContent,
             look: Look,
             today: LocalDate,
-            size: WidgetSize,
-        ): WidgetDrawing =
-            if (id in ids(context, manager, TodayWidgetProvider::class.java)) {
-                drawTodayWidget(context, content, look, size)
-            } else {
-                drawWidget(context, content, look, today, size)
+            ring: Boolean = false,
+            finish: (RemoteViews) -> Unit = {},
+        ): WidgetDrawing {
+            val todayWidget = id in ids(context, manager, TodayWidgetProvider::class.java)
+            fun draw(size: WidgetSize, images: MutableMap<Any, Bitmap>): WidgetDrawing {
+                val drawing = if (todayWidget) {
+                    drawTodayWidget(context, content, look, size, images)
+                } else {
+                    drawWidget(context, content, look, today, size, images, ring)
+                }
+                finish(drawing.views)
+                return drawing
             }
-
-        /** The size of a placed widget with the screen upright: the narrowest width and the tallest height. */
-        fun size(context: Context, manager: AppWidgetManager, id: Int): WidgetSize {
             val options = manager.getAppWidgetOptions(id)
-            return widgetSize(
-                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
-                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                context.resources.configuration.fontScale,
-            )
+            val sizes = if (changesSize(context)) launcherSizes(context, options) else emptyMap()
+            return if (needDrawingEach(sizes.values, todayWidget)) {
+                drawEach(sizes, ::draw)
+            } else {
+                draw(uprightSize(context, options), HashMap())
+            }
         }
 
-        private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        /** The size of a placed widget with the screen upright: the narrowest width and the tallest height. */
+        private fun uprightSize(context: Context, options: Bundle): WidgetSize = widgetSize(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+            context.resources.configuration.fontScale,
+        )
+
+        /**
+         * Returns whether this is a tablet or a fold: there the home screen can change a widget's size, when the
+         * screen turns or unfolds, without telling RSVP.
+         */
+        private fun changesSize(context: Context): Boolean =
+            context.resources.configuration.smallestScreenWidthDp >= TABLET_WIDTH_DP ||
+                context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
+
+        /** Returns the sizes, in dp, that the home screen can give the widget: one per screen and rotation. */
+        private fun launcherSizes(context: Context, options: Bundle): Map<SizeF, WidgetSize> {
+            // The typed variant came with Android 13, and RSVP runs on 12
+            @Suppress("DEPRECATION")
+            val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+            val scale = context.resources.configuration.fontScale
+            return sizes.take(MAX_SIZES).associateWith { widgetSize(it.width.toInt(), it.height.toInt(), scale) }
+        }
+
+        private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {
             if (ids.isEmpty()) return
             val started = SystemClock.elapsedRealtime()
             val now = System.currentTimeMillis()
@@ -175,12 +219,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
                 val drawStarted = SystemClock.elapsedRealtime()
-                val size = size(context, manager, id)
-                val drawing = drawing(context, manager, id, loaded.content, look, today, size)
+                val drawing = drawing(context, manager, id, loaded.content, look, today, ring)
                 manager.updateAppWidget(id, drawing.views)
                 if (BuildConfig.DEBUG) {
                     val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, size, look, drawing, millis)
+                    log(id, look, drawing, millis)
                 }
             }
             // A drawn date does not move by itself, so it needs midnight also without calendar access or a picked
@@ -194,12 +237,13 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         }
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
-        fun log(id: Int, size: WidgetSize, look: Look, drawing: WidgetDrawing, millis: Long) {
+        fun log(id: Int, look: Look, drawing: WidgetDrawing, millis: Long) {
             val parcel = Parcel.obtain()
             drawing.views.writeToParcel(parcel, 0)
+            val sizes = drawing.sizes.joinToString(" + ") { "${it.widthDp} dp wide${if (it.low) ", low" else ""}" }
             Log.d(
                 "RSVP",
-                "Update of widget $id, ${size.widthDp} dp wide${if (size.low) ", low" else ""}: " +
+                "Update of widget $id, $sizes: " +
                     "${look.style} ${look.background}%, ${drawing.events} events, " +
                     "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
@@ -208,8 +252,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
 
         private fun showRing(context: Context, ring: Boolean) {
             val manager = AppWidgetManager.getInstance(context)
-            // Android adds these two changes to each widget's last drawing, whatever its layout. A low
-            // widget has no button, and skips them
+            // Android adds these two changes to each widget's last drawing, whatever its layout. A widget
+            // without a header has no button, and skips them
             val views = RemoteViews(context.packageName, R.layout.calendar_widget)
             views.setViewVisibility(R.id.refresh_icon, if (ring) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.refresh_ring, if (ring) View.VISIBLE else View.GONE)

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4 x 5 cells when new; down to one row and three columns, up to the whole page -->
+<!-- 4 x 5 cells when new; down to one row and two columns, up to the whole page -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/calendar_widget"
     android:minWidth="250dp"
     android:minHeight="200dp"
-    android:minResizeWidth="220dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="48dp"
     android:previewLayout="@layout/calendar_widget_preview"
     android:resizeMode="horizontal|vertical"

@@ -1,6 +1,6 @@
 # The widget's size
 
-Source: the feature "Resizable widget". Only Roel's decisions are here.
+Sources: the features "Resizable widget" and "Resize to any reasonable size". Only Roel's decisions are here.
 
 ## 1. How wide is the widget?
 
@@ -9,3 +9,73 @@ Source: the feature "Resizable widget". Only Roel's decisions are here.
 **Alternatives:** Not recorded, to fill in with Roel.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy; a placed widget keeps its size.
+
+## 2. How narrow can the first widget get?
+
+**Decision:** 2 columns, without the date and the refresh button (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **2 columns (chosen):** no room for the date and the refresh button.
+- **3 columns:** the minimum before; the top bar stays.
+
+**Why:** the widget refreshes by itself. **Undo:** easy.
+
+## 3. What does a widget of one row show?
+
+**Decision:** only the next event, without date and refresh button (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **The next event (chosen):** the rest is a scroll away.
+- **2 rows as the smallest size:** always room for more.
+- **Only the date:** no event without a tap.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 4. How big is a new first widget?
+
+**Decision:** 4 x 5 cells (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **4 x 5 (chosen):** most of a page.
+- **4 x 1:** one row.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy; a placed widget keeps its size.
+
+## 5. How far must the widgets resize?
+
+**Decision:** to any size a user could reasonably expect, on a phone, tablet and fold (Roel, 2026-12-22, from a note line).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel's wish. **Undo:** easy: raise the smallest size.
+
+## 6. What does the first widget do from 600 dp wide?
+
+**Decision:** two lists side by side: what is on and the first day left, later days right (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Two lists (chosen):** each scrolls by itself.
+- **One list, stretched:** long rows with much empty room.
+
+**Why:** more events without scrolling. **Undo:** easy.
+
+## 7. What happens to a long title at 2 columns?
+
+**Decision:** it is shown whole (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Whole (chosen):** a long title makes a tall row.
+- **At most 3 lines, then "…":** more events on screen.
+
+**Why:** nothing is lost, also with large text. **Undo:** easy.
+
+## 8. What does an event that is on show at 2 columns?
+
+**Decision:** what a setting in the widget's Edit screen says: start and/or end time, with or without the time left, or none. The default was left to Claude (Roel, 2026-12-22, from the autopilot question). Until that setting is built, a narrow row shows only the time left.
+
+**Alternatives**
+- **A setting (chosen)**
+- **Only the time left:** saves a line.
+- **Start, end and time left:** the same as on a wide widget.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

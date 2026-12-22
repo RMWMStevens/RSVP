@@ -3,29 +3,51 @@ package dev.roelstevens.rsvp
 // The size of a placed widget, as far as the drawing depends on it. Plain Kotlin, so a unit test can
 // run it without a phone.
 
+/** The width from which the first widget has its date and refresh button. */
+private const val HEADER_WIDTH_DP = 200
+
+/** The width from which the first widget has two lists, each then 300 dp or more. */
+private const val TWO_LISTS_WIDTH_DP = 600
+
 /**
- * The upright width of a widget. A [low] one has no room for the header with a day heading and an event
- * under it: it has no header, and the list takes all of it.
+ * The upright width of a widget, or one of the sizes a tablet or fold can give it. A [low] one has no room
+ * for the header with a day heading and an event under it.
  */
-data class WidgetSize(val widthDp: Int, val low: Boolean)
+data class WidgetSize(val widthDp: Int, val low: Boolean) {
+    /** Whether the first widget has its date and refresh button: else the list takes all of it. */
+    val header: Boolean get() = !low && widthDp >= HEADER_WIDTH_DP
+
+    /** Whether the rows get less padding and shorter texts. */
+    val narrow: Boolean get() = narrow(widthDp)
+
+    /** Whether the first widget has two lists side by side. */
+    val twoLists: Boolean get() = widthDp >= TWO_LISTS_WIDTH_DP
+}
 
 /** The width of a widget of which the home screen tells no size. */
 private const val DEFAULT_WIDTH_DP = 250
 
 /**
  * Returns the size of a widget [widthDp] by [heightDp] with text at [textScale]. Each is 0 when the home
- * screen tells none: then the widget gets the header. The padding stays the same and the header grows
- * little with the text, so the height that a low widget stays under grows by less than the text does.
+ * screen tells none: then the widget counts as 250 dp wide and not low. The padding stays the same and
+ * the header grows little with the text, so the height that a low widget stays under grows by less than the
+ * text does.
  */
 fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = WidgetSize(
     widthDp = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP,
     low = heightDp > 0 && heightDp < 155 + 45 * textScale,
 )
 
+/** Returns whether widgets of these [sizes] can't all take the same drawing. */
+fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean): Boolean = sizes
+    // The today widget's drawing only differs between narrow rows and others
+    .map { if (todayWidget) listOf(it.narrow) else listOf(it.low, it.header, it.narrow, it.twoLists) }
+    .distinct().size > 1
+
 /** The text scale from which one line shows too little. */
 private const val LARGE_TEXT = 1.3f
 
-/** Returns whether [widthDp] is narrower than the first widget gets: the today widget at two columns. */
+/** Returns whether [widthDp] gets narrow rows: two columns on a phone, or three on a narrow one. */
 fun narrow(widthDp: Int): Boolean = widthDp < 220
 
 /**
@@ -34,5 +56,5 @@ fun narrow(widthDp: Int): Boolean = widthDp < 220
  */
 fun twoLines(widthDp: Int, textScale: Float): Boolean = narrow(widthDp) || textScale >= LARGE_TEXT
 
-/** Returns how many lines a location gets at [textScale]: with large text, one line shows little of it. */
-fun locationLines(textScale: Float): Int = if (textScale >= LARGE_TEXT) 2 else 1
+/** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
+fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1

@@ -55,3 +55,14 @@ Source: the feature "Walking skeleton". Only Roel's decisions are here.
 - **On each merge to the main branch:** a release for every change, at the cost of build minutes.
 
 **Why:** Roel does not want to use any build minutes now. **Undo:** easy: add the automatic start.
+
+## 7. How is a tablet tested?
+
+**Decision:** once on Roel's Samsung tablet, uninstalled afterwards (Roel, 2026-12-22, from the autopilot question). A fold is not tested.
+
+**Alternatives**
+- **Roel's Samsung tablet (chosen):** a real launcher.
+- **Android's emulator on the PC:** about 2.6 GB to install.
+- **Only the phone:** no tablet launcher.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** nothing to undo.
