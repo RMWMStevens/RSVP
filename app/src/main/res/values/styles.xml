@@ -24,7 +24,7 @@
         <item name="android:scrollbars">none</item>
     </style>
 
-    <!-- The rows of the today widget's preview in the widget list -->
+    <!-- The rows of the widgets' previews in the widget list -->
     <style name="PreviewCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">38dp</item>
@@ -56,6 +56,18 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginStart">8dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- A title below its time, in the first widget's preview -->
+    <style name="PreviewTitleBelow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
