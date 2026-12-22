@@ -117,6 +117,10 @@ class Plates(
     val refreshIcon: Int = R.drawable.refresh,
     /** An image over today's card, else 0. */
     val todayEdge: Int = 0,
+    /** How far the refresh icon stands above the middle of its plate, in dp. */
+    val iconLift: Float = 0f,
+    /** A heading's padding in a narrow widget. */
+    val narrowHeadPadding: Space = headPadding,
 )
 
 private val SUNSET_COLORS = Colors(
@@ -175,6 +179,8 @@ val SUNSET_PLATES = Plates(
     messagePlate = R.drawable.card_sunset,
     titleFont = "sans-serif-medium",
     todayEdge = R.drawable.sunset_edge,
+    // Above the sun's cuts
+    iconLift = 10f,
 )
 
 val TICKET_PLATES = Plates(
@@ -262,6 +268,7 @@ val METRO_PLATES = Plates(
     datePlate = 0,
     headPlate = R.drawable.plate_metro,
     headPadding = Space(20f, 2f, 14f, 4f),
+    narrowHeadPadding = Space(14f, 2f, 8f, 4f),
     headCase = HeadingCase.LOWER,
     buttonPlate = R.drawable.button_metro,
     refreshPlate = 0,

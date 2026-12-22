@@ -140,7 +140,8 @@ fun timeColumn(
         event.allDay -> if (showStart || showEnd) listOfNotNull(allDay, until) else emptyList()
         showStart && showEnd -> listOfNotNull(start, end, until)
         showStart -> listOf(start)
-        showEnd -> listOf(endOnly)
+        // Two short lines in the column, where [endOnly] would be one long one
+        showEnd -> if (until == null) listOf(endOnly) else listOf(end, until)
         else -> emptyList()
     }
 }

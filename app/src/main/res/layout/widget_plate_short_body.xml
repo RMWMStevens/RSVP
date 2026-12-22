@@ -45,15 +45,33 @@
                     android:scaleType="fitXY" />
             </FrameLayout>
 
-            <!-- A minimum width, so that titles line up, except after a time left -->
-            <TextView
-                android:id="@+id/time"
+            <!-- The time, or Ticket's stub, then the label on its fill. The app gives the line or the stub a
+                 minimum width, so that titles line up, except after a time left -->
+            <LinearLayout
+                android:id="@+id/time_line"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:maxLines="1"
-                android:minWidth="46sp"
-                android:textSize="13sp" />
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:id="@+id/time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/label_fill"
+                    android:maxLines="1"
+                    android:paddingStart="3dp"
+                    android:paddingEnd="3dp"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <FrameLayout
                 android:id="@+id/paper"

@@ -13,9 +13,7 @@ import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.View
 import android.widget.RemoteViews
-import kotlin.math.roundToInt
 
 /** What a row of a style with plates shows. [column] holds the time column's lines, empty without a time. */
 class PlatedEvent(
@@ -53,13 +51,14 @@ class PlatedViews(
     private val colors = plates.colors
     private val locale = context.resources.configuration.locales[0]
 
-    // A narrow top bar gets less room around its parts, so that the date keeps a place beside a long label
-    private val edge = if (size.narrow) 6 else 10
-    private val datePadding = if (size.narrow) 6 else 16
-    private val barMargin = if (size.narrow) 6 else 12
-    private val barStart = if (size.narrow) 10 else 20
-    private val barEnd = if (size.narrow) 4 else 6
-    private val gap = if (size.narrow) 2 else 8
+    // A tight top bar gets less room around its parts, so that the date keeps a place beside a long label
+    private val tight = size.widthDp < TIGHT_BAR_BELOW_DP
+    private val edge = if (tight) 6 else 10
+    private val datePadding = if (tight) 6 else 16
+    private val barMargin = if (tight) 6 else 12
+    private val barStart = if (tight) 10 else 20
+    private val barEnd = if (tight) 4 else 6
+    private val gap = if (tight) 2 else 8
 
     /** The width in dp that the top bar holds besides the date and the label button. */
     val besideDateDp: Int = when (plates.dateKind) {
@@ -96,9 +95,8 @@ class PlatedViews(
         views.setInt(R.id.refresh, "setBackgroundResource", plates.refreshPlate)
         views.setImageViewResource(R.id.refresh_icon, plates.refreshIcon)
         views.setColor(R.id.refresh_icon, "setColorFilter", colors.icon)
-        // The icon stands high on Sunset's sun, above its cuts
-        val lift = if (plates.dateKind == DateKind.GRADIENT) 10f else 0f
-        views.setViewLayoutMargin(R.id.refresh_icon, RemoteViews.MARGIN_BOTTOM, lift, DIP)
+        views.setViewLayoutMargin(R.id.refresh_icon, RemoteViews.MARGIN_BOTTOM, plates.iconLift, DIP)
+        views.setViewLayoutMargin(R.id.refresh_ring, RemoteViews.MARGIN_BOTTOM, plates.iconLift, DIP)
         views.setColorStateList(R.id.refresh_ring, "setIndeterminateTintList", colors.icon)
         views.setInt(R.id.refresh_ring, "setBackgroundResource", 0)
     }
@@ -109,7 +107,7 @@ class PlatedViews(
         views.setColor(R.id.label_text, "setTextColor", colors.buttonText)
     }
 
-    /** Returns the words of a date's flaps, or the date as the style writes it. */
+    /** Returns the date as the style writes it. */
     fun written(date: String): String = plates.dateKind.written(date, locale)
 
     /** Takes the date's plate away, for a top bar without room for a date. */
@@ -117,7 +115,7 @@ class PlatedViews(
 
     /** Returns the width in dp of [date], as [written], at [sizeSp]. [measure] measures a text. */
     fun dateWidth(date: String, sizeSp: Float, measure: (String, Float, Typeface) -> Int): Int = when (plates.dateKind) {
-        DateKind.FLAPS -> flapWidthDp(context, date.split(' '), sizeSp, size.narrow)
+        DateKind.FLAPS -> flapWidthDp(context, date.split(' '), sizeSp, tight)
         DateKind.GRADIENT -> measure(date, sizeSp, context.resources.getFont(R.font.chakra_petch))
         DateKind.TEXT, DateKind.BAR -> measure(date, sizeSp, dateFace())
     }
@@ -137,7 +135,7 @@ class PlatedViews(
         when (plates.dateKind) {
             DateKind.GRADIENT -> {
                 val bitmap = textImage(
-                    context, images, date, sizeSp, DATE_SPACING, context.getColor(colors.date), pxInt(room),
+                    context, images, date, sizeSp, DATE_SPACING, context.getColor(colors.date), px(room.toFloat()),
                     shadow = false, gradient = SUNSET_DATE,
                 )
                 views.setImageViewBitmap(R.id.date_image, bitmap)
@@ -146,7 +144,7 @@ class PlatedViews(
             DateKind.FLAPS -> {
                 val bitmap = flapImage(
                     context, images, date.split(' '), sizeSp, context.getColor(colors.date),
-                    context.getColor(R.color.board_plate), size.narrow,
+                    context.getColor(R.color.board_plate), tight,
                 )
                 views.setImageViewBitmap(R.id.date_image, bitmap)
                 dateMargins(views, 0f)
@@ -189,8 +187,7 @@ class PlatedViews(
         views.show(R.id.heading_image, image)
         views.show(R.id.heading_text, !image && !caps)
         views.show(R.id.heading_caps, caps)
-        val bar = plates.dateKind == DateKind.BAR
-        val padding = if (bar && size.narrow) Space(14f, 2f, 8f, 4f) else plates.headPadding
+        val padding = if (size.narrow) plates.narrowHeadPadding else plates.headPadding
         // The image has 3 dp of room around its letters
         val room = if (image) 3f else 0f
         views.setInt(R.id.heading_plate, "setBackgroundResource", plates.headPlate)
@@ -200,7 +197,8 @@ class PlatedViews(
         )
         val sizeSp = if (size.narrow) plates.narrowHeadSp else plates.headSp
         if (image) {
-            val width = pxInt(widthDp - 20 - (padding.start + padding.end).roundToInt() + 6)
+            // 24 dp: the list's padding and the row's
+            val width = px(widthDp - 24 - padding.start - padding.end)
             val bitmap = textImage(
                 context, images, shown, sizeSp, 0.12f, context.getColor(colors.head), width, shadow = false,
             )
@@ -227,7 +225,7 @@ class PlatedViews(
         val views = RemoteViews(context.packageName, layout)
         card(views, event, oneLine)
         bar(views, event, oneLine)
-        if (oneLine) shortTexts(views, event) else texts(views, event, beside && plates.beside)
+        if (oneLine) shortTexts(views, event) else texts(views, event, beside)
         views.show(R.id.edge, event.today && plates.todayEdge != 0)
         if (plates.todayEdge != 0) views.setImageViewResource(R.id.edge, plates.todayEdge)
         return views
@@ -245,9 +243,8 @@ class PlatedViews(
         val tint = if (event.today) cards.tintToday else cards.tintLater
         // A ticket's paper is the card under its texts only: the stub beside it is in the event's colour
         val on = if (plates.stub) R.id.paper else R.id.card
-        views.setInt(R.id.card, "setBackgroundResource", 0)
-        views.setInt(R.id.paper, "setBackgroundResource", 0)
-        views.setInt(on, "setBackgroundResource", drawable)
+        views.setInt(R.id.card, "setBackgroundResource", if (plates.stub) 0 else drawable)
+        views.setInt(R.id.paper, "setBackgroundResource", if (plates.stub) drawable else 0)
         tint(views, on, tint)
         views.show(R.id.dots, plates.stub)
         val padding = if (oneLine) plates.shortCardPadding else plates.cardPadding
@@ -282,10 +279,11 @@ class PlatedViews(
         views.setImageViewResource(R.id.bar_edge, if (event.today) bar.edge else bar.edgeLater)
     }
 
-    private fun texts(views: RemoteViews, event: PlatedEvent, beside: Boolean) {
+    /** [roomy] says there is room for the time beside the title, and for the label beside the time. */
+    private fun texts(views: RemoteViews, event: PlatedEvent, roomy: Boolean) {
         val padding = plates.cardPadding
         val detail = if (event.today) colors.detail else colors.detailLater
-        val column = beside && event.column.isNotEmpty()
+        val column = roomy && plates.beside && event.column.isNotEmpty()
         views.show(R.id.column, plates.stub || column)
         views.show(R.id.column_start, column)
         views.show(R.id.column_end, column && event.column.size > 1)
@@ -315,15 +313,14 @@ class PlatedViews(
 
         // The column has the time already: the line above the title then only has the label
         val time = event.shown.time.takeIf { !column }
-        val line = SpannableStringBuilder()
-        time?.let { line.append(it) }
-        event.shown.label?.let {
-            if (line.isNotEmpty()) line.append("  ")
-            line.append(nowLabel(it, event.today))
-        }
-        views.show(R.id.time, line.isNotEmpty())
-        views.setTextViewText(R.id.time, styled(line, plates.textFont))
+        // Without room for both on one line, the label goes under the time
+        val below = time != null && !roomy
+        views.show(R.id.time_line, time != null || event.shown.label != null)
+        views.show(R.id.time, time != null)
+        views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
         views.setColor(R.id.time, "setTextColor", detail)
+        label(views, R.id.label, event.shown.label.takeIf { !below }, event.today, after = time != null)
+        label(views, R.id.label_below, event.shown.label.takeIf { below }, event.today, after = false)
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
         views.show(R.id.location, event.location != null)
@@ -336,14 +333,9 @@ class PlatedViews(
     private fun shortTexts(views: RemoteViews, event: PlatedEvent) {
         val padding = plates.shortCardPadding
         val shown = event.shown
-        val both = listOfNotNull(shown.label, shown.time).joinToString(" ")
-        val time: CharSequence = when {
-            // On a stub the label is plain text in the stub's colour
-            plates.stub -> both
-            shown.label == null -> shown.time.orEmpty()
-            shown.time == null -> nowLabel(shown.label, event.today)
-            else -> SpannableStringBuilder(shown.time).append("  ").append(nowLabel(shown.label, event.today))
-        }
+        // On a stub the label is plain text in the stub's colour
+        val time = if (plates.stub) listOfNotNull(shown.time, shown.label).joinToString("  ") else shown.time.orEmpty()
+        label(views, R.id.label, shown.label.takeIf { !plates.stub }, event.today, after = time.isNotEmpty())
         views.show(R.id.time, plates.stub || time.isNotEmpty())
         views.setTextViewText(R.id.time, styled(time, plates.textFont))
         views.setInt(R.id.time, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
@@ -355,12 +347,15 @@ class PlatedViews(
         }
         val side = if (plates.stub && time.isNotEmpty()) 10f else 0f
         views.setViewPadding(R.id.time, px(side), px(padding.top), px(side), px(padding.bottom))
-        val width = when {
-            !plates.stub -> 46f
+        val stubWidth = when {
+            !plates.stub -> 0f
             time.isNotEmpty() -> 66f
             else -> 16f
         }
-        views.setInt(R.id.time, "setMinimumWidth", px(width))
+        views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
+        // Without a stub, a width that grows with the text, so that titles line up
+        val lineWidth = if (plates.stub) 0f else 46f * context.resources.configuration.fontScale
+        views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
         val paper = if (plates.stub) 12f else 0f
@@ -368,11 +363,19 @@ class PlatedViews(
         views.setViewPadding(R.id.title, px(start), px(padding.top), px(paper), px(padding.bottom))
     }
 
-    private fun nowLabel(label: String, today: Boolean): CharSequence = filledLabel(
-        label,
-        context.getColor(if (today) colors.nowFill else colors.nowFillLater),
-        context.getColor(if (today) colors.nowText else colors.nowTextLater),
-    )
+    /**
+     * Puts [label] on its fill in view [id], or hides it. It is a view of its own, because the home screen
+     * changes a view's colours with the phone's theme and wallpaper, but not a colour inside a text. [after]
+     * says that it follows a text on its line.
+     */
+    private fun label(views: RemoteViews, id: Int, label: String?, today: Boolean, after: Boolean) {
+        views.show(id, label != null)
+        if (label == null) return
+        views.setTextViewText(id, styled(label, plates.textFont))
+        views.setColor(id, "setTextColor", if (today) colors.nowText else colors.nowTextLater)
+        views.setColorStateList(id, "setBackgroundTintList", if (today) colors.nowFill else colors.nowFillLater)
+        views.setViewLayoutMargin(id, RemoteViews.MARGIN_START, if (after) 6f else 0f, DIP)
+    }
 
     /** Returns [text] in the font [family], which a home screen knows, unlike an app's own font. */
     private fun styled(text: CharSequence, family: String, bold: Boolean = false): CharSequence =
@@ -397,13 +400,12 @@ class PlatedViews(
         views.setViewLayoutMargin(id, RemoteViews.MARGIN_BOTTOM, space.bottom, DIP)
     }
 
-    private fun pxInt(dp: Int): Int = (dp * context.resources.displayMetrics.density).roundToInt()
-
-    private fun px(dp: Float): Int = (dp * context.resources.displayMetrics.density).roundToInt()
-
-    private fun RemoteViews.show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
+    private fun px(dp: Float): Int = context.px(dp)
 
     private companion object {
         const val DIP = TypedValue.COMPLEX_UNIT_DIP
+
+        /** A widget narrower than this has less room around the parts of its top bar. */
+        const val TIGHT_BAR_BELOW_DP = 260
     }
 }

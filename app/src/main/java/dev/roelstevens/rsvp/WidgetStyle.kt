@@ -6,8 +6,8 @@ import kotlin.math.pow
 // the widget draws.
 
 /**
- * The widget's background colour, at the opacity of the background setting. The soft image and both
- * widgets' previews in res have it too.
+ * The background colour of the styles without plates, at the opacity of the background setting. The soft
+ * image and both widgets' previews in res have it too.
  */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 
@@ -15,7 +15,7 @@ const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 const val MAX_BACKGROUND = 95
 const val BACKGROUND_STEP = 5
 
-/** Below this background, in percent, all text has a dark shadow. */
+/** Below this background, in percent, the text of a style without plates has a dark shadow. */
 const val SHADOW_BELOW = 65
 
 const val TEXT = 0xFFFFFFFF.toInt()

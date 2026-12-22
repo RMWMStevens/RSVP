@@ -40,8 +40,9 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="6dp">
 
-                    <!-- Synth and Clean: the date as an image. The margins take away the room around its
-                         text. TalkBack reads the date from the description of `date_tap` -->
+                    <!-- Synth, Clean, Sunset and Board: the date as an image. The margins take away the room
+                         around its text, and the app sets them for a style with plates. TalkBack reads the date
+                         from the description of `date_tap` -->
                     <ImageView
                         tools:ignore="ContentDescription"
                         android:id="@+id/date_image"

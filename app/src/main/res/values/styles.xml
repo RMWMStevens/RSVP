@@ -88,7 +88,8 @@
         <item name="android:layout_marginStart">6dp</item>
     </style>
 
-    <!-- The two themes of the widget's layouts: below 65% background text has a shadow -->
+    <!-- The two themes of the widget's layouts: below 65% background the text of a style without plates has
+         a shadow. A style with plates always has the plain theme -->
     <style name="WidgetShadow">
         <item name="widgetShadow">#D9000000</item>
         <item name="widgetHyphenation">0</item>

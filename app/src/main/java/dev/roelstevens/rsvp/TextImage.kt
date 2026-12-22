@@ -18,7 +18,8 @@ import kotlin.math.roundToInt
 /**
  * Returns [text] in Chakra Petch as an image: a home screen does not load an app's own font. Text wider than
  * [maxWidth] pixels wraps. The image has room around the text for the shadow and the halo: 6 dp with a
- * [halo] colour, else 3 dp.
+ * [halo] colour, else 3 dp. With a [gradient] the text's colours run from the top of its letters to their
+ * foot, instead of [color].
  *
  * An image already in [images] is returned again: the drawings of one update then share it, and Android
  * counts it once.

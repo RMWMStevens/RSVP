@@ -45,6 +45,11 @@ const val EXTRA_TIME = "time"
  */
 class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int, val sizes: List<WidgetSize>)
 
+/** Returns [dp] in pixels. */
+internal fun Context.px(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
+
+internal fun RemoteViews.show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
+
 /** Returns the widget's layout for [look], with or without the [header]. */
 private fun widgetLayout(look: Look, header: Boolean): Int = when {
     look.style.plates != null -> if (header) R.layout.calendar_widget_plated else R.layout.calendar_widget_low_plated
@@ -598,13 +603,11 @@ private class WidgetPainter(
         return textImage(context, images, text, sizeSp, spacing, color, maxWidth, shadow, halo)
     }
 
-    private fun px(dp: Int): Int = (dp * context.resources.displayMetrics.density).roundToInt()
+    private fun px(dp: Int): Int = context.px(dp.toFloat())
 
     private fun date(day: LocalDate): String = day.format(dates)
 
     private fun layout(id: Int) = RemoteViews(context.packageName, id)
-
-    private fun RemoteViews.show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
 
     private fun activity(opens: Class<*>): PendingIntent =
         PendingIntent.getActivity(context, 0, Intent(context, opens), PendingIntent.FLAG_IMMUTABLE)

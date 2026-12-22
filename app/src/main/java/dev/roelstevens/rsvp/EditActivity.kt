@@ -585,9 +585,8 @@ class EditActivity : Activity() {
                     percent.text = getString(R.string.percent, value)
                     bar.stateDescription = getString(R.string.percent, value)
                     save { copy(look = look.copy(background = value)) }
-                    val message =
-                        if (value < SHADOW_BELOW && settings.look.style.plates == null) R.string.background_light else R.string.background_readable
-                    say(getString(message, value))
+                    val needsMore = value < SHADOW_BELOW && settings.look.style.plates == null
+                    say(getString(if (needsMore) R.string.background_light else R.string.background_readable, value))
                 }
 
                 override fun onStartTrackingTouch(bar: SeekBar) = Unit

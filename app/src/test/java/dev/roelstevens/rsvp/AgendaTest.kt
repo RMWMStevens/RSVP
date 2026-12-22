@@ -559,7 +559,7 @@ class AgendaTest {
         timeColumn(event, setting, "All day", "10:00", "11:00", "Until 11:00", until)
 
     @Test
-    fun timeColumn_showsOnlyTheLinesThatAreOn() {
+    fun timeColumn_timedEvent_showsOnlyTheLinesThatAreOn() {
         val meeting = timed("Meeting", "2026-12-22T10:00", "2026-12-22T11:00")
         fun choose(start: Boolean, end: Boolean) = TimeSetting(automatic = false, start = start, end = end, left = true)
 
@@ -567,6 +567,7 @@ class AgendaTest {
         assertEquals(listOf("10:00", "11:00", "Until 24 Dec"), column(meeting, TimeSetting(), "Until 24 Dec"))
         assertEquals(listOf("10:00"), column(meeting, choose(start = true, end = false), "Until 24 Dec"))
         assertEquals(listOf("Until 11:00"), column(meeting, choose(start = false, end = true)))
+        assertEquals(listOf("11:00", "Until 24 Dec"), column(meeting, choose(start = false, end = true), "Until 24 Dec"))
         assertEquals(emptyList<String>(), column(meeting, choose(start = false, end = false)))
     }
 

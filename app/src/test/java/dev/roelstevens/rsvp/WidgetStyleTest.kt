@@ -55,6 +55,14 @@ class WidgetStyleTest {
     }
 
     @Test
+    fun written_boardDateAndHeading_isInCapitalsAndTheDateWithoutComma() {
+        val dutch = Locale.forLanguageTag("nl-NL")
+
+        assertEquals("WO 30 AUG", DateKind.FLAPS.written("Wo, 30 aug", dutch))
+        assertEquals("VANDAAG", HeadingCase.UPPER.written("Vandaag", dutch))
+    }
+
+    @Test
     fun cardToday_classicFrom65To78Percent_isLessWhite() {
         val cards = listOf(0, 64, 65, 70, 78, 79, 95).map { WidgetStyle.CLASSIC.cardToday(it) }
 
