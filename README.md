@@ -1,6 +1,17 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left, and one with a location shows it under its title. A tap on an event opens that event, a tap on a message about access or calendars opens RSVP, and a tap anywhere else but the refresh button opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+
+## Settings
+
+Each widget has its own settings. Press and hold it, then tap the pencil or gear: a see-through screen opens over the home screen, and each change shows in the widget behind it at once. A new widget is placed without it, and starts with the calendars, look and event settings changed last.
+
+- **Show:** all events, or one label.
+- **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's.
+- **Look:** the style and the background.
+- **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
+
+With a label in use, the top bar has a button with the filter that is on; a tap shows the next label.
 
 ## Size
 
@@ -8,22 +19,24 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 
 | Size | What changes |
 |---|---|
-| under 200 dp wide | no date and no refresh button |
-| under 220 dp wide | narrow rows: less padding, an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
+| under 200 dp wide | no date, refresh button or label button; the first day heading names the filter |
+| under 220 dp wide | narrow rows: less padding, with the time setting on Automatic (the default) an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
-| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, no refresh button, no location |
+| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location |
+
+In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 
 On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size when those sizes need different layouts, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 
-A second widget with only what is on or still to come today, one line per event: "All day", the time left or the start time, then the title. It has no date, refresh button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
-A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It follows the same style and background, and redraws together with the first widget. Add it with **Add today widget** in the app.
+A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
 
 ## Look
 
-Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
+Three styles, picked per widget with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
 
 Synth and Clean draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
@@ -43,7 +56,7 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 ./gradlew installDebug
 ```
 
-The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. It also takes a message from adb that draws the widgets with made-up events on a plain backdrop, for screenshots (see `app/src/debug/.../TestWidgetReceiver.kt`). With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
+The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. It also takes a message from adb that draws the widgets with made-up events on a plain backdrop, for screenshots (see `app/src/debug/.../TestWidgetReceiver.kt`). With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, press **Add widget**, then tick the calendars to show in the widget's [settings](#settings).
 
 ## After installing
 

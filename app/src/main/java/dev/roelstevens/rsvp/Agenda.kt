@@ -7,8 +7,8 @@ import java.time.ZoneOffset
 
 // What the widget lists. Plain Kotlin, so unit tests can run it without a phone.
 
-/** How many days after today are listed. The text no_events names it too. */
-const val DAYS_AHEAD = 14L
+/** How many days after today are listed, unless a widget is set otherwise. */
+const val DAYS_AHEAD = 14
 
 private const val MAX_EVENTS = 100
 
@@ -30,6 +30,8 @@ data class CalendarEvent(
     /** [begin] and [end] of an all-day event are midnights in UTC, whatever the phone's zone. */
     val allDay: Boolean,
     val declined: Boolean = false,
+    /** An invitation without an answer. */
+    val invited: Boolean = false,
     val cancelled: Boolean = false,
     /** On one line, see [locationText]. Null when the event has none. */
     val location: String? = null,
@@ -53,9 +55,16 @@ fun rowDescription(
 
 /**
  * An event in the list. [until] is its last day, for an event of several days that has not started.
- * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away.
+ * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away and the
+ * widget shows the time left. [ended] is an event that ended today and stays listed.
  */
-data class AgendaEvent(val event: CalendarEvent, val onNow: Boolean, val until: LocalDate?, val minutesLeft: Int?)
+data class AgendaEvent(
+    val event: CalendarEvent,
+    val onNow: Boolean,
+    val until: LocalDate?,
+    val minutesLeft: Int?,
+    val ended: Boolean = false,
+)
 
 /**
  * Returns what is left of today, for the today widget: all-day events first, then by start and title. An
@@ -76,9 +85,10 @@ fun todayEvents(agenda: Agenda): List<AgendaEvent> = agenda.sections
 data class RowTime(val time: String?, val label: String?)
 
 /**
- * Returns what the "Automatic" time setting shows. [time] is the event's full time, [label] its time left or
- * "Now" when it is on. A [narrow] row shows only the time left of an event that has one. A row of [oneLine]
- * shows one thing: [allDay], the time left or [start].
+ * Returns what a row shows of its time. [time] is the event's full time, [start] and [endOnly] its start and
+ * end alone, [label] its time left, "Now" or "Ended". With the Automatic [setting] a [narrow] row shows only
+ * the time left of an event that has one, and a row of [oneLine] shows one thing: [allDay], the label or
+ * [start]. Else only what is switched on shows, whatever the row's width.
  */
 fun rowTime(
     item: AgendaEvent,
@@ -88,9 +98,23 @@ fun rowTime(
     label: String?,
     narrow: Boolean,
     oneLine: Boolean,
+    setting: TimeSetting = TimeSetting(),
+    endOnly: String = time,
 ): RowTime = when {
+    !setting.automatic -> RowTime(
+        when {
+            item.event.allDay -> time.takeIf { setting.start || setting.end }
+            setting.start && setting.end -> time
+            setting.start -> start
+            setting.end -> endOnly
+            else -> null
+        },
+        // "Ended" says what the card's colour alone would
+        label.takeIf { setting.left || item.ended },
+    )
     (oneLine || narrow) && item.minutesLeft != null -> RowTime(null, label)
     !oneLine -> RowTime(time, label)
+    item.ended -> RowTime(null, label)
     // An event on now with 24 hours or more left counts as all day
     item.event.allDay || item.onNow -> RowTime(allDay, null)
     else -> RowTime(start, null)
@@ -172,16 +196,40 @@ private fun nextMinute(placed: Placed, now: Long): Long? {
     return placed.end - (minutes - 1) * MINUTE
 }
 
-/** Returns the list at [now]: events of the [picked] calendars that have not ended. */
-fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: ZoneId): Agenda {
+/** What a widget lists besides the calendars: see [WidgetSettings]. */
+data class AgendaOptions(
+    val days: Int = DAYS_AHEAD,
+    val ended: Boolean = false,
+    val allDay: Boolean = true,
+    val invites: Boolean = true,
+    /** Whether a row shows the time left, which changes each minute. */
+    val timeLeft: Boolean = true,
+)
+
+/**
+ * Returns the list at [now]: events of the [picked] calendars that have not ended, and with
+ * [AgendaOptions.ended] those that ended today.
+ */
+fun agenda(
+    events: List<CalendarEvent>,
+    picked: Set<Long>,
+    now: Long,
+    zone: ZoneId,
+    options: AgendaOptions = AgendaOptions(),
+): Agenda {
     val today = dayOf(now, zone)
-    val lastListedDay = today.plusDays(DAYS_AHEAD)
-    val open = events
+    val lastListedDay = today.plusDays(options.days.toLong())
+    val dayStart = midnight(today, zone)
+    val listed = events
         .filter { it.calendarId in picked && !it.declined && !it.cancelled }
+        .filter { (options.allDay || !it.allDay) && (options.invites || !it.invited) }
         .map { place(it, zone) }
-        .filter { it.end > now }
+        .filter { it.end > now || (options.ended && it.end > dayStart) }
+    val open = listed.filter { it.end > now }
 
     fun heading(placed: Placed): Heading {
+        // An ended event stands under today, also one that began yesterday
+        if (placed.end <= now) return Heading(today, today, false)
         val pinned = placed.lastDay > placed.firstDay && placed.firstDay <= today
         return Heading(placed.firstDay, if (pinned) placed.lastDay else placed.firstDay, pinned)
     }
@@ -194,7 +242,7 @@ fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: Zone
         { it.second.start },
     ).thenBy(String.CASE_INSENSITIVE_ORDER) { it.second.event.title }
 
-    val sections = open
+    val sections = listed
         .filter { it.firstDay <= lastListedDay }
         .map { heading(it) to it }
         .sortedWith(order)
@@ -206,13 +254,22 @@ fun agenda(events: List<CalendarEvent>, picked: Set<Long>, now: Long, zone: Zone
                 heading.lastDay,
                 heading.pinned,
                 placed.map {
-                    val until = it.lastDay.takeIf { last -> !heading.pinned && last > it.firstDay }
-                    AgendaEvent(it.event, onNow = it.start <= now, until = until, minutesLeft = minutesLeft(it, now))
+                    val ended = it.end <= now
+                    val until = it.lastDay.takeIf { last -> !heading.pinned && !ended && last > it.firstDay }
+                    AgendaEvent(
+                        it.event,
+                        onNow = !ended && it.start <= now,
+                        until = until,
+                        // Without the minute redraw a number would go stale in what TalkBack reads
+                        minutesLeft = if (ended || !options.timeLeft) null else minutesLeft(it, now),
+                        ended = ended,
+                    )
                 },
             )
         }
 
-    val changes = open.flatMap { listOfNotNull(it.start, it.end, nextMinute(it, now)) } +
-        midnight(today.plusDays(1), zone)
+    val changes = open.flatMap {
+        listOfNotNull(it.start, it.end, if (options.timeLeft) nextMinute(it, now) else null)
+    } + midnight(today.plusDays(1), zone)
     return Agenda(today, sections, changes.filter { it > now }.min())
 }

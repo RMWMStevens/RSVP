@@ -1,0 +1,80 @@
+package dev.roelstevens.rsvp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LabelsTest {
+
+    private fun calendar(id: Long, owned: Boolean = false) =
+        PhoneCalendar(id, "Calendar $id", "account", synced = true, owned = owned)
+
+    private val own = calendar(1, owned = true)
+    private val both = calendar(2)
+    private val none = calendar(3)
+    private val calendars = listOf(own, both, none)
+    private val picked = mapOf(2L to setOf("work", "me"))
+    private val all = setOf(1L, 2L, 3L)
+
+    @Test
+    fun labelsOf_ownCalendarWithoutAPick_isMe() {
+        assertEquals(setOf("me"), labelsOf(own, emptyMap()))
+        assertEquals(emptySet<String>(), labelsOf(none, emptyMap()))
+    }
+
+    @Test
+    fun labelsOf_ownCalendarWithMeTakenOff_staysWithout() {
+        assertEquals(emptySet<String>(), labelsOf(own, mapOf(1L to emptySet())))
+    }
+
+    @Test
+    fun normalizeLabel_spacesAndCase_followsTheKnownSpelling() {
+        assertEquals("Work", normalizeLabel("  work ", listOf("Work")))
+        assertEquals("me", normalizeLabel("Me", emptyList()))
+        assertEquals("12345678", normalizeLabel("12345678", emptyList()))
+    }
+
+    @Test
+    fun normalizeLabel_emptyTooLongOrAll_isRefused() {
+        assertNull(normalizeLabel("   ", emptyList()))
+        assertNull(normalizeLabel("123456789", emptyList()))
+        assertNull(normalizeLabel(" All ", emptyList()))
+    }
+
+    @Test
+    fun filterOf_tickedCalendars_offersEachLabelOnceWithMeFirst() {
+        val filter = filterOf(calendars, all, picked + (3L to setOf("club")), saved = "work")
+
+        assertEquals(listOf("me", "club", "work"), filter.choices)
+        assertEquals("work", filter.shown)
+    }
+
+    @Test
+    fun filterOf_labelOfAnUntickedCalendarOnly_isNotOfferedAndShowsAll() {
+        val filter = filterOf(calendars, setOf(1L, 3L), picked, saved = "work")
+
+        assertEquals(listOf("me"), filter.choices)
+        assertNull(filter.shown)
+    }
+
+    @Test
+    fun next_eachTap_goesFromAllThroughTheLabelsToAll() {
+        val choices = listOf("me", "work")
+
+        assertEquals("me", Filter(choices, null).next)
+        assertEquals("work", Filter(choices, "me").next)
+        assertNull(Filter(choices, "work").next)
+    }
+
+    @Test
+    fun shownCalendars_aLabel_narrowsToItsTickedCalendars() {
+        fun shown(label: String?, ticked: Set<Long> = all) =
+            shownCalendars(calendars, ticked, picked, Filter(listOf("me", "work"), label))
+
+        assertEquals(all, shown(null))
+        assertEquals(setOf(1L, 2L), shown("me"))
+        assertEquals(setOf(2L), shown("work"))
+        // Never more than the ticked ones
+        assertEquals(setOf(1L), shown("me", ticked = setOf(1L, 3L)))
+    }
+}

@@ -71,7 +71,7 @@ Sources: the features "Resizable widget" and "Resize to any reasonable size". On
 
 ## 8. What does an event that is on show at 2 columns?
 
-**Decision:** what a setting in the widget's Edit screen says: start and/or end time, with or without the time left, or none. The default was left to Claude (Roel, 2026-12-22, from the autopilot question). Until that setting is built, a narrow row shows only the time left.
+**Decision:** what a setting in the widget's Edit screen says: start and/or end time, with or without the time left, or none. The default was left to Claude (Roel, 2026-12-22, from the autopilot question). The choices are in [settings record 4](20261222-settings.md#4-which-time-does-an-event-show). Automatic, the default, shows only the time left in a narrow row.
 
 **Alternatives**
 - **A setting (chosen)**

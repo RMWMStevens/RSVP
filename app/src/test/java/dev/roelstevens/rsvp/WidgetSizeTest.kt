@@ -101,4 +101,12 @@ class WidgetSizeTest {
     fun widgetSize_noSizeTold_isNotLowAnd250Dp() {
         assertEquals(WidgetSize(widthDp = 250, low = false), widgetSize(0, 0, 1f))
     }
+
+    @Test
+    fun dateRoom_wideLabelInANarrowWidget_isTooSmallForADate() {
+        // 200 dp with a label button of 130, which is what a long label takes at 200% text
+        assertTrue(dateRoom(200, 130) < MIN_DATE_ROOM_DP)
+        assertTrue(dateRoom(200, 48) >= MIN_DATE_ROOM_DP)
+        assertEquals(123, dateRoom(200, 0))
+    }
 }

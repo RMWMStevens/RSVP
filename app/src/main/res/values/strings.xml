@@ -11,6 +11,7 @@
     <string name="today_widget_name">RSVP today</string>
     <string name="today_widget_description">Today\'s events, one line each. A tap opens them in Google Calendar.</string>
     <string name="no_events_today">No more events today</string>
+    <string name="no_events_today_for">No more events for “%1$s” today</string>
     <!-- Made-up events in the widget list's preview -->
     <string name="preview_first" translatable="false">Festival</string>
     <string name="preview_second_time" translatable="false">19:00</string>
@@ -35,16 +36,128 @@
     <string name="needs_access">RSVP needs access to your calendars</string>
     <string name="pick_calendars">Pick your calendars</string>
     <string name="cannot_read">RSVP can\'t read your calendars</string>
-    <string name="no_events">No events in the next 14 days</string>
+    <plurals name="no_events">
+        <item quantity="one">No events in the next %1$d day</item>
+        <item quantity="other">No events in the next %1$d days</item>
+    </plurals>
+    <plurals name="no_events_for">
+        <item quantity="one">No events for “%1$s” in the next %2$d day</item>
+        <item quantity="other">No events for “%1$s” in the next %2$d days</item>
+    </plurals>
     <string name="allow_access">Allow access</string>
     <string name="calendars">Calendars</string>
     <string name="not_synced">%1$s\nNot synced on this phone</string>
+    <string name="ended">Ended</string>
+    <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
+
+    <!-- The filter by label: the button in the widget's top bar, and the first heading without a top bar -->
+    <string name="all">all</string>
+    <string name="label_button">Shows %1$s. Tap for %2$s</string>
+    <string name="filtered_heading">%1$s · %2$s</string>
+
+    <!-- The Edit screen of a widget -->
+    <string name="events_widget">Coming events</string>
+    <string name="today_widget">Today</string>
+    <string name="numbered_widget">%1$s %2$d</string>
+    <string name="move_top">Move the panel to the top</string>
+    <string name="move_bottom">Move the panel to the bottom</string>
+    <string name="done">Done</string>
+    <string name="show">Show</string>
+    <string name="chosen">✓ %1$s</string>
+    <string name="changes_at_once">Changes show in the widget at once.</string>
+    <string name="tab_look">Look</string>
+    <string name="tab_events">Events</string>
+    <string name="tab">%1$s tab</string>
+    <plurals name="label_events">
+        <item quantity="one">%1$s: %2$d event.</item>
+        <item quantity="other">%1$s: %2$d events.</item>
+    </plurals>
+
+    <string name="labels">Labels</string>
+    <string name="labels_own">Only for this widget</string>
+    <string name="labels_own_hint">Changes stay here</string>
+    <string name="labels_same">Same as the widget “%1$s”</string>
+    <string name="labels_same_hint">%1$s. A change shows in both</string>
+    <string name="labels_empty_hint">A change shows in both</string>
+    <string name="labels_of">Labels for %1$s</string>
+    <string name="labels_spoken">Labels of %1$s: %2$s</string>
+    <string name="none">none</string>
+    <string name="add_label">+ label</string>
+    <string name="new_label">New label</string>
+    <string name="add">Add</string>
+    <string name="close">Close</string>
+    <string name="two_lines">%1$s\n%2$s</string>
+    <string name="minus" translatable="false">−</string>
+    <string name="plus" translatable="false">+</string>
+    <string name="label_rule">At most 8 characters. No tick: it shows only under all.</string>
+    <string name="label_refused">Type 1 to 8 characters, not “all”</string>
+    <string name="shows_under">%1$s shows under %2$s.</string>
+    <string name="shows_only_all">%1$s shows only under all.</string>
+    <string name="label_join">%1$s and %2$s</string>
+    <string name="labels_now_own">Labels are only for this widget.</string>
+    <string name="labels_now_same">Labels are the same as in “%1$s”.</string>
+    <plurals name="calendar_on">
+        <item quantity="one">%1$s on: %2$d event in the list.</item>
+        <item quantity="other">%1$s on: %2$d events in the list.</item>
+    </plurals>
+    <plurals name="calendar_off">
+        <item quantity="one">%1$s off: %2$d event in the list.</item>
+        <item quantity="other">%1$s off: %2$d events in the list.</item>
+    </plurals>
 
     <string name="style">Style</string>
     <string name="style_synth">Synth</string>
     <string name="style_clean">Clean</string>
     <string name="style_classic">Classic</string>
+    <string name="style_now">Style: %1$s.</string>
     <string name="background">Background</string>
-    <string name="background_percent">Background: %1$d%%</string>
     <string name="percent">%1$d%%</string>
+    <string name="background_light">Background %1$d%%: light wallpapers need 65%%.</string>
+    <string name="background_readable">Background %1$d%%: readable on every wallpaper.</string>
+
+    <string name="days_ahead">Days ahead</string>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="day_fewer">One day fewer</string>
+    <string name="day_more">One day more</string>
+    <plurals name="shows_up_to">
+        <item quantity="one">Shows events up to %1$s: %2$d event.</item>
+        <item quantity="other">Shows events up to %1$s: %2$d events.</item>
+    </plurals>
+    <string name="time_of_event">Time of an event</string>
+    <string name="automatic">Automatic</string>
+    <string name="choose">Choose</string>
+    <string name="start_time">Start time</string>
+    <string name="end_time">End time</string>
+    <string name="time_left">Time left</string>
+    <string name="time_automatic">Start and end, and the time left of an event that is on.</string>
+    <string name="time_choose">Pick what an event shows.</string>
+    <string name="time_changes">The time changes in every row.</string>
+    <string name="titles_only">Only the titles.</string>
+    <string name="location_switch">Location under the title</string>
+    <string name="location_on">The location is under the title.</string>
+    <string name="location_off">No locations.</string>
+    <string name="ended_switch">Today’s ended events</string>
+    <string name="ended_on">Events that ended today stay in the list.</string>
+    <string name="ended_off">Events leave the list when they end.</string>
+    <string name="all_day_switch">All-day events</string>
+    <string name="invites_switch">Invitations you have not answered</string>
+    <plurals name="all_day_added">
+        <item quantity="one">All-day events on: %1$d event added.</item>
+        <item quantity="other">All-day events on: %1$d events added.</item>
+    </plurals>
+    <plurals name="all_day_removed">
+        <item quantity="one">All-day events off: %1$d event removed.</item>
+        <item quantity="other">All-day events off: %1$d events removed.</item>
+    </plurals>
+    <plurals name="invites_added">
+        <item quantity="one">Invitations without an answer on: %1$d event added.</item>
+        <item quantity="other">Invitations without an answer on: %1$d events added.</item>
+    </plurals>
+    <plurals name="invites_removed">
+        <item quantity="one">Invitations without an answer off: %1$d event removed.</item>
+        <item quantity="other">Invitations without an answer off: %1$d events removed.</item>
+    </plurals>
 </resources>

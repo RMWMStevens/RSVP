@@ -456,4 +456,102 @@ class AgendaTest {
         assertTrue(result.sections.isEmpty())
         assertEquals(at("2026-12-23T00:00"), result.nextChange)
     }
+
+    private fun build(options: AgendaOptions, vararg events: CalendarEvent) =
+        agenda(events.toList(), setOf(1), noon, zone, options)
+
+    @Test
+    fun agenda_daysAhead_listsUpToThatDay() {
+        val events = arrayOf(
+            timed("Tomorrow", "2026-12-23T09:00", "2026-12-23T10:00"),
+            timed("Day 2", "2026-12-24T09:00", "2026-12-24T10:00"),
+            timed("Day 30", "2027-01-21T09:00", "2027-01-21T10:00"),
+            timed("Day 31", "2027-01-22T09:00", "2027-01-22T10:00"),
+        )
+
+        assertEquals(listOf(listOf("Tomorrow")), build(AgendaOptions(days = 1), *events).titles())
+        assertEquals(
+            listOf(listOf("Tomorrow"), listOf("Day 2"), listOf("Day 30")),
+            build(AgendaOptions(days = 30), *events).titles(),
+        )
+    }
+
+    @Test
+    fun agenda_endedEventsOn_keepsThoseThatEndedTodayUnderToday() {
+        val events = arrayOf(
+            timed("Yesterday", "2026-12-21T09:00", "2026-12-21T10:00"),
+            timed("Overnight", "2026-12-21T23:00", "2026-12-22T01:00"),
+            timed("Morning", "2026-12-22T09:00", "2026-12-22T10:00"),
+            timed("Coming", "2026-12-22T14:00", "2026-12-22T15:00"),
+        )
+
+        val result = build(AgendaOptions(ended = true), *events)
+
+        assertEquals(listOf(listOf("Overnight", "Morning", "Coming")), result.titles())
+        assertEquals(today, result.sections.single().firstDay)
+        assertEquals(listOf(true, true, false), result.sections.single().events.map { it.ended })
+        assertEquals(at("2026-12-22T14:00"), result.nextChange)
+        assertEquals(listOf(listOf("Coming")), build(AgendaOptions(), *events).titles())
+    }
+
+    @Test
+    fun agenda_allDayOff_leavesAllDayEventsOut() {
+        val events = arrayOf(allDay("Holiday", "2026-12-22"), timed("Call", "2026-12-22T14:00", "2026-12-22T15:00"))
+
+        assertEquals(listOf(listOf("Call")), build(AgendaOptions(allDay = false), *events).titles())
+    }
+
+    @Test
+    fun agenda_invitesOff_leavesUnansweredInvitationsOut() {
+        val events = arrayOf(
+            timed("Asked", "2026-12-22T14:00", "2026-12-22T15:00").copy(invited = true),
+            timed("Mine", "2026-12-22T16:00", "2026-12-22T17:00"),
+        )
+
+        assertEquals(listOf(listOf("Mine")), build(AgendaOptions(invites = false), *events).titles())
+        assertEquals(listOf(listOf("Asked", "Mine")), build(AgendaOptions(), *events).titles())
+    }
+
+    @Test
+    fun rowTime_ended_saysSoAlsoWithoutTheTimeLeft() {
+        val item = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
+            .sections.single().events.single()
+        fun shown(oneLine: Boolean, setting: TimeSetting = TimeSetting()) =
+            rowTime(item, "09:00 - 10:00", "09:00", "All day", "Ended", false, oneLine, setting)
+
+        assertEquals(RowTime("09:00 - 10:00", "Ended"), shown(oneLine = false))
+        assertEquals(RowTime(null, "Ended"), shown(oneLine = true))
+        assertEquals(RowTime(null, "Ended"), shown(false, TimeSetting(false, false, false, false)))
+    }
+
+    @Test
+    fun todayEvents_endedEventsOn_listsThem() {
+        val agenda = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
+
+        assertEquals(listOf(true), todayEvents(agenda).map { it.ended })
+    }
+
+    @Test
+    fun agenda_noTimeLeftShown_looksAgainAtTheEndNotEachMinute() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")
+
+        assertEquals(noon + 60_000, build(AgendaOptions(), event).nextChange)
+        val without = build(AgendaOptions(timeLeft = false), event)
+        assertEquals(at("2026-12-22T13:00"), without.nextChange)
+        assertNull(without.minutesLeft())
+    }
+
+    @Test
+    fun rowTime_choose_showsOnlyWhatIsOnAtAnyWidth() {
+        val item = build(timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")).sections.single().events.single()
+        fun shown(start: Boolean, end: Boolean, left: Boolean, narrow: Boolean = false) = rowTime(
+            item, "11:00 - 13:00", "11:00", "All day", "left", narrow, oneLine = false,
+            setting = TimeSetting(automatic = false, start = start, end = end, left = left), endOnly = "Until 13:00",
+        )
+
+        assertEquals(RowTime("11:00 - 13:00", "left"), shown(start = true, end = true, left = true, narrow = true))
+        assertEquals(RowTime("11:00", null), shown(start = true, end = false, left = false))
+        assertEquals(RowTime("Until 13:00", null), shown(start = false, end = true, left = false))
+        assertEquals(RowTime(null, "left"), shown(start = false, end = false, left = true))
+    }
 }

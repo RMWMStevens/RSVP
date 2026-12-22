@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tab: a line in the accent colour under the chosen one -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item android:id="@android:id/mask">
+        <color android:color="#FFFFFF" />
+    </item>
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape android:shape="rectangle">
+                    <stroke
+                        android:width="3dp"
+                        android:color="@color/edit_text" />
+                </shape>
+            </item>
+            <item android:state_selected="true">
+                <layer-list>
+                    <item
+                        android:gravity="bottom"
+                        android:height="3dp">
+                        <color android:color="@color/edit_accent" />
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
+    </item>
+</ripple>

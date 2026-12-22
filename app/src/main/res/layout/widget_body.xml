@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The background, then the header with the date and the refresh button, then the list of events or a
-     message about why there is none. A tap that nothing else takes opens Google Calendar. What shows here
+<!-- The background, then the header with the date, the label button and the refresh button, then the list of
+     events or a message about why there is none. A tap that nothing else takes opens Google Calendar. What shows here
      before the first drawing is Synth with the home screen's own date -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -40,7 +40,7 @@
                     android:paddingEnd="6dp">
 
                     <!-- Synth and Clean: the date as an image. The margins take away the room around its
-                         text. The app sets the description -->
+                         text. TalkBack reads the date from the description of `date_tap` -->
                     <ImageView
                         tools:ignore="ContentDescription"
                         android:id="@+id/date_image"
@@ -60,19 +60,54 @@
                         android:format12Hour="EEE, d MMM"
                         android:format24Hour="EEE, d MMM"
                         android:letterSpacing="0.01"
+                        android:maxLines="1"
                         android:shadowColor="?attr/widgetShadow"
                         android:shadowDy="3"
                         android:shadowRadius="8"
                         android:textColor="#FFFFFF"
                         android:textSize="23sp" />
 
-                    <!-- Read by TalkBack after the date. The date itself can't carry it: TextClock overwrites
-                         its description -->
+                    <!-- Read by TalkBack after the date, until the first drawing gives the whole of `date_tap`
+                         its own description. The date itself can't carry it: TextClock overwrites it -->
                     <ImageView
                         android:layout_width="1dp"
                         android:layout_height="1dp"
                         android:contentDescription="@string/opens_google_calendar" />
                 </LinearLayout>
+            </FrameLayout>
+
+            <!-- The filter that is on; a tap goes to the next one. Only there when a label is in use -->
+            <FrameLayout
+                android:id="@+id/label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tap_ripple"
+                android:focusable="true"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/label_outline"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:maxLines="1"
+                    android:minWidth="36dp"
+                    android:paddingStart="9dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="9dp"
+                    android:paddingBottom="3dp"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textColor="#D9FFFFFF"
+                    android:textSize="13sp" />
             </FrameLayout>
 
             <FrameLayout

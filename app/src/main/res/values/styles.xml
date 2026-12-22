@@ -9,6 +9,18 @@
         <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
     </style>
 
+    <!-- The Edit screen: see-through, so that the widget behind the panel shows -->
+    <style name="Theme.Rsvp.Edit">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:colorAccent">@color/edit_accent</item>
+        <!-- The wallpaper shows behind both system bars, as on the home screen. From Android 15 it always does -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its
          rows: a list takes every tap on it, so the space under a short one must not be part of it -->
     <style name="WidgetList">
