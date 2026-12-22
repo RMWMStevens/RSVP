@@ -51,7 +51,7 @@
                         android:adjustViewBounds="true"
                         android:visibility="gone" />
 
-                    <!-- The formats here are for the widget picker; the app sets the phone's own order -->
+                    <!-- The formats here show until the first drawing; the app then sets the phone's own order -->
                     <TextClock
                         android:id="@+id/date"
                         android:layout_width="wrap_content"

@@ -14,15 +14,30 @@
     android:paddingTop="12dp"
     android:paddingEnd="12dp">
 
-    <TextClock
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:fontFamily="sans-serif-medium"
-        android:format12Hour="EEE, d MMM"
-        android:format24Hour="EEE, d MMM"
-        android:textColor="#FFFFFF"
-        android:textSize="23sp" />
+        android:gravity="center_vertical">
+
+        <TextClock
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:format12Hour="EEE, d MMM"
+            android:format24Hour="EEE, d MMM"
+            android:textColor="#FFFFFF"
+            android:textSize="23sp" />
+
+        <!-- The refresh button, as a picture -->
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/refresh_outlined" />
+    </LinearLayout>
 
     <ImageView
         android:layout_width="match_parent"
@@ -42,6 +57,13 @@
         android:textAllCaps="true"
         android:textColor="#DBFFFFFF"
         android:textSize="12sp" />
+
+    <!-- Synth's line under a day heading -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#4D00E5FF"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         style="@style/PreviewCard"

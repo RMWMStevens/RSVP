@@ -4,8 +4,8 @@ package dev.roelstevens.rsvp
 // the widget draws.
 
 /**
- * The widget's background colour, at the opacity of the background setting. The soft image and the today
- * widget's preview in res have it too.
+ * The widget's background colour, at the opacity of the background setting. The soft image and both
+ * widgets' previews in res have it too.
  */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 

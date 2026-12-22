@@ -242,7 +242,6 @@ private class WidgetPainter(private val context: Context, private val look: Look
             // 18 dp from both edges of the widget
             val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, size.widthDp - 36)
             views.setImageViewBitmap(R.id.heading_image, image)
-            views.setContentDescription(R.id.heading_image, text)
         } else {
             views.setTextViewText(R.id.heading_text, text)
             views.setTextColor(R.id.heading_text, HEADING_TEXT)
