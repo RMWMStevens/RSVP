@@ -236,6 +236,8 @@ private class WidgetPainter(private val context: Context, private val look: Look
         views.show(R.id.heading_image, style.drawnText)
         views.show(R.id.heading_line, style.headingLine != 0)
         views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
+        // In a low widget the layout's minimum height would push the next event out
+        if (size.low) views.setInt(R.id.row, "setMinimumHeight", 0)
         if (style.drawnText) {
             // 18 dp from both edges of the widget
             val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, size.widthDp - 36)

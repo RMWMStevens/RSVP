@@ -8,13 +8,13 @@ import org.junit.Test
 class WidgetSizeTest {
 
     @Test
-    fun `at normal text a widget is low under 200 dp`() {
+    fun widgetSize_normalText_isLowUnder200Dp() {
         assertTrue(widgetSize(364, 199, 1f).low)
         assertFalse(widgetSize(364, 200, 1f).low)
     }
 
     @Test
-    fun `at 200 percent text a widget is low under 245 dp`() {
+    fun widgetSize_200PercentText_isLowUnder245Dp() {
         assertTrue(widgetSize(364, 244, 2f).low)
         assertFalse(widgetSize(364, 245, 2f).low)
     }
@@ -32,13 +32,13 @@ class WidgetSizeTest {
     }
 
     @Test
-    fun `a location gets a second line from 130 percent text`() {
+    fun locationLines_from130PercentText_isTwo() {
         assertEquals(1, locationLines(1.29f))
         assertEquals(2, locationLines(1.3f))
     }
 
     @Test
-    fun `a home screen that tells no size gets the header and 250 dp`() {
+    fun widgetSize_noSizeTold_hasHeaderAnd250Dp() {
         assertEquals(WidgetSize(widthDp = 250, low = false), widgetSize(0, 0, 1f))
     }
 }
