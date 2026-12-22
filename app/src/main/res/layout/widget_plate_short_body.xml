@@ -58,9 +58,7 @@
                     android:id="@+id/time"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:maxLines="3"
                     android:textSize="13sp" />
 
                 <FrameLayout

@@ -595,8 +595,8 @@ private class WidgetPainter(
     }
 
     /**
-     * Puts [label] after the time, as part of the same text: with large text, when they don't fit side by
-     * side, the label moves below the time. In a narrow row it always starts its own line.
+     * Puts [label] after the time, as part of the same text: when they don't fit side by side, the label moves
+     * below the time. In a narrow row it always starts its own line.
      */
     private fun withLabel(time: String, label: String): CharSequence =
         // A narrow row's label can break, so after the time on one line it would split there
