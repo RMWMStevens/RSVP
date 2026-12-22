@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -14,10 +15,12 @@ import android.text.InputType
 import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -42,8 +45,9 @@ private const val TOP = "top"
 private const val PANEL_SHARE = 0.54f
 private const val PANEL_SHARE_LARGE = 0.62f
 
-/** From this text size on, the whole panel scrolls, not only the tab's content. */
+/** From this text size on, and on a screen lower than this, all under the top bar scrolls. */
 private const val LARGE_TEXT = 1.5f
+private const val SHORT_SCREEN_DP = 600
 
 private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.string.tab_look), EVENTS(R.string.tab_events) }
 
@@ -110,7 +114,8 @@ class EditActivity : Activity() {
         data = CalendarWidgetProvider.read(this, System.currentTimeMillis(), zone, MAX_DAYS)
         showChoices()
         showTab()
-        CalendarWidgetProvider.drawSoon(this, listOf(widgetId))
+        // Every widget: access that was just given here is for all of them, and nothing else tells them
+        CalendarWidgetProvider.redrawLater(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -158,7 +163,8 @@ class EditActivity : Activity() {
 
         body = column().apply { setPadding(0, dp(4), 0, dp(16)) }
         val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
-        if (large) {
+        // With large text, and with the phone on its side, the fixed part leaves the tab almost no height
+        if (large || resources.configuration.screenHeightDp < SHORT_SCREEN_DP) {
             val both = column()
             both.addView(fixed)
             both.addView(body)
@@ -195,6 +201,18 @@ class EditActivity : Activity() {
             if (atTop) dp(8) else bars.bottom,
         )
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
+        // The system bar over the light theme's panel takes dark icons, the one over the wallpaper white ones.
+        // Null until the panel is in the window: the insets call this again then
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val status = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+        val navigation = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        val dark = when {
+            night -> 0
+            atTop -> status
+            else -> navigation
+        }
+        panel.windowInsetsController?.setSystemBarsAppearance(dark, status or navigation)
     }
 
     private fun topBar(): View {
@@ -395,7 +413,8 @@ class EditActivity : Activity() {
 
         val input = EditText(this).apply {
             hint = getString(R.string.new_label)
-            filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL))
+            // Room past the rule, so that a too long label gets its message instead of being cut
+            filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL * 3))
             inputType = InputType.TYPE_CLASS_TEXT
             imeOptions = EditorInfo.IME_ACTION_DONE
             minHeight = dp(48)
@@ -410,8 +429,9 @@ class EditActivity : Activity() {
             (boxes[label] ?: addBox(label)).isChecked = true
             input.text.clear()
         }
-        input.setOnEditorActionListener { _, _, _ ->
-            add()
+        input.setOnEditorActionListener { _, _, event ->
+            // Enter on a keyboard comes here twice, when pressed and when released
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) add()
             true
         }
         val line = row()
@@ -523,7 +543,15 @@ class EditActivity : Activity() {
     private fun lookTab() {
         body.addView(heading(getString(R.string.style), 16f))
         val styles = WidgetStyle.entries
-        val names = listOf(R.string.style_synth, R.string.style_clean, R.string.style_classic).map { getString(it) }
+        val names = styles.map {
+            getString(
+                when (it) {
+                    WidgetStyle.SYNTH -> R.string.style_synth
+                    WidgetStyle.CLEAN -> R.string.style_clean
+                    WidgetStyle.CLASSIC -> R.string.style_classic
+                },
+            )
+        }
         val flow = choiceRow()
         addChoices(flow, names, settings.look.style.ordinal) { index ->
             save { copy(look = look.copy(style = styles[index])) }

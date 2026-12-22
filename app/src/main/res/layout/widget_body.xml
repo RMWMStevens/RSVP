@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The background, then the header with the date and the refresh button, then the list of events or a
-     message about why there is none. A tap that nothing else takes opens Google Calendar. What shows here
+<!-- The background, then the header with the date, the label button and the refresh button, then the list of
+     events or a message about why there is none. A tap that nothing else takes opens Google Calendar. What shows here
      before the first drawing is Synth with the home screen's own date -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -67,8 +67,8 @@
                         android:textColor="#FFFFFF"
                         android:textSize="23sp" />
 
-                    <!-- Read by TalkBack after the date. The date itself can't carry it: TextClock overwrites
-                         its description -->
+                    <!-- Read by TalkBack after the date, until the first drawing gives the whole of `date_tap`
+                         its own description. The date itself can't carry it: TextClock overwrites it -->
                     <ImageView
                         android:layout_width="1dp"
                         android:layout_height="1dp"

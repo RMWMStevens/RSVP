@@ -3,8 +3,20 @@ package dev.roelstevens.rsvp
 // The size of a placed widget, as far as the drawing depends on it. Plain Kotlin, so a unit test can
 // run it without a phone.
 
-/** The width from which the first widget has its date and refresh button. */
+/** The width from which the first widget has its date, label button and refresh button. */
 private const val HEADER_WIDTH_DP = 200
+
+/**
+ * What the top bar holds besides the date and the label button, as `widget_body.xml` draws it: 14 and 6 dp of
+ * padding around the date, the 1 dp image after it, and the refresh button's 48 dp with 8 after it.
+ */
+private const val BESIDE_DATE_DP = 77
+
+/** A date that is shrunk to less room than this can't be read. */
+const val MIN_DATE_ROOM_DP = 48
+
+/** Returns the room for the date in a widget [widthDp] wide with a label button of [labelDp], 0 without one. */
+fun dateRoom(widthDp: Int, labelDp: Int): Int = widthDp - BESIDE_DATE_DP - labelDp
 
 /** The width from which the first widget has two lists, each then 300 dp or more. */
 private const val TWO_LISTS_WIDTH_DP = 600
@@ -14,7 +26,7 @@ private const val TWO_LISTS_WIDTH_DP = 600
  * for the header with a day heading and an event under it.
  */
 data class WidgetSize(val widthDp: Int, val low: Boolean) {
-    /** Whether the first widget has its date and refresh button: else the list takes all of it. */
+    /** Whether the first widget has its top bar: else the list takes all of it. */
     val header: Boolean get() = !low && widthDp >= HEADER_WIDTH_DP
 
     /** Whether the rows get less padding and shorter texts. */

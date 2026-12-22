@@ -34,6 +34,9 @@ private const val ACTION_OPEN_ROW = "dev.roelstevens.rsvp.OPEN_ROW"
 private const val DATE_SP = 23f
 private const val DATE_SPACING = 0.01f
 
+/** The label button's text. */
+private const val LABEL_SIZE = 13f
+
 /** A row's event. A row without one opens a day. */
 const val EXTRA_EVENT_ID = "eventId"
 
@@ -130,7 +133,7 @@ private class WidgetPainter(
         val today = if (content is WidgetContent.Events) todayEvents(content.agenda) else emptyList()
         when {
             today.isNotEmpty() -> todayList(views, today)
-            // Why the calendars can't be shown. "No events in the next 14 days" is about the other widget
+            // Why the calendars can't be shown. "No events in the next days" is about the other widget
             content is WidgetContent.Message && content.reason != Reason.NO_EVENTS -> message(views, content)
             // This widget has no other place for the filter, so the message names it
             else -> message(views, noEventsToday(), activity(OpenCalendarActivity::class.java))
@@ -195,8 +198,6 @@ private class WidgetPainter(
     }
 
     private fun header(views: RemoteViews, today: LocalDate, ring: Boolean) {
-        views.show(R.id.date, !style.drawnText)
-        views.show(R.id.date_image, style.drawnText)
         views.show(R.id.header_line, style.headerLine)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
@@ -204,11 +205,16 @@ private class WidgetPainter(
         // A ring from a refresh that was cut short must not stay
         views.show(R.id.refresh_icon, !ring)
         views.show(R.id.refresh_ring, ring)
-        val labelWidth = labelButton(views)
-        // The refresh button takes 56 dp, the header's padding 8 after the image's margins, and the TalkBack
-        // image after the date 1
-        val room = size.widthDp - 65 - labelWidth
-        if (style.drawnText) drawnDate(views, today, room) else clockDate(views, today, room)
+        val room = dateRoom(size.widthDp, labelButton(views))
+        // A date that does not fit at all is left out, so that the label and refresh buttons stay
+        val dated = room >= MIN_DATE_ROOM_DP
+        views.show(R.id.date, dated && !style.drawnText)
+        views.show(R.id.date_image, dated && style.drawnText)
+        if (dated) {
+            if (style.drawnText) drawnDate(views, today, room) else clockDate(views, today, room)
+        }
+        // TalkBack reads the whole date here, whatever shows. On the date itself TextClock would overwrite it
+        views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_google_calendar)}")
     }
 
     /**
@@ -226,15 +232,25 @@ private class WidgetPainter(
         views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
         // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
         // button at each side of the pill, and 48 dp or more in all
-        val pill = maxOf(36, textWidthDp(shown, 13f, 0f, Typeface.DEFAULT) + 18)
-        return maxOf(48, pill + 4)
+        fun width(unit: Int) = maxOf(48, maxOf(36, textWidthDp(shown, LABEL_SIZE, 0f, Typeface.DEFAULT, unit) + 18) + 4)
+        // At large text a long label can leave the date no room: then the label keeps its size at normal text
+        val grows = dateRoom(size.widthDp, width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
+        val unit = if (grows) TypedValue.COMPLEX_UNIT_SP else TypedValue.COMPLEX_UNIT_DIP
+        views.setTextViewTextSize(R.id.label_text, unit, LABEL_SIZE)
+        return width(unit)
     }
 
-    /** Returns the width of [text], in dp. */
-    private fun textWidthDp(text: String, sizeSp: Float, spacing: Float, typeface: Typeface): Int {
+    /** Returns the width in dp of [text] at [textSize] in [unit]. */
+    private fun textWidthDp(
+        text: String,
+        textSize: Float,
+        spacing: Float,
+        typeface: Typeface,
+        unit: Int = TypedValue.COMPLEX_UNIT_SP,
+    ): Int {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
+            this.textSize = TypedValue.applyDimension(unit, textSize, context.resources.displayMetrics)
             letterSpacing = spacing
         }
         return ceil(Layout.getDesiredWidth(text, paint) / context.resources.displayMetrics.density).toInt()
@@ -248,16 +264,16 @@ private class WidgetPainter(
         val full = date(today)
         if (textWidthDp(full, DATE_SP, DATE_SPACING, typeface) <= room) return Triple(true, full, DATE_SP)
         val short = today.format(DateTimeFormatter.ofPattern(shortPattern, locale))
-        val width = textWidthDp(short, DATE_SP, DATE_SPACING, typeface)
-        return Triple(false, short, if (width <= room) DATE_SP else DATE_SP * room / width)
+        // From Android 14 on, large text does not grow in proportion to its size in sp, so each size is measured
+        var size = DATE_SP
+        while (size > 1 && textWidthDp(short, size, DATE_SPACING, typeface) > room) size--
+        return Triple(false, short, size)
     }
 
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = context.resources.getFont(R.font.chakra_petch)
         val (_, text, size) = fittingDate(today, room, chakra)
         views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, DATE_HALO))
-        // TalkBack reads the date whole
-        views.setContentDescription(R.id.date_image, date(today))
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
@@ -266,8 +282,6 @@ private class WidgetPainter(
         views.setCharSequence(R.id.date, "setFormat12Hour", shown)
         views.setCharSequence(R.id.date, "setFormat24Hour", shown)
         views.setTextViewTextSize(R.id.date, TypedValue.COMPLEX_UNIT_SP, size)
-        // Without the weekday, TalkBack still reads the whole date
-        views.setContentDescription(R.id.date, date(today))
     }
 
     private fun list(views: RemoteViews, agenda: Agenda, zone: ZoneId) {
@@ -317,7 +331,7 @@ private class WidgetPainter(
         val oneLine = !twoLines(size.widthDp, context.resources.configuration.fontScale)
         for (item in today) {
             events++
-            items.addItem(rowId(item), row(item, today = true, oneLine = oneLine, showLocation = false))
+            items.addItem(rowId(item), row(item, today = !item.ended, oneLine = oneLine, showLocation = false))
         }
         views.show(R.id.list_right, false)
         fill(views, R.id.list, items)
@@ -453,7 +467,8 @@ private class WidgetPainter(
             views.setInt(R.id.pill, "setColorFilter", color)
         }
         val allDay = context.getString(R.string.all_day)
-        val endOnly = context.getString(R.string.until_day, end) + until
+        // One "Until" for the last day and the end time
+        val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
         val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
         val shownTime: CharSequence = when {
             shown.label == null -> shown.time.orEmpty()
@@ -533,7 +548,11 @@ private class WidgetPainter(
     private fun editScreen(): PendingIntent = PendingIntent.getActivity(
         context,
         widget.id,
-        Intent(context, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widget.id),
+        // The two flags: an Edit screen left open for another widget would else come back as it was, because
+        // Android does not compare the widget's ID
+        Intent(context, EditActivity::class.java)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widget.id)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }

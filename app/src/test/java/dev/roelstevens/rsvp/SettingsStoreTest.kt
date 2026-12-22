@@ -97,11 +97,4 @@ class SettingsStoreTest {
         // The start for a new widget stays
         assertTrue(store.settings(3) == WidgetSettings())
     }
-
-    @Test
-    fun timeSetting_stored_comesBackTheSame() {
-        for (setting in listOf(TimeSetting(), TimeSetting(false, false, false, false), TimeSetting(false))) {
-            assertEquals(setting, TimeSetting.decode(setting.encode()))
-        }
-    }
 }

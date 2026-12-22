@@ -128,7 +128,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     fun mockup() = listOf(
         allDay("Wegwerkzaamheden A2", green, -29, 3, location = "Knooppunt Voorbeeld", calendar = 3),
         timed("Sterren kijken", lilac, at(-1, 23), at(1, 1), calendar = 5),
-        // Over, unless this runs in the first two hours of the day
+        // Listed only with ended events on, and from 01:00
         timed("Tandarts", blue, now - 7_200_000, now - 3_600_000),
         timed(
             "Pizza-avond", blue, now - 3_600_000, now + 5_400_000,

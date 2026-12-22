@@ -20,7 +20,7 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 | Size | What changes |
 |---|---|
 | under 200 dp wide | no date, refresh button or label button; the first day heading names the filter |
-| under 220 dp wide | narrow rows: less padding, an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
+| under 220 dp wide | narrow rows: less padding, with the time setting on Automatic (the default) an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location |
 
@@ -28,7 +28,7 @@ On a tablet or a fold, where the launcher tells the sizes of several screens or 
 
 ## RSVP today
 
-A second widget with only today's events, one line per event: "All day", the time left or the start time, then the title. It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's past events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
 A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
 

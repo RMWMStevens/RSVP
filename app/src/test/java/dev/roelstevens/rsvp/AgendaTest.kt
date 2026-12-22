@@ -513,6 +513,33 @@ class AgendaTest {
     }
 
     @Test
+    fun rowTime_ended_saysSoAlsoWithoutTheTimeLeft() {
+        val item = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
+            .sections.single().events.single()
+        fun shown(oneLine: Boolean, setting: TimeSetting = TimeSetting()) =
+            rowTime(item, "09:00 - 10:00", "09:00", "All day", "Ended", false, oneLine, setting)
+
+        assertEquals(RowTime("09:00 - 10:00", "Ended"), shown(oneLine = false))
+        assertEquals(RowTime(null, "Ended"), shown(oneLine = true))
+        assertEquals(RowTime(null, "Ended"), shown(false, TimeSetting(false, false, false, false)))
+    }
+
+    @Test
+    fun todayEvents_endedEventsOn_listsThem() {
+        val agenda = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
+
+        assertEquals(listOf(true), todayEvents(agenda).map { it.ended })
+    }
+
+    @Test
+    fun agenda_noTimeLeftShown_looksAgainAtTheEndNotEachMinute() {
+        val event = timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")
+
+        assertEquals(noon + 60_000, build(AgendaOptions(), event).nextChange)
+        assertEquals(at("2026-12-22T13:00"), build(AgendaOptions(timeLeft = false), event).nextChange)
+    }
+
+    @Test
     fun rowTime_choose_showsOnlyWhatIsOnAtAnyWidth() {
         val item = build(timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")).sections.single().events.single()
         fun shown(start: Boolean, end: Boolean, left: Boolean, narrow: Boolean = false) = rowTime(

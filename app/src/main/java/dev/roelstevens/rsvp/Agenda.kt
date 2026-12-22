@@ -8,7 +8,7 @@ import java.time.ZoneOffset
 // What the widget lists. Plain Kotlin, so unit tests can run it without a phone.
 
 /** How many days after today are listed, unless a widget is set otherwise. */
-const val DAYS_AHEAD = 14L
+const val DAYS_AHEAD = 14
 
 private const val MAX_EVENTS = 100
 
@@ -198,10 +198,12 @@ private fun nextMinute(placed: Placed, now: Long): Long? {
 
 /** What a widget lists besides the calendars: see [WidgetSettings]. */
 data class AgendaOptions(
-    val days: Int = DAYS_AHEAD.toInt(),
+    val days: Int = DAYS_AHEAD,
     val ended: Boolean = false,
     val allDay: Boolean = true,
     val invites: Boolean = true,
+    /** Whether a row shows the time left, which changes each minute. */
+    val timeLeft: Boolean = true,
 )
 
 /**
@@ -265,7 +267,8 @@ fun agenda(
             )
         }
 
-    val changes = open.flatMap { listOfNotNull(it.start, it.end, nextMinute(it, now)) } +
-        midnight(today.plusDays(1), zone)
+    val changes = open.flatMap {
+        listOfNotNull(it.start, it.end, if (options.timeLeft) nextMinute(it, now) else null)
+    } + midnight(today.plusDays(1), zone)
     return Agenda(today, sections, changes.filter { it > now }.min())
 }

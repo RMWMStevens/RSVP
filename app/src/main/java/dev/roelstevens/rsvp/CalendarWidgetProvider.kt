@@ -285,12 +285,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                     log(id, widget.settings.look, drawing, millis)
                 }
             }
-            // A drawn date does not move by itself, so it needs midnight also without calendar access or a picked
-            // calendar
+            // A drawn date and what TalkBack reads of it do not move by themselves, so they need midnight also
+            // without calendar access or a picked calendar
             val nextMidnight = midnight(today.plusDays(1), zone)
-            val change = widgets.values.mapNotNull { (widget, loaded) ->
-                loaded.nextChange ?: nextMidnight.takeIf { widget.settings.look.style.drawnText }
-            }.minOrNull()
+            val change = widgets.values.map { (_, loaded) -> loaded.nextChange ?: nextMidnight }.minOrNull()
             val next = nextRedraw(change, secondReadAt, now)
             setAlarm(context, next)
             TextSizeJob.waitForChange(context)

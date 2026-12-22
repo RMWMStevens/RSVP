@@ -9,7 +9,10 @@ private const val CALENDARS = "calendars"
 private const val STYLE = "style"
 private const val BACKGROUND = "background"
 private const val DAYS = "days"
-private const val TIME = "time"
+private const val TIME_AUTOMATIC = "timeAutomatic"
+private const val TIME_START = "timeStart"
+private const val TIME_END = "timeEnd"
+private const val TIME_LEFT = "timeLeft"
 private const val LOCATION = "location"
 private const val ENDED = "ended"
 private const val ALL_DAY = "allDay"
@@ -27,26 +30,13 @@ data class TimeSetting(
     val start: Boolean = true,
     val end: Boolean = true,
     val left: Boolean = true,
-) {
-    // As stored: A, or C and a letter for each switch that is on
-    fun encode(): String =
-        if (automatic) "A" else "C" + "s".takeIf { start }.orEmpty() + "e".takeIf { end }.orEmpty() +
-            "l".takeIf { left }.orEmpty()
-
-    companion object {
-        fun decode(stored: String?): TimeSetting = if (stored == null || !stored.startsWith("C")) {
-            TimeSetting()
-        } else {
-            TimeSetting(false, 's' in stored, 'e' in stored, 'l' in stored)
-        }
-    }
-}
+)
 
 /** What one widget shows, apart from its calendar labels. */
 data class WidgetSettings(
     val calendars: Set<Long> = emptySet(),
     val look: Look = Look(WidgetStyle.SYNTH, 0),
-    val days: Int = DAYS_AHEAD.toInt(),
+    val days: Int = DAYS_AHEAD,
     val time: TimeSetting = TimeSetting(),
     val location: Boolean = true,
     /** Whether events that ended today stay in the list. */
@@ -171,8 +161,13 @@ class SettingsStore(private val preferences: SharedPreferences) {
                 ?: WidgetStyle.SYNTH,
             preferences.getInt(prefix + BACKGROUND, 0),
         ),
-        days = preferences.getInt(prefix + DAYS, DAYS_AHEAD.toInt()),
-        time = TimeSetting.decode(preferences.getString(prefix + TIME, null)),
+        days = preferences.getInt(prefix + DAYS, DAYS_AHEAD),
+        time = TimeSetting(
+            preferences.getBoolean(prefix + TIME_AUTOMATIC, true),
+            preferences.getBoolean(prefix + TIME_START, true),
+            preferences.getBoolean(prefix + TIME_END, true),
+            preferences.getBoolean(prefix + TIME_LEFT, true),
+        ),
         location = preferences.getBoolean(prefix + LOCATION, true),
         ended = preferences.getBoolean(prefix + ENDED, false),
         allDay = preferences.getBoolean(prefix + ALL_DAY, true),
@@ -194,7 +189,10 @@ class SettingsStore(private val preferences: SharedPreferences) {
         if (changed { it.look.style }) editor.putString(prefix + STYLE, settings.look.style.name)
         if (changed { it.look.background }) editor.putInt(prefix + BACKGROUND, settings.look.background)
         if (changed { it.days }) editor.putInt(prefix + DAYS, settings.days)
-        if (changed { it.time }) editor.putString(prefix + TIME, settings.time.encode())
+        if (changed { it.time.automatic }) editor.putBoolean(prefix + TIME_AUTOMATIC, settings.time.automatic)
+        if (changed { it.time.start }) editor.putBoolean(prefix + TIME_START, settings.time.start)
+        if (changed { it.time.end }) editor.putBoolean(prefix + TIME_END, settings.time.end)
+        if (changed { it.time.left }) editor.putBoolean(prefix + TIME_LEFT, settings.time.left)
         if (changed { it.location }) editor.putBoolean(prefix + LOCATION, settings.location)
         if (changed { it.ended }) editor.putBoolean(prefix + ENDED, settings.ended)
         if (changed { it.allDay }) editor.putBoolean(prefix + ALL_DAY, settings.allDay)
