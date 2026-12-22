@@ -5,6 +5,7 @@
     <string name="add_widget">Add widget</string>
     <string name="widget_description">Your coming events. A tap opens them in Google Calendar.</string>
     <string name="opens_google_calendar">Opens Google Calendar</string>
+    <string name="no_calendar_app">No calendar app found. Turn on or install Google Calendar.</string>
 
     <string name="add_today_widget">Add today widget</string>
     <string name="today_widget_name">RSVP today</string>

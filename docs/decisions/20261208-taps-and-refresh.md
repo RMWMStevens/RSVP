@@ -35,7 +35,9 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 - **A short message now:** "Google Calendar is not on this phone", no crash.
 - **Leave it:** the crash stays.
 
-**Why:** not recorded, to fill in with Roel. **Undo:** none; nothing is built yet.
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+**Since the design (2026-12-22):** the tap opens the same day or event in another calendar app, or says "No calendar app found. Turn on or install Google Calendar." Claude chose this for Roel in auto mode; Roel can overrule.
 
 ## 5. When does the widget follow a new text or display size?
 

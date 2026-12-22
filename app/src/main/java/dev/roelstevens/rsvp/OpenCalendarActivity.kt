@@ -1,14 +1,16 @@
 package dev.roelstevens.rsvp
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 
 /**
- * Opens Google Calendar at the tapped event or day, or else at today, and shows nothing itself. The
- * widget can't link to today directly: its link would hold the time it was drawn, which is yesterday
- * after midnight.
+ * Opens a calendar app at the tapped event or day, or else at today, and shows nothing itself. That is
+ * Google Calendar, or another calendar app when it is off or not installed. The widget can't link to
+ * today directly: its link would hold the time it was drawn, which is yesterday after midnight.
  */
 class OpenCalendarActivity : Activity() {
 
@@ -22,7 +24,18 @@ class OpenCalendarActivity : Activity() {
             val time = intent.getLongExtra(EXTRA_TIME, System.currentTimeMillis())
             Intent(Intent.ACTION_VIEW, Uri.parse(calendarTimeUri(time)))
         }
-        startActivity(link.setPackage("com.google.android.calendar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        link.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!opened(Intent(link).setPackage("com.google.android.calendar")) && !opened(link)) {
+            Toast.makeText(this, R.string.no_calendar_app, Toast.LENGTH_LONG).show()
+        }
         finish()
+    }
+
+    /** Returns whether an app opened [link]. */
+    private fun opened(link: Intent): Boolean = try {
+        startActivity(link)
+        true
+    } catch (missing: ActivityNotFoundException) {
+        false
     }
 }
