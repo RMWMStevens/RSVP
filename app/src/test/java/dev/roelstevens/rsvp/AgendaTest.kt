@@ -221,9 +221,14 @@ class AgendaTest {
     }
 
     @Test
-    fun agenda_midnight_followsThePhonesZone() {
+    fun agenda_otherZone_movesDaysAndMidnight() {
         val london = ZoneId.of("Europe/London")
+        val late = listOf(timed("Late", "2026-12-23T00:30", "2026-12-23T01:00"))
 
+        fun firstDay(zone: ZoneId) = agenda(late, setOf(1), noon, zone).sections.single().firstDay
+
+        assertEquals(today.plusDays(1), firstDay(zone))
+        assertEquals(today, firstDay(london))
         assertEquals(at("2026-12-23T00:00"), agenda(emptyList(), setOf(1), noon, zone).nextChange)
         assertEquals(at("2026-12-23T01:00"), agenda(emptyList(), setOf(1), noon, london).nextChange)
     }

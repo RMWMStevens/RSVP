@@ -11,7 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.os.Parcel
 import android.os.SystemClock
 import android.provider.CalendarContract
@@ -19,7 +19,6 @@ import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import java.time.ZoneId
-import java.util.concurrent.Executors
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
 private const val ACTION_REFRESH = "dev.roelstevens.rsvp.REFRESH"
@@ -31,12 +30,12 @@ private const val RING_MILLIS = 1_000L
 private const val SECOND_READ_MILLIS = 20_000L
 
 // One thread for all drawing, so that two signals never draw at the same time
-private val drawer = Executors.newSingleThreadExecutor()
+private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
 
 /** Runs [work] on the drawing thread, and keeps the process alive until it is done. */
 fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
     val pending = goAsync()
-    drawer.execute {
+    drawer.post {
         try {
             work()
         } finally {
@@ -71,16 +70,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
     /** Redraws, asks the phone to sync, and turns the button into a ring for a moment. */
     private fun refresh(context: Context) {
         val pending = goAsync()
-        drawer.execute {
+        drawer.post {
             syncCalendars()
             secondReadAt = System.currentTimeMillis() + SECOND_READ_MILLIS
             redraw(context)
             showRing(context, true)
-            Handler(Looper.getMainLooper()).postDelayed({
-                drawer.execute {
-                    showRing(context, false)
-                    pending.finish()
-                }
+            drawer.postDelayed({
+                showRing(context, false)
+                pending.finish()
             }, RING_MILLIS)
         }
     }
@@ -102,7 +99,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         /** Draws every placed widget again, on the drawing thread. */
         fun redrawLater(context: Context) {
             val application = context.applicationContext
-            drawer.execute { redraw(application) }
+            drawer.post { redraw(application) }
         }
 
         /** Draws every placed widget again. Call it on the drawing thread. */

@@ -144,8 +144,8 @@ private class AgendaItems(
             context.getString(R.string.range, times.format(Date(event.begin)), times.format(Date(event.end)))
         }
         item.until?.let { time += context.getString(R.string.until, date(it)) }
-        // What the chip says, for an event that is on
-        val onNow = if (!item.onNow) {
+        // Null when the event is not on
+        val chip = if (!item.onNow) {
             null
         } else {
             item.minutesLeft?.let {
@@ -155,7 +155,7 @@ private class AgendaItems(
         val description = listOfNotNull(
             title,
             time,
-            onNow,
+            chip,
             event.calendarName,
             context.getString(R.string.opens_google_calendar),
         ).joinToString(", ")
@@ -166,7 +166,7 @@ private class AgendaItems(
             setImageViewResource(R.id.card_fill, if (today) R.drawable.card_today else R.drawable.card_other)
             setInt(R.id.card_border, "setColorFilter", color)
             setInt(R.id.pill, "setColorFilter", color)
-            setTextViewText(R.id.time, if (onNow != null) withChip(time, onNow) else time)
+            setTextViewText(R.id.time, if (chip != null) withChip(time, chip) else time)
             setTextViewText(R.id.title, title)
             setContentDescription(R.id.card, description)
             setOnClickFillInIntent(

@@ -5,5 +5,5 @@
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:importantForAccessibility="no"
+    android:contentDescription="@string/opens_google_calendar"
     android:minHeight="24dp" />

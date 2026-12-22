@@ -3,7 +3,8 @@
 
     <!-- Read only: RSVP never changes a calendar -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <!-- The alarm that redraws the widget when an event starts or ends. Granted at install -->
+    <!-- The alarm that redraws the widget at the next change, such as the end of an event. Granted at
+         install -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Android 12 has no USE_EXACT_ALARM yet -->
     <uses-permission
