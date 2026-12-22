@@ -15,7 +15,7 @@ const val SHADOW_BELOW = 65
 
 const val TEXT = 0xFFFFFFFF.toInt()
 
-/** The time of an event of a later day. */
+/** The time and location of an event of a later day. */
 const val TEXT_SOFT = 0xD9FFFFFF.toInt()
 const val HEADING_TEXT = 0xDBFFFFFF.toInt()
 

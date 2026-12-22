@@ -260,7 +260,7 @@ class AgendaTest {
 
     @Test
     fun locationText_lineBreaks_becomeCommas() {
-        assertEquals("Cafe, Voorbeeldstraat 1, Nergenshuizen", locationText(" Cafe,\r\nVoorbeeldstraat 1\n\nNergenshuizen "))
+        assertEquals("Cafe, Voorbeeldstraat 1, Nergenshuizen", locationText(" Cafe ,\r\nVoorbeeldstraat 1\n\nNergenshuizen "))
     }
 
     @Test
@@ -271,11 +271,15 @@ class AgendaTest {
     }
 
     @Test
-    fun rowDescription_reads_locationAfterTheLabelAndBeforeTheCalendar() {
+    fun rowDescription_labelAndLocation_standBetweenTheTimeAndTheCalendar() {
         assertEquals(
             "Title, 12:00, Now, Shed, Work, opens",
             rowDescription("Title", "12:00", "Now", "Shed", "Work", "opens"),
         )
+    }
+
+    @Test
+    fun rowDescription_noLabelOrLocation_leavesThemOut() {
         assertEquals("Title, 12:00, Work, opens", rowDescription("Title", "12:00", null, null, "Work", "opens"))
     }
 

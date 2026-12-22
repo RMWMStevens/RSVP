@@ -59,7 +59,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
     }
 }
 
-/** The mockup's events, on days from [today]. */
+/** The mockup's events, on days from [today], some with a made-up location. */
 private class MadeUp(private val today: LocalDate, private val now: Long, private val zone: ZoneId) {
     private val green = 0xFF7CD04A.toInt()
     private val red = 0xFFF4602F.toInt()

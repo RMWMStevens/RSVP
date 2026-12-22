@@ -37,8 +37,9 @@ data class CalendarEvent(
 
 /** Returns a stored location on one line, with ", " for its line breaks, or null when there is none. */
 fun locationText(stored: String?): String? =
-    stored.orEmpty().lines().map { it.trim().trimEnd(',') }.filter { it.isNotEmpty() }.joinToString(", ")
-        .ifEmpty { null }
+    // A line can end in a comma already: without the trim there would be two
+    stored.orEmpty().lines().map { line -> line.trimStart().trimEnd { it == ',' || it.isWhitespace() } }
+        .filter { it.isNotEmpty() }.joinToString(", ").ifEmpty { null }
 
 /** Returns what TalkBack reads for an event's row. */
 fun rowDescription(
