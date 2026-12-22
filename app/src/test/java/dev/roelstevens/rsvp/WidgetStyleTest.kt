@@ -1,6 +1,7 @@
 package dev.roelstevens.rsvp
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -32,15 +33,15 @@ class WidgetStyleTest {
     }
 
     @Test
-    fun shadow_isBelow65PercentBackground() {
+    fun hasShadow_below65PercentBackground_isTrueOnlyThere() {
         assertTrue(hasShadow(0))
         assertTrue(hasShadow(64))
-        assertEquals(false, hasShadow(65))
-        assertEquals(false, hasShadow(MAX_BACKGROUND))
+        assertFalse(hasShadow(65))
+        assertFalse(hasShadow(MAX_BACKGROUND))
     }
 
     @Test
-    fun classicTodayCard_takesLessFrom65To78PercentBackground() {
+    fun cardToday_classicFrom65To78Percent_isLessWhite() {
         val cards = listOf(0, 64, 65, 70, 78, 79, 95).map { WidgetStyle.CLASSIC.cardToday(it) }
 
         assertEquals(listOf(28, 28, 14, 19, 27, 28, 28), cards)
@@ -51,7 +52,7 @@ class WidgetStyleTest {
         for (style in WidgetStyle.entries) {
             for (background in SHADOW_BELOW..MAX_BACKGROUND) {
                 for (wallpaper in listOf(white, black)) {
-                    val behind = (alphaOf(background) shl 24) or (BACKGROUND_COLOUR and 0xFFFFFF)
+                    val behind = (alphaOf(background) shl 24) or (BACKGROUND_COLOR and 0xFFFFFF)
                     val base = over(behind, wallpaper)
                     val today = over(white(style.cardToday(background)), base)
                     val later = over(white(style.cardOther), base)
@@ -67,7 +68,7 @@ class WidgetStyleTest {
                     check("time, today", 4.5, TEXT, today)
                     check("title, later day", 4.5, TEXT, later)
                     check("time, later day", 4.5, TEXT_SOFT, later)
-                    check("Now label", 4.5, style.nowText, over(style.nowFill, today))
+                    check("Now label", 4.5, NOW_TEXT, over(style.nowFill, today))
                 }
             }
         }

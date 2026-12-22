@@ -66,12 +66,12 @@ fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
 
 /**
  * Draws a widget [widthDp] wide: the date of [today] above [content], in [look]. It reads no settings or
- * calendars, so a preview can draw any look.
+ * calendars, so the debug build can draw made-up events.
  */
 fun drawWidget(context: Context, content: WidgetContent, look: Look, today: LocalDate, widthDp: Int): WidgetDrawing =
-    Drawer(context, look, widthDp).widget(content, today)
+    WidgetPainter(context, look, widthDp).widget(content, today)
 
-private class Drawer(private val context: Context, private val look: Look, private val widthDp: Int) {
+private class WidgetPainter(private val context: Context, private val look: Look, private val widthDp: Int) {
     private val style = look.style
     private val shadow = hasShadow(look.background)
     private val locale = context.resources.configuration.locales[0]
@@ -107,8 +107,8 @@ private class Drawer(private val context: Context, private val look: Look, priva
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         if (!style.drawnText) return
         val text = date(today)
-        // 14 dp of the header's padding on both sides
-        val image = image(text, 23f, 0.01f, TEXT, widthDp - 28, DATE_HALO)
+        // The header's padding takes 28 dp, the image's room at the end 6, the TalkBack image after it 1
+        val image = image(text, 23f, 0.01f, TEXT, widthDp - 35, DATE_HALO)
         views.setImageViewBitmap(R.id.date_image, image)
         views.setContentDescription(R.id.date_image, text)
     }
@@ -216,15 +216,15 @@ private class Drawer(private val context: Context, private val look: Look, priva
         text.append('\u00A0').append(context.getString(R.string.now)).append('\u00A0')
         listOf(
             BackgroundColorSpan(style.nowFill),
-            ForegroundColorSpan(style.nowText),
+            ForegroundColorSpan(NOW_TEXT),
             RelativeSizeSpan(0.9f),
         ).forEach { text.setSpan(it, start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
     }
 
-    private fun image(text: String, sizeSp: Float, spacing: Float, colour: Int, roomDp: Int, halo: Int = 0): Bitmap {
-        val room = (roomDp * context.resources.displayMetrics.density).roundToInt()
-        val image = textImage(context, text, sizeSp, spacing, colour, room, shadow, halo)
+    private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
+        val maxWidth = (maxWidthDp * context.resources.displayMetrics.density).roundToInt()
+        val image = textImage(context, text, sizeSp, spacing, color, maxWidth, shadow, halo)
         imageBytes += image.allocationByteCount
         return image
     }

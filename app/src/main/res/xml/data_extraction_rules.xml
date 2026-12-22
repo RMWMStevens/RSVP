@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The picked calendars are row numbers of this phone's storage, so they never move to another phone -->
+<!-- The picked calendars are row numbers of this phone's storage, so they never move to another phone. The
+     style and background are in the same file, so they stay too -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude

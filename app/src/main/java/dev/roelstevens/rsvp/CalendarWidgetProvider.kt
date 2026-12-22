@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.Parcel
 import android.os.SystemClock
 import android.util.Log
-import java.time.Instant
 import java.time.ZoneId
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
@@ -74,29 +73,33 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val started = SystemClock.elapsedRealtime()
             val now = System.currentTimeMillis()
             val zone = ZoneId.systemDefault()
-            val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            val today = dayOf(now, zone)
             val look = savedLook(context)
             val loaded = loadContent(context, now, zone)
+            val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
+                val drawStarted = SystemClock.elapsedRealtime()
                 val drawing = drawWidget(context, loaded.content, look, today, widthDp(manager, id))
                 manager.updateAppWidget(id, drawing.views)
                 if (BuildConfig.DEBUG) {
-                    log(loaded.content, look, drawing, SystemClock.elapsedRealtime() - started)
+                    val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
+                    log(id, loaded.content, look, drawing, millis)
                 }
             }
             // A drawn date does not move by itself, so it needs midnight also when there are no events
-            val midnight = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            setAlarm(context, loaded.nextChange ?: midnight.takeIf { look.style.drawnText })
+            val nextMidnight = midnight(today.plusDays(1), zone)
+            setAlarm(context, loaded.nextChange ?: nextMidnight.takeIf { look.style.drawnText })
         }
 
-        fun log(content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
+        /** Logs the size of an update and how long loading and drawing it took. */
+        fun log(id: Int, content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
             val events = (content as? WidgetContent.Events)?.agenda?.sections?.sumOf { it.events.size } ?: 0
             val parcel = Parcel.obtain()
             drawing.views.writeToParcel(parcel, 0)
             Log.d(
                 "RSVP",
-                "Update: ${look.style} ${look.background}%, $events events, ${parcel.dataSize()} bytes, " +
-                    "${drawing.imageBytes} image bytes, $millis ms",
+                "Update of widget $id: ${look.style} ${look.background}%, $events events, " +
+                    "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
             parcel.recycle()
         }

@@ -21,7 +21,7 @@ fun textImage(
     text: String,
     sizeSp: Float,
     spacing: Float,
-    colour: Int,
+    color: Int,
     maxWidth: Int,
     shadow: Boolean,
     halo: Int = 0,
@@ -31,9 +31,9 @@ fun textImage(
         typeface = context.resources.getFont(R.font.chakra_petch)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
         letterSpacing = spacing
-        color = colour
+        this.color = color
     }
-    val width = ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceAtMost(maxWidth).coerceAtLeast(1)
+    val width = ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceAtMost(maxWidth)
     val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width).setIncludePad(false).build()
     val room = ((if (halo == 0) 3 else 6) * metrics.density).roundToInt()
     val bitmap = Bitmap.createBitmap(width + 2 * room, layout.height + 2 * room, Bitmap.Config.ARGB_8888)

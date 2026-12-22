@@ -37,7 +37,7 @@ android {
         warningsAsErrors = true
         // These would fail the build when a newer version comes out, with no change of ours
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
-        // The widget's images are drawn for xxhdpi only, which other densities scale down
+        // The widget's images are drawn for xxhdpi only, which other densities scale
         disable += "IconMissingDensityFolder"
     }
 }

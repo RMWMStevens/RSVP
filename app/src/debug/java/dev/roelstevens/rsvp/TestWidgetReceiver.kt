@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.SystemClock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -14,8 +13,11 @@ import java.time.ZoneId
  * Debug builds only: draws the widget for checks on a phone, so that a screenshot needs no wallpaper and
  * no calendar of the phone's owner. All extras are optional:
  * - `style` (synth, clean, classic) and `background` (0 to 95) are saved, as the app screen does;
- * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget until the next wall;
+ * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, or many: 40 events under 28 headings) shows made-up events instead of the calendar.
+ *
+ * `wall` and `events` hold for this one drawing: a resize, an alarm or opening the app draws the calendar
+ * again, and another background can drop the wall. So send them with each screenshot.
  *
  * `adb shell am broadcast -n dev.roelstevens.rsvp.debug/dev.roelstevens.rsvp.TestWidgetReceiver
  * --es style clean --ei background 40 --es wall "'#FFFFFF'" --es events mockup`
@@ -31,22 +33,25 @@ class TestWidgetReceiver : BroadcastReceiver() {
         val started = SystemClock.elapsedRealtime()
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
-        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val today = dayOf(now, zone)
         val content = when (intent.getStringExtra("events")) {
             "mockup" -> MadeUp(today, now, zone).mockup()
             "many" -> MadeUp(today, now, zone).many()
             else -> loadContent(context, now, zone).content
         }
         val manager = AppWidgetManager.getInstance(context)
+        val loadMillis = SystemClock.elapsedRealtime() - started
         for (id in CalendarWidgetProvider.placed(context, manager)) {
+            val drawStarted = SystemClock.elapsedRealtime()
             val width = CalendarWidgetProvider.widthDp(manager, id)
             val drawing = drawWidget(context, content, look, today, width)
             intent.getStringExtra("wall")?.let {
-                val colour = if (it == "none") Color.TRANSPARENT else Color.parseColor(it)
-                drawing.views.setInt(android.R.id.background, "setBackgroundColor", colour)
+                val color = if (it == "none") Color.TRANSPARENT else Color.parseColor(it)
+                drawing.views.setInt(android.R.id.background, "setBackgroundColor", color)
             }
             manager.updateAppWidget(id, drawing.views)
-            CalendarWidgetProvider.log(content, look, drawing, SystemClock.elapsedRealtime() - started)
+            val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
+            CalendarWidgetProvider.log(id, content, look, drawing, millis)
         }
     }
 }

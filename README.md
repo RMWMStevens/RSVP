@@ -4,7 +4,7 @@ A home screen calendar widget for Android 12 and newer. It shows today's date an
 
 ## Look
 
-Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the calendar's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (no glow or lines). Below 65% background the text has a dark shadow. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
+Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
 
 Synth and Clean draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
