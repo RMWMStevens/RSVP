@@ -97,4 +97,19 @@ class SettingsStoreTest {
         // The start for a new widget stays
         assertTrue(store.settings(3) == WidgetSettings())
     }
+
+    @Test
+    fun settings_eachStyle_comesBackByItsSavedName() {
+        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO")
+
+        // A widget takes over the style saved before it had its own, so each name gets a widget of its own
+        val found = saved.mapIndexed { widget, name ->
+            preferences.edit().putString("style", name).apply()
+            store.settings(widget).look.style
+        }
+
+        assertEquals(WidgetStyle.entries.toList(), found)
+        preferences.edit().remove("style").apply()
+        assertEquals(WidgetStyle.SYNTH, store.settings(saved.size).look.style)
+    }
 }

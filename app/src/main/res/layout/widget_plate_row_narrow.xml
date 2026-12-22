@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A narrow widget's event row of a style with plates -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:theme="@style/WidgetPlain.Narrow">
+
+    <include layout="@layout/widget_plate_row_body" />
+</FrameLayout>

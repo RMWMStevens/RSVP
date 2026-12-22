@@ -8,7 +8,7 @@
     android:autoSizeMaxTextSize="16sp"
     android:autoSizeMinTextSize="12sp"
     android:autoSizeTextType="uniform"
-    android:background="@drawable/tap_ripple"
+    android:foreground="@drawable/tap_ripple"
     android:fontFamily="sans-serif-medium"
     android:minHeight="48dp"
     android:paddingStart="18dp"

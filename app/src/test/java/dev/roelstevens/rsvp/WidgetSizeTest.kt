@@ -109,4 +109,16 @@ class WidgetSizeTest {
         assertTrue(dateRoom(200, 48) >= MIN_DATE_ROOM_DP)
         assertEquals(123, dateRoom(200, 0))
     }
+
+    @Test
+    fun timeBeside_from220DpAndUnder130PercentText_isTrueOnlyThere() {
+        val cases = listOf(219 to 1f, 220 to 1f, 220 to 1.29f, 220 to 1.3f)
+
+        assertEquals(listOf(false, true, true, false), cases.map { (width, scale) -> timeBeside(width, scale) })
+    }
+
+    @Test
+    fun dateRoom_withMoreBesideTheDate_isThatMuchLess() {
+        assertEquals(listOf(123, 91, 41), listOf(dateRoom(200, 0), dateRoom(200, 0, 109), dateRoom(200, 50, 109)))
+    }
 }

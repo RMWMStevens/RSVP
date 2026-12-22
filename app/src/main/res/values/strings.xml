@@ -109,6 +109,11 @@
     <string name="style_synth">Synth</string>
     <string name="style_clean">Clean</string>
     <string name="style_classic">Classic</string>
+    <string name="style_sunset">Sunset</string>
+    <string name="style_ticket">Ticket</string>
+    <string name="style_board">Board</string>
+    <string name="style_material">Material</string>
+    <string name="style_metro">Metro</string>
     <string name="style_now">Style: %1$s.</string>
     <string name="background">Background</string>
     <string name="percent">%1$d%%</string>

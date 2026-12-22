@@ -14,6 +14,7 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
@@ -31,16 +32,17 @@
                     android:id="@+id/date_tap"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/tap_ripple"
                     android:focusable="true"
+                    android:foreground="@drawable/tap_ripple"
                     android:gravity="center_vertical"
                     android:minWidth="48dp"
                     android:minHeight="48dp"
                     android:paddingStart="14dp"
                     android:paddingEnd="6dp">
 
-                    <!-- Synth and Clean: the date as an image. The margins take away the room around its
-                         text. TalkBack reads the date from the description of `date_tap` -->
+                    <!-- Synth, Clean, Sunset and Board: the date as an image. The margins take away the room
+                         around its text, and the app sets them for a style with plates. TalkBack reads the date
+                         from the description of `date_tap` -->
                     <ImageView
                         tools:ignore="ContentDescription"
                         android:id="@+id/date_image"
@@ -66,6 +68,15 @@
                         android:shadowRadius="8"
                         android:textColor="#FFFFFF"
                         android:textSize="23sp" />
+
+                    <!-- A style with plates that draws no image of the date: the app sets the text -->
+                    <TextView
+                        android:id="@+id/date_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:visibility="gone" />
 
                     <!-- Read by TalkBack after the date, until the first drawing gives the whole of `date_tap`
                          its own description. The date itself can't carry it: TextClock overwrites it -->
@@ -115,9 +126,9 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/tap_ripple"
                 android:contentDescription="@string/refresh"
-                android:focusable="true">
+                android:focusable="true"
+                android:foreground="@drawable/tap_ripple">
 
                 <ImageView
                     android:id="@+id/refresh_icon"

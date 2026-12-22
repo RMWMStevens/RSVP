@@ -120,6 +120,33 @@ fun rowTime(
     else -> RowTime(start, null)
 }
 
+/**
+ * Returns the lines of the time column, for a style that puts the time beside the title: none when nothing of
+ * the time shows, [allDay], or the start and the end. [start], [end] and [endOnly] are as in [rowTime].
+ * [until] names the last day of an event of several days that has not started.
+ */
+fun timeColumn(
+    event: CalendarEvent,
+    setting: TimeSetting,
+    allDay: String,
+    start: String,
+    end: String,
+    endOnly: String,
+    until: String?,
+): List<String> {
+    val showStart = setting.automatic || setting.start
+    val showEnd = setting.automatic || setting.end
+    return when {
+        event.allDay -> if (showStart || showEnd) listOfNotNull(allDay, until) else emptyList()
+        showStart && showEnd -> listOfNotNull(start, end, until)
+        showStart -> listOf(start)
+        // Two short lines in the column, where [endOnly] would be one long one. The day comes first: a time on
+        // the first line reads as the start
+        showEnd -> if (until == null) listOf(endOnly) else listOf(until, end)
+        else -> emptyList()
+    }
+}
+
 /** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */
 fun timeLeftText(minutes: Int, underAnHour: String, fromAnHour: String): String =
     if (minutes < 60) underAnHour.format(minutes) else fromAnHour.format(minutes / 60, minutes % 60)

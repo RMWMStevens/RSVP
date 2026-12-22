@@ -554,4 +554,29 @@ class AgendaTest {
         assertEquals(RowTime("Until 13:00", null), shown(start = false, end = true, left = false))
         assertEquals(RowTime(null, "left"), shown(start = false, end = false, left = true))
     }
+
+    private fun column(event: CalendarEvent, setting: TimeSetting, until: String? = null) =
+        timeColumn(event, setting, "All day", "10:00", "11:00", "Until 11:00", until)
+
+    @Test
+    fun timeColumn_timedEvent_showsOnlyTheLinesThatAreOn() {
+        val meeting = timed("Meeting", "2026-12-22T10:00", "2026-12-22T11:00")
+        fun choose(start: Boolean, end: Boolean) = TimeSetting(automatic = false, start = start, end = end, left = true)
+
+        assertEquals(listOf("10:00", "11:00"), column(meeting, TimeSetting()))
+        assertEquals(listOf("10:00", "11:00", "Until 24 Dec"), column(meeting, TimeSetting(), "Until 24 Dec"))
+        assertEquals(listOf("10:00"), column(meeting, choose(start = true, end = false), "Until 24 Dec"))
+        assertEquals(listOf("Until 11:00"), column(meeting, choose(start = false, end = true)))
+        assertEquals(listOf("Until 24 Dec", "11:00"), column(meeting, choose(start = false, end = true), "Until 24 Dec"))
+        assertEquals(emptyList<String>(), column(meeting, choose(start = false, end = false)))
+    }
+
+    @Test
+    fun timeColumn_allDay_saysSoUnlessNothingOfTheTimeShows() {
+        val holiday = allDay("Holiday", "2026-12-22", "2026-12-24")
+        val off = TimeSetting(automatic = false, start = false, end = false, left = true)
+
+        assertEquals(listOf("All day", "Until 24 Dec"), column(holiday, TimeSetting(), "Until 24 Dec"))
+        assertEquals(emptyList<String>(), column(holiday, off, "Until 24 Dec"))
+    }
 }

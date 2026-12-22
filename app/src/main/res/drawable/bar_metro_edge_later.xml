@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="1dp"
+        android:gravity="right|fill_vertical">
+        <shape>
+            <solid android:color="@color/metro_title_later" />
+        </shape>
+    </item>
+</layer-list>

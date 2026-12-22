@@ -36,9 +36,22 @@ A new one is 4 x 2 cells. It can be resized down to one row and two columns, and
 
 ## Look
 
-Three styles, picked per widget with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
+Eight styles, picked per widget with a background from 0 to 95%.
 
-Synth and Clean draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
+| Style | Look |
+|---|---|
+| **Synth** (the default) | glowing borders and a pill in the event's colour, a pink-to-cyan line |
+| **Clean** | Synth without the pill and that line |
+| **Classic** | a pill, but no border, glow or lines |
+| **Sunset** | plum cards, a date from yellow to pink, a sunset edge on today's cards, a sun as refresh button |
+| **Ticket** | a ticket per event: a stub in the event's colour with the time, paper with the title |
+| **Board** | a departures board: a flap per word of the date, times in their own column, a lamp in the event's colour |
+| **Material** | colours from the wallpaper, light or dark with the phone's theme; a day's events join into a group |
+| **Metro** | flat square tiles, today's in cobalt blue, light or dark with the phone's theme |
+
+In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow and the refresh button a dark outline. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
+
+Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
 ## Build
 
