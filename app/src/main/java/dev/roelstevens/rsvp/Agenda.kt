@@ -55,8 +55,8 @@ fun rowDescription(
 
 /**
  * An event in the list. [until] is its last day, for an event of several days that has not started.
- * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away. [ended] is
- * an event that ended today and stays listed.
+ * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away and the
+ * widget shows the time left. [ended] is an event that ended today and stays listed.
  */
 data class AgendaEvent(
     val event: CalendarEvent,

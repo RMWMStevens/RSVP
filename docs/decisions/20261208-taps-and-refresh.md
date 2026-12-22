@@ -18,6 +18,8 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 
 **Why:** the time left is what matters while an event is on. **Undo:** easy.
 
+**Replaced by** [record 4 of the settings](20261222-settings.md#4-which-time-does-an-event-show) (2026-12-22): a widget's settings can show other times and leave the time left out.
+
 ## 3. Does the refresh button also sync?
 
 **Decision:** yes, it also asks the phone to sync (Roel, 2026-12-08, from a note line).
