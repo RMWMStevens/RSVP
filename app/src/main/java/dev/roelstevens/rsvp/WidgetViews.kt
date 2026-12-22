@@ -126,11 +126,11 @@ private class WidgetPainter(private val context: Context, private val look: Look
     }
 
     /**
-     * Sets the message's padding. Two columns are narrower than the first widget gets: there a long message
-     * at large text needs the room of the padding.
+     * Sets the message's padding: at two columns a long message at large text needs the room, so there it is
+     * small. The wide values are those of `widget_message.xml`.
      */
     private fun padMessage(views: RemoteViews) {
-        val narrow = size.widthDp < 220
+        val narrow = narrow(size.widthDp)
         val density = context.resources.displayMetrics.density
         val side = ((if (narrow) 8 else 18) * density).toInt()
         views.setViewPadding(R.id.message, side, ((if (narrow) 4 else 14) * density).toInt(), side, 0)

@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Debug builds only: draws the widget for checks on a phone, so that a screenshot needs no wallpaper and
+ * Debug builds only: draws the widgets for checks on a phone, so that a screenshot needs no wallpaper and
  * no calendar of the phone's owner. All extras are optional:
  * - `style` (synth, clean, classic) and `background` (0 to 95) are saved, as the app screen does;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
@@ -34,6 +34,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
         intent.getStringExtra("style")?.let { look = look.copy(style = WidgetStyle.valueOf(it.uppercase())) }
         look = look.copy(background = intent.getIntExtra("background", look.background))
         saveLook(context, look)
+
         val started = SystemClock.elapsedRealtime()
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
