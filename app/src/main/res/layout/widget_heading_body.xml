@@ -3,7 +3,7 @@
      that the heading and one event still fit -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="UseCompoundDrawables,ContentDescription"
+    tools:ignore="UseCompoundDrawables"
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
