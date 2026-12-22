@@ -1,6 +1,6 @@
 # Taps, time left and refresh
 
-Source: the feature "Staying current and taps". Only Roel's decisions are here.
+Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22". Only Roel's decisions are here.
 
 ## 1. What does a tap on the widget do?
 
@@ -25,3 +25,25 @@ Source: the feature "Staying current and taps". Only Roel's decisions are here.
 **Alternatives:** Not recorded, to fill in with Roel.
 
 **Why:** reading the list again does not bring in what the phone has not fetched yet. **Undo:** easy.
+
+## 4. What happens on a tap when Google Calendar is not there?
+
+**Decision:** design it first; today the tap makes the app crash (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Design it first (chosen):** decide between a message and opening another calendar app.
+- **A short message now:** "Google Calendar is not on this phone", no crash.
+- **Leave it:** the crash stays.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** none; nothing is built yet.
+
+## 5. When does the widget follow a new text or display size?
+
+**Decision:** RSVP redraws it itself (Roel, 2026-12-22, from the autopilot question).
+
+**Alternatives**
+- **Redraw from the app (chosen):** the widget fits the new size without waiting for an event or midnight.
+- **Say it in the README:** a known limit, no code.
+- **Design it first:** weigh other ways before anything changes.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

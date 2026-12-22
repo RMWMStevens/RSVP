@@ -7,7 +7,7 @@
     android:minHeight="200dp"
     android:minResizeWidth="220dp"
     android:minResizeHeight="48dp"
-    android:previewLayout="@layout/calendar_widget"
+    android:previewLayout="@layout/calendar_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="5"

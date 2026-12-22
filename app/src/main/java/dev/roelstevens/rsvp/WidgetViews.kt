@@ -236,11 +236,12 @@ private class WidgetPainter(private val context: Context, private val look: Look
         views.show(R.id.heading_image, style.drawnText)
         views.show(R.id.heading_line, style.headingLine != 0)
         views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
+        // In a low widget the layout's minimum height would push the next event out
+        if (size.low) views.setInt(R.id.row, "setMinimumHeight", 0)
         if (style.drawnText) {
             // 18 dp from both edges of the widget
             val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, size.widthDp - 36)
             views.setImageViewBitmap(R.id.heading_image, image)
-            views.setContentDescription(R.id.heading_image, text)
         } else {
             views.setTextViewText(R.id.heading_text, text)
             views.setTextColor(R.id.heading_text, HEADING_TEXT)
@@ -250,6 +251,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
         if (!section.pinned) {
             opens.putExtra(EXTRA_TIME, section.firstDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
         }
+        views.setContentDescription(R.id.row, "$text, ${context.getString(R.string.opens_google_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }

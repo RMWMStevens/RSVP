@@ -24,15 +24,16 @@
         <item name="android:scrollbars">none</item>
     </style>
 
-    <!-- The rows of the today widget's preview in the widget list -->
+    <!-- The rows of the widgets' previews in the widget list -->
     <style name="PreviewCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">38dp</item>
-        <item name="android:layout_marginTop">4dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:layout_marginBottom">5dp</item>
         <item name="android:background">@drawable/card</item>
+        <item name="android:backgroundTint">#1FFFFFFF</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingStart">6dp</item>
         <item name="android:paddingEnd">12dp</item>
     </style>
     <style name="PreviewPill">
@@ -60,6 +61,13 @@
         <item name="android:maxLines">1</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- A title below its time, in the first widget's preview -->
+    <style name="PreviewTitleBelow" parent="PreviewTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:layout_marginStart">6dp</item>
     </style>
 
     <!-- The two themes of the widget's layouts: below 65% background text has a shadow -->

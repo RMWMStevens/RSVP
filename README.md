@@ -1,6 +1,6 @@
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left, and one with a location shows it under its title. A tap on an event opens that event, a tap on a message about access or calendars opens RSVP, and a tap anywhere else but the refresh button opens Google Calendar. The widget redraws after a change in the calendars, the time zone or the language and after a restart, and its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. An event that is on shows its time left, and one with a location shows it under its title. A tap on an event opens that event, a tap on a message about access or calendars opens RSVP, and a tap anywhere else but the refresh button opens Google Calendar. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Size
 
@@ -51,8 +51,10 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 
 `.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. The first run needs:
 
-- the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded;
+- the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded. It holds one key, with the same password as the keystore;
 - the secret `RSVP_KEYSTORE_PASSWORD`;
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
 The release APK asks to read calendars and to set exact alarms, nothing else.
+
+To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, do the step under [After installing](#after-installing).

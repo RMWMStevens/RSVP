@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shows a press and keyboard focus on the widget -->
+<!-- Shows a press and keyboard focus on the widget. Focus adds a white ring with a dark edge, so that it
+     shows on a light wallpaper too -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#66FFFFFF">
     <item android:id="@android:id/mask">
@@ -7,5 +8,29 @@
             <corners android:radius="14dp" />
             <solid android:color="#FFFFFF" />
         </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <layer-list>
+                    <item>
+                        <shape>
+                            <corners android:radius="14dp" />
+                            <stroke android:width="2dp" android:color="#D9000000" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="2dp"
+                        android:left="2dp"
+                        android:right="2dp"
+                        android:top="2dp">
+                        <shape>
+                            <corners android:radius="12dp" />
+                            <stroke android:width="2dp" android:color="#FFFFFF" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
     </item>
 </ripple>

@@ -3,7 +3,10 @@ package dev.roelstevens.rsvp
 // How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
 // the widget draws.
 
-/** The widget's background colour, at the opacity of the background setting. The soft image in res has it too. */
+/**
+ * The widget's background colour, at the opacity of the background setting. The soft image and both
+ * widgets' previews in res have it too.
+ */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 
 /** The background setting, in percent. */

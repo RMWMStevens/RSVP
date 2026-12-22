@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A day heading in the list, with its line -->
+<!-- A day heading in the list, with its line. 44 dp tall for its tap; a low widget drops that minimum, so
+     that the heading and one event still fit -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="UseCompoundDrawables,ContentDescription"
+    tools:ignore="UseCompoundDrawables"
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
     android:foreground="@drawable/tap_ripple"
+    android:gravity="bottom"
+    android:minHeight="44dp"
     android:orientation="vertical"
     android:paddingStart="10dp"
     android:paddingTop="10dp"
@@ -20,14 +24,13 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="3dp"
         android:layout_marginBottom="3dp"
-        android:accessibilityHeading="true"
-        android:adjustViewBounds="true" />
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/heading_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:accessibilityHeading="true"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.12"
         android:paddingStart="6dp"

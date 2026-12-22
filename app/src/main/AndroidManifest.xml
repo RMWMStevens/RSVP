@@ -62,6 +62,11 @@
                 android:resource="@xml/today_widget_info" />
         </receiver>
 
+        <service
+            android:name=".TextSizeJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name=".SignalReceiver"
             android:exported="true">
