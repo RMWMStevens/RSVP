@@ -68,9 +68,9 @@ private class Placed(
 
 private data class Heading(val firstDay: LocalDate, val lastDay: LocalDate, val pinned: Boolean)
 
-private fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
-private fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
+fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
 
 private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     val storageZone = if (event.allDay) ZoneOffset.UTC else zone

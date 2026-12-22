@@ -8,4 +8,12 @@
         <item name="android:windowLightStatusBar">?android:attr/isLightTheme</item>
         <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
     </style>
+
+    <!-- The two themes of the widget's layouts: below 65% background text has a shadow -->
+    <style name="WidgetShadow">
+        <item name="widgetShadow">#D9000000</item>
+    </style>
+    <style name="WidgetPlain">
+        <item name="widgetShadow">#00000000</item>
+    </style>
 </resources>

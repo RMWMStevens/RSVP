@@ -29,6 +29,9 @@ private const val RING_MILLIS = 1_000L
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
 
+/** The width of a widget of which the home screen tells no size. */
+private const val DEFAULT_WIDTH_DP = 250
+
 // One thread for all drawing, so that two signals never draw at the same time
 private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
 
@@ -46,8 +49,8 @@ fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
 
 /**
  * The widget. Nothing runs between two changes: one alarm redraws it at the next start or end of an
- * event, at the next minute of a time left, or at midnight. [SignalReceiver] redraws it after a
- * change from outside. The home screen keeps the date in its header current by itself (TextClock).
+ * event, at the next minute of a time left, or at midnight. [SignalReceiver] redraws it after a change
+ * from outside. In Classic the home screen keeps the date current by itself (TextClock).
  */
 class CalendarWidgetProvider : AppWidgetProvider() {
 
@@ -61,6 +64,16 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         drawInBackground { draw(context, appWidgetManager, appWidgetIds) }
+    }
+
+    /** A widget got another size: the drawn date and headings wrap at its width. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        drawInBackground { draw(context, appWidgetManager, intArrayOf(appWidgetId)) }
     }
 
     override fun onDisabled(context: Context) {
@@ -108,33 +121,56 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             draw(context, manager, placed(context, manager))
         }
 
-        private fun placed(context: Context, manager: AppWidgetManager): IntArray =
+        fun placed(context: Context, manager: AppWidgetManager): IntArray =
             manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
+
+        fun widthDp(manager: AppWidgetManager, id: Int): Int =
+            manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                .takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             if (ids.isEmpty()) return
             val started = SystemClock.elapsedRealtime()
             val now = System.currentTimeMillis()
-            val drawing = drawWidget(context, now, ZoneId.systemDefault())
-            manager.updateAppWidget(ids, drawing.views)
-            val next = listOfNotNull(drawing.nextChange, secondReadAt.takeIf { it > now }).minOrNull()
-            setAlarm(context, next)
-            if (BuildConfig.DEBUG) {
-                val millis = SystemClock.elapsedRealtime() - started
-                val parcel = Parcel.obtain()
-                drawing.views.writeToParcel(parcel, 0)
-                Log.d(
-                    "RSVP",
-                    "Update: ${drawing.events} events, ${parcel.dataSize()} bytes, $millis ms, " +
-                        "next in ${next?.let { (it - now) / 1000 }} s",
-                )
-                parcel.recycle()
+            val zone = ZoneId.systemDefault()
+            val today = dayOf(now, zone)
+            val look = savedLook(context)
+            val loaded = loadContent(context, now, zone)
+            val loadMillis = SystemClock.elapsedRealtime() - started
+            for (id in ids) {
+                val drawStarted = SystemClock.elapsedRealtime()
+                val drawing = drawWidget(context, loaded.content, look, today, widthDp(manager, id))
+                manager.updateAppWidget(id, drawing.views)
+                if (BuildConfig.DEBUG) {
+                    val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
+                    log(id, loaded.content, look, drawing, millis)
+                }
             }
+            // A drawn date does not move by itself, so it needs midnight also when there are no events
+            val nextMidnight = midnight(today.plusDays(1), zone)
+            val change = loaded.nextChange ?: nextMidnight.takeIf { look.style.drawnText }
+            val next = listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
+            setAlarm(context, next)
+            if (BuildConfig.DEBUG) Log.d("RSVP", "Next redraw in ${next?.let { (it - now) / 1000 }} s")
+        }
+
+        /** Logs the size of an update and how long loading and drawing it took. */
+        fun log(id: Int, content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
+            val events = (content as? WidgetContent.Events)?.agenda?.sections?.sumOf { it.events.size } ?: 0
+            val parcel = Parcel.obtain()
+            drawing.views.writeToParcel(parcel, 0)
+            Log.d(
+                "RSVP",
+                "Update of widget $id: ${look.style} ${look.background}%, $events events, " +
+                    "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
+            )
+            parcel.recycle()
         }
 
         private fun showRing(context: Context, ring: Boolean) {
             val manager = AppWidgetManager.getInstance(context)
-            val views = RemoteViews(context.packageName, R.layout.calendar_widget)
+            // The layout of the last drawing: a part of another layout does not apply
+            val views = RemoteViews(context.packageName, widgetLayout(savedLook(context).background))
             views.setViewVisibility(R.id.refresh_icon, if (ring) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.refresh_ring, if (ring) View.VISIBLE else View.GONE)
             manager.partiallyUpdateAppWidget(placed(context, manager), views)

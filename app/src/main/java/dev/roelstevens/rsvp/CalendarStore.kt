@@ -10,12 +10,13 @@ import android.provider.CalendarContract.Attendees
 import android.provider.CalendarContract.Calendars
 import android.provider.CalendarContract.Events
 import android.provider.CalendarContract.Instances
-import java.time.Instant
 import java.time.ZoneId
 
-// The phone's calendar storage, which RSVP only reads, and the calendars picked in RSVP
+// The phone's calendar storage, which RSVP only reads, and what is picked in RSVP
 
 private const val PICKED = "calendars"
+private const val STYLE = "style"
+private const val BACKGROUND = "background"
 
 /** A calendar on the phone. */
 data class PhoneCalendar(val id: Long, val name: String, val account: String, val synced: Boolean)
@@ -31,6 +32,19 @@ fun pickedCalendars(context: Context): Set<Long> =
 fun setCalendarPicked(context: Context, id: Long, picked: Boolean) {
     val ids = pickedCalendars(context).let { if (picked) it + id else it - id }
     preferences(context).edit().putStringSet(PICKED, ids.map { it.toString() }.toSet()).apply()
+}
+
+/** Returns the picked style and background: Synth with no background until another is picked. */
+fun savedLook(context: Context): Look {
+    val saved = preferences(context)
+    return Look(
+        WidgetStyle.entries.firstOrNull { it.name == saved.getString(STYLE, null) } ?: WidgetStyle.SYNTH,
+        saved.getInt(BACKGROUND, 0),
+    )
+}
+
+fun saveLook(context: Context, look: Look) {
+    preferences(context).edit().putString(STYLE, look.style.name).putInt(BACKGROUND, look.background).apply()
 }
 
 /**
@@ -55,10 +69,10 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
  * calendar storage does not answer.
  */
 fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? {
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val today = dayOf(now, zone)
     // A day of margin on both sides, because all-day events are stored in UTC
-    val from = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-    val to = today.plusDays(DAYS_AHEAD + 2).atStartOfDay(zone).toInstant().toEpochMilli()
+    val from = midnight(today.minusDays(1), zone)
+    val to = midnight(today.plusDays(DAYS_AHEAD + 2), zone)
     // Not Instances.query(): that leaves out calendars that are hidden in Google Calendar
     val uri = Instances.CONTENT_URI.buildUpon().also {
         ContentUris.appendId(it, from)

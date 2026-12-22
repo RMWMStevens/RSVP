@@ -1,0 +1,97 @@
+package dev.roelstevens.rsvp
+
+// How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
+// the widget draws.
+
+/** The widget's background colour, at the opacity of the background setting. The soft image in res has it too. */
+const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
+
+/** The background setting, in percent. */
+const val MAX_BACKGROUND = 95
+const val BACKGROUND_STEP = 5
+
+/** Below this background, in percent, all text has a dark shadow. */
+const val SHADOW_BELOW = 65
+
+const val TEXT = 0xFFFFFFFF.toInt()
+
+/** The time of an event of a later day. */
+const val TEXT_SOFT = 0xD9FFFFFF.toInt()
+const val HEADING_TEXT = 0xDBFFFFFF.toInt()
+
+/** The text of the "Now" label. */
+const val NOW_TEXT = BACKGROUND_COLOR
+
+/** The cyan light around a drawn date. */
+const val DATE_HALO = 0x5900E5FF
+
+private const val CYAN = 0xFF7FF6FF.toInt()
+
+/** The bar in the event's colour at the start of a card. */
+enum class Pill { NONE, PLAIN, GLOWING }
+
+enum class WidgetStyle(
+    /** The date and the day headings are images in Chakra Petch, the date with a halo. */
+    val drawnText: Boolean,
+    /** A glowing border in the event's colour around each card. */
+    val glow: Boolean,
+    val pill: Pill,
+    val headerLine: Boolean,
+    /** The colour of the line under a day heading, 0 for no line. */
+    val headingLine: Int,
+    /** The white of today's card and of a later day's card, in percent. */
+    private val todayWhite: Int,
+    val cardOther: Int,
+    /** The colour behind the "Now" label. */
+    val nowFill: Int,
+) {
+    SYNTH(
+        drawnText = true,
+        glow = true,
+        pill = Pill.GLOWING,
+        headerLine = true,
+        headingLine = 0x4D00E5FF,
+        todayWhite = 12,
+        cardOther = 3,
+        nowFill = CYAN,
+    ),
+    CLEAN(
+        drawnText = true,
+        glow = true,
+        pill = Pill.NONE,
+        headerLine = false,
+        headingLine = 0x38FFFFFF,
+        todayWhite = 12,
+        cardOther = 3,
+        nowFill = CYAN,
+    ),
+    CLASSIC(
+        drawnText = false,
+        glow = false,
+        pill = Pill.PLAIN,
+        headerLine = false,
+        headingLine = 0,
+        todayWhite = 28,
+        cardOther = 2,
+        nowFill = 0xE6FFFFFF.toInt(),
+    ),
+    ;
+
+    /**
+     * Returns the white of today's card, in percent. Classic's light card takes less from 65 up to 78%
+     * background: else white text on it has too little contrast on a white wallpaper.
+     */
+    fun cardToday(background: Int): Int =
+        if (this == CLASSIC && background >= SHADOW_BELOW) minOf(todayWhite, background - 51) else todayWhite
+}
+
+/** The two settings of the look. */
+data class Look(val style: WidgetStyle, val background: Int)
+
+fun hasShadow(background: Int): Boolean = background < SHADOW_BELOW
+
+/** Returns a percentage as an alpha value of 0 to 255. */
+fun alphaOf(percent: Int): Int = (percent * 255 + 50) / 100
+
+/** Returns white at [percent] opacity. */
+fun white(percent: Int): Int = (alphaOf(percent) shl 24) or 0xFFFFFF

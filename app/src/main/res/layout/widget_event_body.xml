@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An event in the list: a card with a pill, and in Synth and Clean a glowing border, both in the event's
+     colour. The card's margins are the room the glow image has around its border.
+     The gap around the card takes its own tap. The list skips its row click for a row that holds a
+     focusable view, so the gap is a view below the root, which gets a click listener of its own -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <FrameLayout
+        android:id="@+id/row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="false"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:id="@+id/glow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <LinearLayout
+            android:id="@+id/card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/card"
+            android:baselineAligned="false"
+            android:focusable="true"
+            android:foreground="@drawable/tap_ripple"
+            android:minHeight="56dp"
+            android:paddingStart="6dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
+
+            <!-- 16 dp wide around a 4 dp bar, for its glow -->
+            <ImageView
+                android:id="@+id/pill"
+                android:layout_width="16dp"
+                android:layout_height="match_parent"
+                android:layout_marginTop="-4dp"
+                android:layout_marginBottom="-4dp"
+                android:importantForAccessibility="no"
+                android:minHeight="42dp"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/time"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="?attr/widgetShadow"
+                    android:shadowDy="3"
+                    android:shadowRadius="8"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</merge>

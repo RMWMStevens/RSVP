@@ -12,6 +12,8 @@ import android.provider.Settings
 import android.view.View
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.SeekBar
 import android.widget.TextView
 
 private const val ASKED_FIRST = "askedForCalendars"
@@ -19,8 +21,9 @@ private const val REQUEST_ON_OPEN = 1
 private const val REQUEST_FROM_BUTTON = 2
 
 /**
- * The app screen: name, version, a button that puts the widget on the home screen, and the calendar
- * checklist. The checklist is temporary, until the Settings page takes it over.
+ * The app screen: name, version, a button that puts the widget on the home screen, the calendar checklist,
+ * and the style and background. The checklist, style and background are temporary, until the Settings page
+ * takes them over.
  */
 class MainActivity : Activity() {
 
@@ -47,6 +50,53 @@ class MainActivity : Activity() {
             preferences(this).edit().putBoolean(ASKED_FIRST, true).apply()
             askForAccess(REQUEST_ON_OPEN)
         }
+        setUpLook()
+    }
+
+    /** The style buttons and the background slider. A change is saved and shows in the widget at once. */
+    private fun setUpLook() {
+        val buttons = mapOf(
+            WidgetStyle.SYNTH to R.id.style_synth,
+            WidgetStyle.CLEAN to R.id.style_clean,
+            WidgetStyle.CLASSIC to R.id.style_classic,
+        )
+        val label = findViewById<TextView>(R.id.background_label)
+        val slider = findViewById<SeekBar>(R.id.background)
+        slider.max = MAX_BACKGROUND / BACKGROUND_STEP
+
+        fun showPercent(percent: Int) {
+            label.text = getString(R.string.background_percent, percent)
+            // Else TalkBack reads the share of the slider, not the background
+            slider.stateDescription = getString(R.string.percent, percent)
+        }
+
+        fun change(look: Look) {
+            saveLook(this, look)
+            CalendarWidgetProvider.redrawLater(this)
+        }
+
+        val look = savedLook(this)
+        val styles = findViewById<RadioGroup>(R.id.styles)
+        styles.check(buttons.getValue(look.style))
+        styles.setOnCheckedChangeListener { _, checked ->
+            val style = buttons.entries.first { it.value == checked }.key
+            change(savedLook(this).copy(style = style))
+        }
+        slider.progress = look.background / BACKGROUND_STEP
+        showPercent(look.background)
+        slider.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    showPercent(progress * BACKGROUND_STEP)
+                    change(savedLook(this@MainActivity).copy(background = progress * BACKGROUND_STEP))
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            },
+        )
     }
 
     override fun onResume() {
