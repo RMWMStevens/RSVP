@@ -24,7 +24,10 @@ import java.time.ZoneId
  */
 class TestWidgetReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) {
+    // On the drawing thread, so that a signal or alarm never draws at the same time
+    override fun onReceive(context: Context, intent: Intent) = drawInBackground { draw(context, intent) }
+
+    private fun draw(context: Context, intent: Intent) {
         var look = savedLook(context)
         intent.getStringExtra("style")?.let { look = look.copy(style = WidgetStyle.valueOf(it.uppercase())) }
         look = look.copy(background = intent.getIntExtra("background", look.background))

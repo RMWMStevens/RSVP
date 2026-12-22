@@ -14,21 +14,21 @@ class WidgetStyleTest {
     private val white = Rgb(1.0, 1.0, 1.0)
     private val black = Rgb(0.0, 0.0, 0.0)
 
-    /** Returns [colour] with its alpha, drawn over [below]. */
-    private fun over(colour: Int, below: Rgb): Rgb {
-        val alpha = (colour ushr 24) / 255.0
-        fun mix(shift: Int, under: Double) = alpha * ((colour shr shift) and 0xFF) / 255.0 + (1 - alpha) * under
+    /** Returns [color] with its alpha, drawn over [below]. */
+    private fun over(color: Int, below: Rgb): Rgb {
+        val alpha = (color ushr 24) / 255.0
+        fun mix(shift: Int, under: Double) = alpha * ((color shr shift) and 0xFF) / 255.0 + (1 - alpha) * under
         return Rgb(mix(16, below.r), mix(8, below.g), mix(0, below.b))
     }
 
-    private fun luminance(colour: Rgb): Double {
+    private fun luminance(color: Rgb): Double {
         fun linear(c: Double) = if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-        return 0.2126 * linear(colour.r) + 0.7152 * linear(colour.g) + 0.0722 * linear(colour.b)
+        return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b)
     }
 
-    /** Returns the contrast of a text of [colour] on [ground]. */
-    private fun contrast(colour: Int, ground: Rgb): Double {
-        val (high, low) = listOf(luminance(over(colour, ground)), luminance(ground)).sortedDescending()
+    /** Returns the contrast of a text of [color] on [ground]. */
+    private fun contrast(color: Int, ground: Rgb): Double {
+        val (high, low) = listOf(luminance(over(color, ground)), luminance(ground)).sortedDescending()
         return (high + 0.05) / (low + 0.05)
     }
 
@@ -56,8 +56,8 @@ class WidgetStyleTest {
                     val base = over(behind, wallpaper)
                     val today = over(white(style.cardToday(background)), base)
                     val later = over(white(style.cardOther), base)
-                    fun check(what: String, needed: Double, colour: Int, ground: Rgb) {
-                        val found = contrast(colour, ground)
+                    fun check(what: String, needed: Double, color: Int, ground: Rgb) {
+                        val found = contrast(color, ground)
                         assertTrue("$style at $background%: $what has $found", found >= needed)
                     }
 

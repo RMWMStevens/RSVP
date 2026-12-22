@@ -80,7 +80,7 @@ def soft_background():
     size = (side * S, side * S)
     box = (inset * S, inset * S, size[0] - inset * S, size[1] - inset * S)
     alpha = shape(size, box, radius * S).filter(ImageFilter.GaussianBlur(blur * S / 2))
-    # The colour is BACKGROUND_COLOUR in WidgetStyle.kt
+    # The colour is BACKGROUND_COLOR in WidgetStyle.kt
     image = Image.new('RGBA', size, (10, 8, 24, 0))
     image.putalpha(alpha)
     mid = size[0] // 2
