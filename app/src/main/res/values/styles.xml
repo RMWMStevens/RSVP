@@ -22,9 +22,11 @@
     </style>
 
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its
-         rows: a list takes every tap on it, so the space under a short one must not be part of it -->
+         rows: a list takes every tap on it, so the space under a short one must not be part of it. One of the
+         two places for a list: alone it takes the whole width -->
     <style name="WidgetList">
-        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:divider">@null</item>
         <item name="android:dividerHeight">0dp</item>
@@ -34,12 +36,6 @@
         <item name="android:paddingEnd">2dp</item>
         <item name="android:requiresFadingEdge">vertical</item>
         <item name="android:scrollbars">none</item>
-    </style>
-
-    <!-- One of the two places for a list: alone it takes the whole width -->
-    <style name="WidgetList.Column">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_weight">1</item>
     </style>
 
     <!-- The rows of the widgets' previews in the widget list -->
@@ -88,15 +84,21 @@
         <item name="android:layout_marginStart">6dp</item>
     </style>
 
-    <!-- The two themes of the widget's layouts: below 65% background the text of a style without plates has
-         a shadow. A style with plates always has the plain theme -->
+    <!-- The themes of the widget's layouts: below 65% background the text of a style without plates has a
+         shadow. A style with plates has no shadow, and a grey press highlight that shows on its light and its
+         dark cards -->
     <style name="WidgetShadow">
         <item name="widgetShadow">#D9000000</item>
         <item name="widgetHyphenation">0</item>
+        <item name="widgetRipple">#66FFFFFF</item>
     </style>
     <style name="WidgetPlain">
         <item name="widgetShadow">#00000000</item>
         <item name="widgetHyphenation">0</item>
+        <item name="widgetRipple">#66FFFFFF</item>
+    </style>
+    <style name="WidgetPlated" parent="WidgetPlain">
+        <item name="widgetRipple">#99B0B0B0</item>
     </style>
 
     <!-- The same for a narrow row, where a word too long for one line breaks with a hyphen (1 is normal) -->
@@ -104,6 +106,9 @@
         <item name="widgetHyphenation">1</item>
     </style>
     <style name="WidgetPlain.Narrow">
+        <item name="widgetHyphenation">1</item>
+    </style>
+    <style name="WidgetPlated.Narrow">
         <item name="widgetHyphenation">1</item>
     </style>
 </resources>

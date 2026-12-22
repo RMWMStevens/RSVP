@@ -1,6 +1,6 @@
 # Build and release
 
-Source: the feature "Walking skeleton". Only Roel's decisions are here.
+Sources: the features "Walking skeleton" and "Resize to any reasonable size". Only Roel's decisions are here.
 
 ## 1. What is the app written in?
 

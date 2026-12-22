@@ -22,8 +22,8 @@ import java.time.ZoneId
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
  *
  * `wall`, `events` and `show` hold for this one drawing: a resize, an alarm, a tap on the label button or
- * opening the app draws the calendar again, and another background can drop the wall. So send them with each
- * screenshot.
+ * opening the app or an Edit screen draws the calendar again, and another background can drop the wall. So
+ * send them with each screenshot.
  *
  * `adb shell am broadcast -n dev.roelstevens.rsvp.debug/dev.roelstevens.rsvp.TestWidgetReceiver
  * --es style clean --ei background 40 --es wall "'#FFFFFF'" --es events mockup`
@@ -49,7 +49,8 @@ class TestWidgetReceiver : BroadcastReceiver() {
             "today" -> madeUp.data(madeUp.today())
             "colors" -> madeUp.data(madeUp.colors())
             "ranges" -> madeUp.data(madeUp.ranges())
-            else -> madeUp.data(madeUp.mockup())
+            "mockup" -> madeUp.data(madeUp.mockup())
+            else -> throw IllegalArgumentException("Unknown events: $events. See the list above this class")
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
         for (id in CalendarWidgetProvider.placed(context, manager)) {

@@ -20,7 +20,7 @@
             android:baselineAligned="false"
             android:gravity="center_vertical">
 
-            <!-- Takes the width that the button leaves, so that a long date never pushes it off -->
+            <!-- Takes the width that the buttons leave, so that a long date never pushes them off -->
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -83,7 +83,7 @@
                     <ImageView
                         android:layout_width="1dp"
                         android:layout_height="1dp"
-                        android:contentDescription="@string/opens_google_calendar" />
+                        android:contentDescription="@string/opens_calendar" />
                 </LinearLayout>
             </FrameLayout>
 
@@ -180,11 +180,11 @@
 
                 <ListView
                     android:id="@+id/list"
-                    style="@style/WidgetList.Column" />
+                    style="@style/WidgetList" />
 
                 <ListView
                     android:id="@+id/list_right"
-                    style="@style/WidgetList.Column"
+                    style="@style/WidgetList"
                     android:visibility="gone" />
             </LinearLayout>
 

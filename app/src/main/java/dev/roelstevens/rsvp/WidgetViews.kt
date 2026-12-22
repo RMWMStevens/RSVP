@@ -12,11 +12,11 @@ import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.format.DateFormat
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
-import android.text.TextPaint
-import android.text.format.DateFormat
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -214,9 +214,12 @@ private class WidgetPainter(
         views.show(R.id.list, false)
         views.show(R.id.list_right, false)
         views.show(R.id.message, true)
-        padMessage(views)
-        views.setTextViewText(R.id.message, text)
-        plated?.message(views, text)
+        if (plated == null) {
+            padMessage(views)
+            views.setTextViewText(R.id.message, text)
+        } else {
+            plated.message(views, text)
+        }
         views.setOnClickPendingIntent(R.id.message, opens)
     }
 
@@ -249,7 +252,7 @@ private class WidgetPainter(
             }
         }
         // TalkBack reads the whole date here, whatever shows. On the date itself TextClock would overwrite it
-        views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_google_calendar)}")
+        views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_calendar)}")
     }
 
     /**
@@ -300,10 +303,7 @@ private class WidgetPainter(
     }
 
     private fun platedDate(views: RemoteViews, today: LocalDate, room: Int, plated: PlatedViews) {
-        val plates = requireNotNull(style.plates)
-        val (_, text, size) = fittingDate(today, room, plates.dateSp, plated::written) { date, sizeSp ->
-            plated.dateWidth(date, sizeSp) { text, sp, face -> context.textWidthDp(text, sp, DATE_SPACING, face) }
-        }
+        val (_, text, size) = fittingDate(today, room, plated.dateSp, plated::written, plated::dateWidth)
         plated.date(views, text, size, room)
     }
 
@@ -340,8 +340,8 @@ private class WidgetPainter(
         widthDp: Int,
         first: Boolean,
     ): RemoteViews.RemoteCollectionItems.Builder {
-        // Seven: the heading, event and narrow event layouts with a shadow and without, so a change of look or
-        // width fits the list, and the space after the last row
+        // Seven: more than the row layouts one list can get (heading, event, narrow event and the space after the
+        // last row), also after a change of width. Another look has a widget layout, and so a list, of its own
         val items = items(viewTypes = 7)
         for ((index, section) in sections.withIndex()) {
             // Headings have negative IDs, so that they never match an event's
@@ -366,8 +366,7 @@ private class WidgetPainter(
     }
 
     private fun todayList(views: RemoteViews, today: List<AgendaEvent>) {
-        // Seven: the rows of one line, of two and narrow ones, each with a shadow and without, and the space
-        // after the last
+        // Seven: more than the rows of one line, of two, narrow ones and the space after the last, as above
         val items = items(viewTypes = 7)
         val oneLine = !twoLines(size.widthDp, context.resources.configuration.fontScale)
         for ((place, item) in today.withIndex()) {
@@ -445,7 +444,7 @@ private class WidgetPainter(
         }
         // Starts with what shows, so that voice control finds the row by it
         val read = if (day == text) shown else "$shown, $text"
-        views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_google_calendar)}")
+        views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }
@@ -476,7 +475,7 @@ private class WidgetPainter(
         item: AgendaEvent,
         today: Boolean,
         oneLine: Boolean = false,
-        showLocation: Boolean = true,
+        showLocation: Boolean,
         first: Boolean,
         last: Boolean,
         widthDp: Int,
@@ -486,10 +485,8 @@ private class WidgetPainter(
         val until = item.until?.let { context.getString(R.string.until, date(it)) }.orEmpty()
         val start = times.format(Date(event.begin))
         val end = times.format(Date(event.end))
-        val time = until.let {
-            if (event.allDay) context.getString(R.string.all_day) + it
-            else context.getString(R.string.range, start, end) + it
-        }
+        val allDay = context.getString(R.string.all_day)
+        val time = (if (event.allDay) allDay else context.getString(R.string.range, start, end)) + until
         // Null when the event is not on and did not end today
         val label = when {
             item.ended -> context.getString(R.string.ended)
@@ -498,20 +495,19 @@ private class WidgetPainter(
                 timeLeftText(it, context.getString(R.string.minutes_left), context.getString(R.string.hours_left))
             } ?: context.getString(R.string.now)
         }
-        val opensCalendar = context.getString(R.string.opens_google_calendar)
+        val opensCalendar = context.getString(R.string.opens_calendar)
         val description = rowDescription(title, time, label, event.location, event.calendarName, opensCalendar)
         // The calendar storage can hand out a colour without an alpha value
         val color = event.color or 0xFF000000.toInt()
 
         val narrow = size.narrow
-        val allDay = context.getString(R.string.all_day)
         // One "Until" for the last day and the end time
         val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
         val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
         val location = event.location.takeIf { showLocation }
         val views = plated?.let {
-            val until = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
-            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, until)
+            val lastDay = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
+            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, lastDay)
             val beside = timeBeside(size.widthDp, context.resources.configuration.fontScale)
             val row = it.row(
                 PlatedEvent(title, shown, column, location, color, today, first, last),
@@ -522,6 +518,8 @@ private class WidgetPainter(
             row.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
             row
         } ?: plainRow(title, shown, location, color, today, oneLine)
+        // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
+        if (oneLine) views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
         // A card of one line is under 48 dp tall, so there the whole row takes the event's tap
         val tapped = if (oneLine) R.id.row else R.id.card
         views.setContentDescription(tapped, description)
@@ -597,24 +595,26 @@ private class WidgetPainter(
     }
 
     /**
-     * Puts [label] after the time, as part of the same text: when they don't fit side by side, on a narrow
-     * widget or with large text, the label moves below the time.
+     * Puts [label] after the time, as part of the same text: when they don't fit side by side, the label moves
+     * below the time. In a narrow row it always starts its own line.
      */
     private fun withLabel(time: String, label: String): CharSequence =
-        SpannableStringBuilder(time).append("  ").append(filledLabel(label))
+        // A narrow row's label can break, so after the time on one line it would split there
+        SpannableStringBuilder(time).append(if (size.narrow) "\n" else "  ").append(filledLabel(label))
 
     /** Returns [label] in dark text on the style's colour. */
     private fun filledLabel(label: String): CharSequence {
-        // Non-breaking spaces keep the label in one piece, with its padding
-        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
+        // Non-breaking spaces keep the label in one piece, with its padding. A narrow row with large text can be
+        // too short for one piece, so there it breaks between its words, not inside one
+        val inside = if (size.narrow) ' ' else '\u00A0'
+        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', inside)).append('\u00A0')
         listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(NOW_TEXT), RelativeSizeSpan(0.9f))
             .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
     }
 
     private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
-        val maxWidth = (maxWidthDp * context.resources.displayMetrics.density).roundToInt()
-        return textImage(context, images, text, sizeSp, spacing, color, maxWidth, shadow, halo)
+        return textImage(context, images, text, sizeSp, spacing, color, px(maxWidthDp), shadow, halo)
     }
 
     private fun px(dp: Int): Int = context.px(dp.toFloat())

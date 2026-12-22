@@ -22,7 +22,10 @@ class Colors(
     val nowTextLater: Int,
 )
 
-/** The drawables of an event's card, for today and for a later day. [tint] colours a white one, else 0. */
+/**
+ * The drawables of an event's card, for today and for a later day. [tintToday] and [tintLater] colour a white
+ * one, else 0.
+ */
 class Cards(val today: Int, val later: Int, val tintToday: Int = 0, val tintLater: Int = 0)
 
 /** Space in dp around or in a view: from the start, the top, the end and the bottom. */
@@ -32,7 +35,7 @@ data class Space(val start: Float, val top: Float, val end: Float, val bottom: F
 
 /**
  * The bar in the event's colour, [width] dp wide ([narrowWidth] in a narrow row), [gap] dp from the text and
- * [start] dp from the card's edge. [edgeLater] is its outline on a later day's card. It is [inset] dp shorter
+ * [start] dp from the card's padding. [edgeLater] is its outline on a later day's card. It is [inset] dp shorter
  * than the texts at each end, or as high as the card with [fullHeight].
  */
 class Bar(
@@ -124,38 +127,53 @@ class Plates(
 )
 
 private val SUNSET_COLORS = Colors(
-    R.color.sunset_bg, R.color.sunset_title, R.color.sunset_title_later, R.color.sunset_detail,
-    R.color.sunset_detail_later, R.color.sunset_date, R.color.sunset_icon, R.color.sunset_head,
-    R.color.sunset_button_text, R.color.sunset_now_fill, R.color.sunset_now_text,
-    R.color.sunset_now_fill_later, R.color.sunset_now_text_later,
+    bg = R.color.sunset_bg,
+    title = R.color.sunset_title, titleLater = R.color.sunset_title_later,
+    detail = R.color.sunset_detail, detailLater = R.color.sunset_detail_later,
+    date = R.color.sunset_date, icon = R.color.sunset_icon,
+    head = R.color.sunset_head, buttonText = R.color.sunset_button_text,
+    nowFill = R.color.sunset_now_fill, nowText = R.color.sunset_now_text,
+    nowFillLater = R.color.sunset_now_fill_later, nowTextLater = R.color.sunset_now_text_later,
 )
 
 private val TICKET_COLORS = Colors(
-    R.color.ticket_bg, R.color.ticket_title, R.color.ticket_title_later, R.color.ticket_detail,
-    R.color.ticket_detail_later, R.color.ticket_date, R.color.ticket_icon, R.color.ticket_head,
-    R.color.ticket_button_text, R.color.ticket_now_fill, R.color.ticket_now_text,
-    R.color.ticket_now_fill_later, R.color.ticket_now_text_later,
+    bg = R.color.ticket_bg,
+    title = R.color.ticket_title, titleLater = R.color.ticket_title_later,
+    detail = R.color.ticket_detail, detailLater = R.color.ticket_detail_later,
+    date = R.color.ticket_date, icon = R.color.ticket_icon,
+    head = R.color.ticket_head, buttonText = R.color.ticket_button_text,
+    nowFill = R.color.ticket_now_fill, nowText = R.color.ticket_now_text,
+    nowFillLater = R.color.ticket_now_fill_later, nowTextLater = R.color.ticket_now_text_later,
 )
 
 private val BOARD_COLORS = Colors(
-    R.color.board_bg, R.color.board_title, R.color.board_title_later, R.color.board_detail,
-    R.color.board_detail_later, R.color.board_date, R.color.board_icon, R.color.board_head,
-    R.color.board_button_text, R.color.board_now_fill, R.color.board_now_text,
-    R.color.board_now_fill_later, R.color.board_now_text_later,
+    bg = R.color.board_bg,
+    title = R.color.board_title, titleLater = R.color.board_title_later,
+    detail = R.color.board_detail, detailLater = R.color.board_detail_later,
+    date = R.color.board_date, icon = R.color.board_icon,
+    head = R.color.board_head, buttonText = R.color.board_button_text,
+    nowFill = R.color.board_now_fill, nowText = R.color.board_now_text,
+    nowFillLater = R.color.board_now_fill_later, nowTextLater = R.color.board_now_text_later,
 )
 
 private val MATERIAL_COLORS = Colors(
-    R.color.material_bg, R.color.material_title, R.color.material_title_later, R.color.material_detail,
-    R.color.material_detail_later, R.color.material_date, R.color.material_icon, R.color.material_head,
-    R.color.material_button_text, R.color.material_now_fill, R.color.material_now_text,
-    R.color.material_now_fill_later, R.color.material_now_text_later,
+    bg = R.color.material_bg,
+    title = R.color.material_title, titleLater = R.color.material_title_later,
+    detail = R.color.material_detail, detailLater = R.color.material_detail_later,
+    date = R.color.material_date, icon = R.color.material_icon,
+    head = R.color.material_head, buttonText = R.color.material_button_text,
+    nowFill = R.color.material_now_fill, nowText = R.color.material_now_text,
+    nowFillLater = R.color.material_now_fill_later, nowTextLater = R.color.material_now_text_later,
 )
 
 private val METRO_COLORS = Colors(
-    R.color.metro_bg, R.color.metro_title, R.color.metro_title_later, R.color.metro_detail,
-    R.color.metro_detail_later, R.color.metro_date, R.color.metro_icon, R.color.metro_head,
-    R.color.metro_button_text, R.color.metro_now_fill, R.color.metro_now_text,
-    R.color.metro_now_fill_later, R.color.metro_now_text_later,
+    bg = R.color.metro_bg,
+    title = R.color.metro_title, titleLater = R.color.metro_title_later,
+    detail = R.color.metro_detail, detailLater = R.color.metro_detail_later,
+    date = R.color.metro_date, icon = R.color.metro_icon,
+    head = R.color.metro_head, buttonText = R.color.metro_button_text,
+    nowFill = R.color.metro_now_fill, nowText = R.color.metro_now_text,
+    nowFillLater = R.color.metro_now_fill_later, nowTextLater = R.color.metro_now_text_later,
 )
 
 /** Sunset's date, from the top of its letters to their foot. */
@@ -248,7 +266,8 @@ val MATERIAL_PLATES = Plates(
     headCase = HeadingCase.AS_WRITTEN,
     buttonPlate = R.drawable.button_material,
     refreshPlate = R.drawable.plate_material_refresh,
-    messagePlate = R.drawable.plate_material_message,
+    messagePlate = R.drawable.card_material_single,
+    messageTint = R.color.material_card,
     titleFont = "sans-serif-medium",
     grouped = true,
 )
@@ -257,7 +276,7 @@ val METRO_PLATES = Plates(
     colors = METRO_COLORS,
     cards = Cards(R.drawable.card_metro, R.drawable.card_metro_later),
     bar = Bar(
-        R.drawable.bar_metro, R.drawable.bar_metro_edge, width = 9f, gap = 11f,
+        R.drawable.white, R.drawable.bar_metro_edge, width = 9f, gap = 11f,
         edgeLater = R.drawable.bar_metro_edge_later, narrowWidth = 7f, narrowGap = 7f, fullHeight = true,
     ),
     cardPadding = Space(0f, 7f, 14f, 8f),
@@ -272,12 +291,12 @@ val METRO_PLATES = Plates(
     headCase = HeadingCase.LOWER,
     buttonPlate = R.drawable.button_metro,
     refreshPlate = 0,
-    messagePlate = R.drawable.plate_metro_message,
+    messagePlate = R.drawable.card_metro,
     titleFont = "sans-serif",
     headFont = "sans-serif-light",
     dateSp = 34f,
     headSp = 20f,
     narrowHeadSp = 18f,
-    background = R.drawable.flat_background,
+    background = R.drawable.white,
     refreshIcon = R.drawable.refresh_thin,
 )

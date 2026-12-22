@@ -3,7 +3,7 @@ package dev.roelstevens.rsvp
 import kotlin.math.pow
 
 // How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
-// the widget draws.
+// the widget draws. The styles with plates are in Plates.kt.
 
 /**
  * The background colour of the styles without plates, at the opacity of the background setting. The soft

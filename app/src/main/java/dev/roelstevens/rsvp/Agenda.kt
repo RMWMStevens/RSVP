@@ -98,8 +98,8 @@ fun rowTime(
     label: String?,
     narrow: Boolean,
     oneLine: Boolean,
-    setting: TimeSetting = TimeSetting(),
-    endOnly: String = time,
+    setting: TimeSetting,
+    endOnly: String,
 ): RowTime = when {
     !setting.automatic -> RowTime(
         when {

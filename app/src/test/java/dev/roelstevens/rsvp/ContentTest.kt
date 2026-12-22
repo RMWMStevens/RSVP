@@ -78,4 +78,32 @@ class ContentTest {
 
         assertEquals("work", store.settings(1).show)
     }
+
+    @Test
+    fun loadedContent_endedAllDayAndInvitesSettings_eachFilterItsOwnEvents() {
+        val ended = event(3, 1).copy(begin = at("2026-12-22T09:00"), end = at("2026-12-22T10:00"))
+        val allDay = event(4, 1).copy(
+            begin = at("2026-12-22T01:00"), end = at("2026-12-23T01:00"), allDay = true,
+        )
+        val invited = event(5, 1).copy(invited = true)
+        val mixed = CalendarData(true, calendars, listOf(ended, allDay, invited))
+        fun shown(ended: Boolean, allDay: Boolean, invites: Boolean) =
+            loaded(settings.copy(ended = ended, allDay = allDay, invites = invites), mixed).ids().sorted()
+
+        assertEquals(listOf(3L, 4L, 5L), shown(ended = true, allDay = true, invites = true))
+        assertEquals(listOf(4L, 5L), shown(ended = false, allDay = true, invites = true))
+        assertEquals(listOf(3L, 5L), shown(ended = true, allDay = false, invites = true))
+        assertEquals(listOf(3L, 4L), shown(ended = true, allDay = true, invites = false))
+    }
+
+    @Test
+    fun loadedContent_chooseWithoutTimeLeft_hasNoMinutesLeft() {
+        val on = event(3, 1).copy(begin = at("2026-12-22T11:00"), end = at("2026-12-22T13:00"))
+        fun minutes(time: TimeSetting) =
+            (loaded(settings.copy(time = time), CalendarData(true, calendars, listOf(on))).content as WidgetContent.Events)
+                .agenda.sections.single().events.single().minutesLeft
+
+        assertNull(minutes(TimeSetting(automatic = false, left = false)))
+        assertEquals(60, minutes(TimeSetting(automatic = true, left = false)))
+    }
 }
