@@ -86,7 +86,7 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 
 ## CI
 
-`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` runs on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests and lint.
+`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` runs on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests (lint checks only for fatal errors).
 
 ## Release
 

@@ -1,6 +1,6 @@
 name: Release
 
-# Started by hand only
+# By hand only: each run publishes a release
 on:
   workflow_dispatch:
 

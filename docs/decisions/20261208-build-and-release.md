@@ -56,7 +56,7 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 **Why:** Roel does not want to use any build minutes now. **Undo:** easy: add the automatic start.
 
-**Replaced by** record 9 (2026-12-22): the tests now run by themselves while the repo is public; a release still starts by hand only.
+**Replaced by** [record 9](#9-which-checks-run-by-themselves) (2026-12-22): the tests now run by themselves while the repo is public; a release still starts by hand only.
 
 ## 7. How is a tablet tested?
 
@@ -90,4 +90,4 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 **Why:** build minutes are free in a public repo. **Undo:** easy: change the pipeline.
 
-**Replaces** record 6 (2026-12-21), for the tests.
+**Replaces** [record 6](#6-when-does-the-build-pipeline-run), for the tests.
