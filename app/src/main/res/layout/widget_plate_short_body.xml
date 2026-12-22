@@ -46,7 +46,8 @@
             </FrameLayout>
 
             <!-- The time, or Ticket's stub, then the label on its fill. The app gives the line or the stub a
-                 minimum width, so that titles line up, except after a time left -->
+                 minimum width, so that titles line up, except after a time left or, without a stub, when
+                 nothing of the time shows -->
             <LinearLayout
                 android:id="@+id/time_line"
                 android:layout_width="wrap_content"

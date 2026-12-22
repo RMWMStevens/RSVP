@@ -202,9 +202,9 @@ class PlatedViews(
 
     /**
      * Returns an event's row. With [oneLine] it is the today widget's short row. With [beside] the time stands
-     * in a column beside the title, when the style has one.
+     * in a column beside the title, when the style has one. [widthDp] is the width of the row's list.
      */
-    fun row(event: PlatedEvent, oneLine: Boolean, beside: Boolean): RemoteViews {
+    fun row(event: PlatedEvent, oneLine: Boolean, beside: Boolean, widthDp: Int): RemoteViews {
         val layout = when {
             oneLine -> R.layout.widget_plate_short
             size.narrow -> R.layout.widget_plate_row_narrow
@@ -213,7 +213,7 @@ class PlatedViews(
         val views = RemoteViews(context.packageName, layout)
         card(views, event, oneLine)
         bar(views, event, oneLine)
-        if (oneLine) shortTexts(views, event) else texts(views, event, beside)
+        if (oneLine) shortTexts(views, event) else texts(views, event, beside, widthDp)
         views.show(R.id.edge, event.today && plates.todayEdge != 0)
         if (plates.todayEdge != 0) views.setImageViewResource(R.id.edge, plates.todayEdge)
         return views
@@ -271,7 +271,7 @@ class PlatedViews(
      * [roomy] says there is room for the time beside the title. Without it, or when the two don't fit, the label
      * goes under the time.
      */
-    private fun texts(views: RemoteViews, event: PlatedEvent, roomy: Boolean) {
+    private fun texts(views: RemoteViews, event: PlatedEvent, roomy: Boolean, widthDp: Int) {
         val padding = plates.cardPadding
         val detail = if (event.today) colors.detail else colors.detailLater
         val column = roomy && plates.beside && event.column.isNotEmpty()
@@ -308,7 +308,7 @@ class PlatedViews(
         val time = event.shown.time.takeIf { !column }
         // Without room for both on one line, the label goes under the time
         val label = event.shown.label
-        val below = time != null && (!roomy || label != null && !fitBeside(time, label))
+        val below = time != null && (!roomy || label != null && !fitBeside(time, label, widthDp))
         views.show(R.id.time_line, time != null || event.shown.label != null)
         views.show(R.id.time, time != null)
         views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
@@ -324,13 +324,16 @@ class PlatedViews(
         views.setViewPadding(R.id.texts, px(paper), px(padding.top), px(paper), px(padding.bottom))
     }
 
-    /** Returns whether [time] and [label] fit on one line of a row that is not narrow and has no time column. */
-    private fun fitBeside(time: String, label: String): Boolean {
+    /**
+     * Returns whether [time] and [label] fit on one line of a row that is not narrow and has no time column, in
+     * a list of [widthDp].
+     */
+    private fun fitBeside(time: String, label: String, widthDp: Int): Boolean {
         val face = Typeface.create(plates.textFont, Typeface.NORMAL)
         val bar = plates.bar?.let { it.start + it.width + it.gap } ?: 0f
         // 24 dp: the list's padding and the row's. 16 dp: the label's padding, the space before it and some
         // room to spare, as a text view can measure a little wider
-        val room = size.widthDp - 24 - plates.cardPadding.start - plates.cardPadding.end - bar - 16
+        val room = widthDp - 24 - plates.cardPadding.start - plates.cardPadding.end - bar - 16
         return context.textWidthDp(time, 13f, 0f, face) + context.textWidthDp(label, 12f, 0f, face) <= room
     }
 

@@ -357,6 +357,7 @@ private class WidgetPainter(
                     showLocation = settings.location && !size.low,
                     first = place == 0,
                     last = place == section.events.lastIndex,
+                    widthDp = widthDp,
                 )
                 items.addItem(rowId(item), row)
             }
@@ -378,6 +379,7 @@ private class WidgetPainter(
                 showLocation = false,
                 first = place == 0,
                 last = place == today.lastIndex,
+                widthDp = size.widthDp,
             )
             items.addItem(rowId(item), row)
         }
@@ -468,7 +470,7 @@ private class WidgetPainter(
 
     /**
      * Returns an event's row. With [oneLine] it is the today widget's short row, which has the same view IDs
-     * but no location view: Android skips what is set on it.
+     * but no location view: Android skips what is set on it. [widthDp] is the width of the row's list.
      */
     private fun row(
         item: AgendaEvent,
@@ -477,6 +479,7 @@ private class WidgetPainter(
         showLocation: Boolean = true,
         first: Boolean,
         last: Boolean,
+        widthDp: Int,
     ): RemoteViews {
         val event = item.event
         val title = event.title.ifBlank { context.getString(R.string.no_title) }
@@ -514,6 +517,7 @@ private class WidgetPainter(
                 PlatedEvent(title, shown, column, location, color, today, first, last),
                 oneLine,
                 beside,
+                widthDp,
             )
             row.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
             row
