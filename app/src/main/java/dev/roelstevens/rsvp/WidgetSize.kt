@@ -15,8 +15,11 @@ private const val BESIDE_DATE_DP = 77
 /** A date that is shrunk to less room than this can't be read. */
 const val MIN_DATE_ROOM_DP = 48
 
-/** Returns the room for the date in a widget [widthDp] wide with a label button of [labelDp], 0 without one. */
-fun dateRoom(widthDp: Int, labelDp: Int): Int = widthDp - BESIDE_DATE_DP - labelDp
+/**
+ * Returns the room for the date in a widget [widthDp] wide with a label button of [labelDp], 0 without one.
+ * [besideDp] is what the top bar holds besides the two.
+ */
+fun dateRoom(widthDp: Int, labelDp: Int, besideDp: Int = BESIDE_DATE_DP): Int = widthDp - besideDp - labelDp
 
 /** The width from which the first widget has two lists, each then 300 dp or more. */
 private const val TWO_LISTS_WIDTH_DP = 600
@@ -67,6 +70,9 @@ fun narrow(widthDp: Int): Boolean = widthDp < 220
  * line shows little of a title.
  */
 fun twoLines(widthDp: Int, textScale: Float): Boolean = narrow(widthDp) || textScale >= LARGE_TEXT
+
+/** Returns whether a style that can puts the time beside the title: it needs the room one line needs. */
+fun timeBeside(widthDp: Int, textScale: Float): Boolean = !twoLines(widthDp, textScale)
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1

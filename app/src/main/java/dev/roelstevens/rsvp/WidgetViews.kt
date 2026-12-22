@@ -11,12 +11,8 @@ import android.graphics.Typeface
 import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.TextPaint
 import android.text.format.DateFormat
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -32,7 +28,7 @@ private const val ACTION_OPEN_ROW = "dev.roelstevens.rsvp.OPEN_ROW"
 
 /** The date in the header, and the space between its letters. */
 private const val DATE_SP = 23f
-private const val DATE_SPACING = 0.01f
+const val DATE_SPACING = 0.01f
 
 /** The label button's text. */
 private const val LABEL_SIZE = 13f
@@ -49,14 +45,11 @@ const val EXTRA_TIME = "time"
  */
 class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int, val sizes: List<WidgetSize>)
 
-/**
- * Returns the widget's layout at [background] percent, with or without a text shadow, and with or without the
- * [header].
- */
-private fun widgetLayout(background: Int, header: Boolean): Int = if (hasShadow(background)) {
-    if (header) R.layout.calendar_widget else R.layout.calendar_widget_low
-} else {
-    if (header) R.layout.calendar_widget_plain else R.layout.calendar_widget_low_plain
+/** Returns the widget's layout for [look], with or without the [header]. */
+private fun widgetLayout(look: Look, header: Boolean): Int = when {
+    look.style.plates != null -> if (header) R.layout.calendar_widget_plated else R.layout.calendar_widget_low_plated
+    hasShadow(look.background) -> if (header) R.layout.calendar_widget else R.layout.calendar_widget_low
+    else -> if (header) R.layout.calendar_widget_plain else R.layout.calendar_widget_low_plain
 }
 
 /**
@@ -109,7 +102,10 @@ private class WidgetPainter(
     private val look = settings.look
     private val filter = widget.filter
     private val style = look.style
-    private val shadow = hasShadow(look.background)
+
+    /** Draws what differs in a style with plates, which has no text shadow. */
+    private val plated = style.plates?.let { PlatedViews(context, it, size, images) }
+    private val shadow = plated == null && hasShadow(look.background)
     private val locale = context.resources.configuration.locales[0]
     private val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
     private val dates = DateTimeFormatter.ofPattern(pattern, locale)
@@ -159,10 +155,11 @@ private class WidgetPainter(
 
     /** Returns the widget's layout with its background, before the list or a message is in it. */
     private fun frame(header: Boolean): RemoteViews {
-        val views = layout(widgetLayout(look.background, header))
+        val views = layout(widgetLayout(look, header))
         // A widget can be drawn over the one before it: every part is set, also the hidden ones
         views.show(R.id.background_image, look.background > 0)
         views.setInt(R.id.background_image, "setImageAlpha", alphaOf(look.background))
+        plated?.background(views)
         // The free space
         views.setOnClickPendingIntent(R.id.widget, activity(OpenCalendarActivity::class.java))
         return views
@@ -194,6 +191,7 @@ private class WidgetPainter(
         views.show(R.id.message, true)
         padMessage(views)
         views.setTextViewText(R.id.message, text)
+        plated?.message(views, text)
         views.setOnClickPendingIntent(R.id.message, opens)
     }
 
@@ -201,17 +199,29 @@ private class WidgetPainter(
         views.show(R.id.header_line, style.headerLine)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
-        views.setImageViewResource(R.id.refresh_icon, if (shadow) R.drawable.refresh_outlined else R.drawable.refresh)
+        if (plated == null) {
+            val icon = if (shadow) R.drawable.refresh_outlined else R.drawable.refresh
+            views.setImageViewResource(R.id.refresh_icon, icon)
+        } else {
+            plated.header(views)
+        }
         // A ring from a refresh that was cut short must not stay
         views.show(R.id.refresh_icon, !ring)
         views.show(R.id.refresh_ring, ring)
-        val room = dateRoom(size.widthDp, labelButton(views))
+        val room = roomForDate(labelButton(views))
         // A date that does not fit at all is left out, so that the label and refresh buttons stay
         val dated = room >= MIN_DATE_ROOM_DP
-        views.show(R.id.date, dated && !style.drawnText)
-        views.show(R.id.date_image, dated && style.drawnText)
-        if (dated) {
-            if (style.drawnText) drawnDate(views, today, room) else clockDate(views, today, room)
+        when {
+            !dated -> {
+                listOf(R.id.date, R.id.date_image, R.id.date_text).forEach { views.show(it, false) }
+                plated?.noDate(views)
+            }
+            plated != null -> platedDate(views, today, room, plated)
+            else -> {
+                views.show(R.id.date, !style.drawnText)
+                views.show(R.id.date_image, style.drawnText)
+                if (style.drawnText) drawnDate(views, today, room) else clockDate(views, today, room)
+            }
         }
         // TalkBack reads the whole date here, whatever shows. On the date itself TextClock would overwrite it
         views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_google_calendar)}")
@@ -228,13 +238,14 @@ private class WidgetPainter(
         val shown = filter.shown ?: context.getString(R.string.all)
         val next = filter.next ?: context.getString(R.string.all)
         views.setTextViewText(R.id.label_text, shown)
+        plated?.labelButton(views)
         views.setContentDescription(R.id.label, context.getString(R.string.label_button, shown, next))
         views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
         // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
         // button at each side of the pill, and 48 dp or more in all
         fun width(unit: Int) = maxOf(48, maxOf(36, textWidthDp(shown, LABEL_SIZE, 0f, Typeface.DEFAULT, unit) + 18) + 4)
         // At large text a long label can leave the date no room: then the label keeps its size at normal text
-        val grows = dateRoom(size.widthDp, width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
+        val grows = roomForDate(width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
         val unit = if (grows) TypedValue.COMPLEX_UNIT_SP else TypedValue.COMPLEX_UNIT_DIP
         views.setTextViewTextSize(R.id.label_text, unit, LABEL_SIZE)
         return width(unit)
@@ -256,28 +267,46 @@ private class WidgetPainter(
         return ceil(Layout.getDesiredWidth(text, paint) / context.resources.displayMetrics.density).toInt()
     }
 
+    private fun roomForDate(labelDp: Int): Int =
+        plated?.let { dateRoom(size.widthDp, labelDp, it.besideDateDp) } ?: dateRoom(size.widthDp, labelDp)
+
     /**
      * Returns the date for [room] dp: with its weekday when that fits, else without, and then the size it
-     * takes to fit.
+     * takes to fit. [written] is how the style writes it and [width] how wide that is in dp.
      */
-    private fun fittingDate(today: LocalDate, room: Int, typeface: Typeface): Triple<Boolean, String, Float> {
-        val full = date(today)
-        if (textWidthDp(full, DATE_SP, DATE_SPACING, typeface) <= room) return Triple(true, full, DATE_SP)
-        val short = today.format(DateTimeFormatter.ofPattern(shortPattern, locale))
+    private fun fittingDate(
+        today: LocalDate,
+        room: Int,
+        sizeSp: Float = DATE_SP,
+        written: (String) -> String = { it },
+        width: (String, Float) -> Int,
+    ): Triple<Boolean, String, Float> {
+        val full = written(date(today))
+        if (width(full, sizeSp) <= room) return Triple(true, full, sizeSp)
+        val short = written(today.format(DateTimeFormatter.ofPattern(shortPattern, locale)))
         // From Android 14 on, large text does not grow in proportion to its size in sp, so each size is measured
-        var size = DATE_SP
-        while (size > 1 && textWidthDp(short, size, DATE_SPACING, typeface) > room) size--
+        var size = sizeSp
+        while (size > 1 && width(short, size) > room) size--
         return Triple(false, short, size)
+    }
+
+    private fun platedDate(views: RemoteViews, today: LocalDate, room: Int, plated: PlatedViews) {
+        val plates = requireNotNull(style.plates)
+        val (_, text, size) = fittingDate(today, room, plates.dateSp, plated::written) { date, sizeSp ->
+            plated.dateWidth(date, sizeSp) { text, sp, face -> textWidthDp(text, sp, DATE_SPACING, face) }
+        }
+        plated.date(views, text, size, room)
     }
 
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = context.resources.getFont(R.font.chakra_petch)
-        val (_, text, size) = fittingDate(today, room, chakra)
+        val (_, text, size) = fittingDate(today, room) { text, sp -> textWidthDp(text, sp, DATE_SPACING, chakra) }
         views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, DATE_HALO))
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
-        val (weekday, _, size) = fittingDate(today, room, Typeface.create("sans-serif-medium", Typeface.NORMAL))
+        val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        val (weekday, _, size) = fittingDate(today, room) { text, sp -> textWidthDp(text, sp, DATE_SPACING, medium) }
         val shown = if (weekday) pattern else shortPattern
         views.setCharSequence(R.id.date, "setFormat12Hour", shown)
         views.setCharSequence(R.id.date, "setFormat24Hour", shown)
@@ -311,12 +340,14 @@ private class WidgetPainter(
             // Without a header the first heading names the filter, so that it is not a surprise
             val label = filter.shown.takeIf { index == 0 && !size.header && first }
             items.addItem(headingId, heading(section, today, zone, widthDp, label))
-            for (item in section.events) {
+            for ((place, item) in section.events.withIndex()) {
                 events++
                 val row = row(
                     item,
                     today = !item.ended && (section.pinned || section.firstDay == today),
                     showLocation = settings.location && !size.low,
+                    first = place == 0,
+                    last = place == section.events.lastIndex,
                 )
                 items.addItem(rowId(item), row)
             }
@@ -329,9 +360,17 @@ private class WidgetPainter(
         // after the last
         val items = items(viewTypes = 7)
         val oneLine = !twoLines(size.widthDp, context.resources.configuration.fontScale)
-        for (item in today) {
+        for ((place, item) in today.withIndex()) {
             events++
-            items.addItem(rowId(item), row(item, today = !item.ended, oneLine = oneLine, showLocation = false))
+            val row = row(
+                item,
+                today = !item.ended,
+                oneLine = oneLine,
+                showLocation = false,
+                first = place == 0,
+                last = place == today.lastIndex,
+            )
+            items.addItem(rowId(item), row)
         }
         views.show(R.id.list_right, false)
         fill(views, R.id.list, items)
@@ -379,11 +418,7 @@ private class WidgetPainter(
             text
         }
         val shown = label?.let { context.getString(R.string.filtered_heading, day, it) } ?: day
-        val views = layout(if (shadow) R.layout.widget_heading else R.layout.widget_heading_plain)
-        views.show(R.id.heading_text, !style.drawnText)
-        views.show(R.id.heading_image, style.drawnText)
-        views.show(R.id.heading_line, style.headingLine != 0)
-        views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
+        val views = plated?.heading(shown, widthDp) ?: plainHeading(shown, widthDp)
         // In a low widget the layout's minimum height would push the next event out. A widget under 200 dp
         // wide has the same layout when it is low and when it is not, so there a row can be drawn over the other
         // one: the height is also set back
@@ -391,14 +426,6 @@ private class WidgetPainter(
             views.setInt(R.id.row, "setMinimumHeight", 0)
         } else if (!size.header) {
             views.setInt(R.id.row, "setMinimumHeight", px(44))
-        }
-        if (style.drawnText) {
-            // 18 dp from both edges of the list
-            val image = image(shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, widthDp - 36)
-            views.setImageViewBitmap(R.id.heading_image, image)
-        } else {
-            views.setTextViewText(R.id.heading_text, shown)
-            views.setTextColor(R.id.heading_text, HEADING_TEXT)
         }
         // A pinned heading is a range: it opens today. Noon is in the day in every zone and season
         val opens = Intent()
@@ -412,6 +439,24 @@ private class WidgetPainter(
         return views
     }
 
+    /** Returns a heading of a style without plates. */
+    private fun plainHeading(shown: String, widthDp: Int): RemoteViews {
+        val views = layout(if (shadow) R.layout.widget_heading else R.layout.widget_heading_plain)
+        views.show(R.id.heading_text, !style.drawnText)
+        views.show(R.id.heading_image, style.drawnText)
+        views.show(R.id.heading_line, style.headingLine != 0)
+        views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
+        if (style.drawnText) {
+            // 18 dp from both edges of the list
+            val image = image(shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, widthDp - 36)
+            views.setImageViewBitmap(R.id.heading_image, image)
+        } else {
+            views.setTextViewText(R.id.heading_text, shown)
+            views.setTextColor(R.id.heading_text, HEADING_TEXT)
+        }
+        return views
+    }
+
     /**
      * Returns an event's row. With [oneLine] it is the today widget's short row, which has the same view IDs
      * but no location view: Android skips what is set on it.
@@ -421,6 +466,8 @@ private class WidgetPainter(
         today: Boolean,
         oneLine: Boolean = false,
         showLocation: Boolean = true,
+        first: Boolean,
+        last: Boolean,
     ): RemoteViews {
         val event = item.event
         val title = event.title.ifBlank { context.getString(R.string.no_title) }
@@ -445,6 +492,48 @@ private class WidgetPainter(
         val color = event.color or 0xFF000000.toInt()
 
         val narrow = size.narrow
+        val allDay = context.getString(R.string.all_day)
+        // One "Until" for the last day and the end time
+        val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
+        val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
+        val location = event.location.takeIf { showLocation }
+        val views = plated?.let {
+            val until = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
+            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, until)
+            val beside = timeBeside(size.widthDp, context.resources.configuration.fontScale)
+            val row = it.row(
+                PlatedEvent(title, shown, column, location, color, today, first, last),
+                oneLine,
+                beside,
+            )
+            row.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
+            row
+        } ?: plainRow(title, shown, location, color, today, oneLine)
+        // A card of one line is under 48 dp tall, so there the whole row takes the event's tap
+        val tapped = if (oneLine) R.id.row else R.id.card
+        views.setContentDescription(tapped, description)
+        views.setOnClickFillInIntent(
+            tapped,
+            Intent()
+                .putExtra(EXTRA_EVENT_ID, event.id)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
+        )
+        // The gap around a card is free space: it opens today
+        if (!oneLine) views.setOnClickFillInIntent(R.id.row, Intent())
+        return views
+    }
+
+    /** Returns the row of a style without plates, with its texts. */
+    private fun plainRow(
+        title: String,
+        shown: RowTime,
+        location: String?,
+        color: Int,
+        today: Boolean,
+        oneLine: Boolean,
+    ): RemoteViews {
+        val narrow = size.narrow
         val views = layout(
             when {
                 oneLine -> if (shadow) R.layout.widget_event_short else R.layout.widget_event_short_plain
@@ -466,10 +555,6 @@ private class WidgetPainter(
             views.setImageViewResource(R.id.pill, pill)
             views.setInt(R.id.pill, "setColorFilter", color)
         }
-        val allDay = context.getString(R.string.all_day)
-        // One "Until" for the last day and the end time
-        val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
-        val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
         val shownTime: CharSequence = when {
             shown.label == null -> shown.time.orEmpty()
             shown.time == null -> filledLabel(shown.label)
@@ -481,22 +566,10 @@ private class WidgetPainter(
         views.setTextColor(R.id.time, detailColor(today))
         views.setTextViewText(R.id.title, title)
         views.setTextColor(R.id.title, TEXT)
-        views.show(R.id.location, showLocation && event.location != null)
-        views.setTextViewText(R.id.location, event.location.orEmpty())
+        views.show(R.id.location, location != null)
+        views.setTextViewText(R.id.location, location.orEmpty())
         views.setTextColor(R.id.location, detailColor(today))
         views.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
-        // A card of one line is under 48 dp tall, so there the whole row takes the event's tap
-        val tapped = if (oneLine) R.id.row else R.id.card
-        views.setContentDescription(tapped, description)
-        views.setOnClickFillInIntent(
-            tapped,
-            Intent()
-                .putExtra(EXTRA_EVENT_ID, event.id)
-                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
-                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
-        )
-        // The gap around a card is free space: it opens today
-        if (!oneLine) views.setOnClickFillInIntent(R.id.row, Intent())
         return views
     }
 
@@ -518,16 +591,7 @@ private class WidgetPainter(
         SpannableStringBuilder(time).append("  ").append(filledLabel(label))
 
     /** Returns [label] in dark text on the style's colour. */
-    private fun filledLabel(label: String): CharSequence {
-        // Non-breaking spaces keep the label in one piece, with its padding
-        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
-        listOf(
-            BackgroundColorSpan(style.nowFill),
-            ForegroundColorSpan(NOW_TEXT),
-            RelativeSizeSpan(0.9f),
-        ).forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-        return text
-    }
+    private fun filledLabel(label: String): CharSequence = filledLabel(label, style.nowFill, NOW_TEXT)
 
     private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
         val maxWidth = (maxWidthDp * context.resources.displayMetrics.density).roundToInt()

@@ -549,6 +549,11 @@ class EditActivity : Activity() {
                     WidgetStyle.SYNTH -> R.string.style_synth
                     WidgetStyle.CLEAN -> R.string.style_clean
                     WidgetStyle.CLASSIC -> R.string.style_classic
+                    WidgetStyle.SUNSET -> R.string.style_sunset
+                    WidgetStyle.TICKET -> R.string.style_ticket
+                    WidgetStyle.BOARD -> R.string.style_board
+                    WidgetStyle.MATERIAL -> R.string.style_material
+                    WidgetStyle.METRO -> R.string.style_metro
                 },
             )
         }
@@ -581,7 +586,7 @@ class EditActivity : Activity() {
                     bar.stateDescription = getString(R.string.percent, value)
                     save { copy(look = look.copy(background = value)) }
                     val message =
-                        if (value < SHADOW_BELOW) R.string.background_light else R.string.background_readable
+                        if (value < SHADOW_BELOW && settings.look.style.plates == null) R.string.background_light else R.string.background_readable
                     say(getString(message, value))
                 }
 

@@ -1,5 +1,7 @@
 package dev.roelstevens.rsvp
 
+import kotlin.math.pow
+
 // How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
 // the widget draws.
 
@@ -47,6 +49,8 @@ enum class WidgetStyle(
     val cardOther: Int,
     /** The colour behind the "Now" label. */
     val nowFill: Int,
+    /** For a style with every text on a plate of its own: then the values above are not used. */
+    val plates: Plates? = null,
 ) {
     SYNTH(
         drawnText = true,
@@ -78,7 +82,24 @@ enum class WidgetStyle(
         cardOther = 2,
         nowFill = 0xE6FFFFFF.toInt(),
     ),
+    SUNSET(SUNSET_PLATES),
+    TICKET(TICKET_PLATES),
+    BOARD(BOARD_PLATES),
+    MATERIAL(MATERIAL_PLATES),
+    METRO(METRO_PLATES),
     ;
+
+    constructor(plates: Plates) : this(
+        drawnText = false,
+        glow = false,
+        pill = Pill.NONE,
+        headerLine = false,
+        headingLine = 0,
+        todayWhite = 0,
+        cardOther = 0,
+        nowFill = 0,
+        plates = plates,
+    )
 
     /**
      * Returns the white of today's card, in percent. Classic's light card takes less from 65 up to 78%
@@ -101,3 +122,19 @@ fun alphaOf(percent: Int): Int = (percent * 255 + 50) / 100
 
 /** Returns white at [percent] opacity. */
 fun white(percent: Int): Int = (alphaOf(percent) shl 24) or 0xFFFFFF
+
+private fun linear(channel: Int): Double {
+    val c = channel / 255.0
+    return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+}
+
+/** Returns the WCAG relative luminance of [color], without its alpha. */
+fun luminance(color: Int): Double =
+    0.2126 * linear((color shr 16) and 0xFF) + 0.7152 * linear((color shr 8) and 0xFF) +
+        0.0722 * linear(color and 0xFF)
+
+/** Returns pure black or white, whichever has more contrast on [color]: one of them has at least 4.5:1. */
+fun onColor(color: Int): Int {
+    val light = luminance(color)
+    return if ((light + 0.05) / 0.05 >= 1.05 / (light + 0.05)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+}

@@ -1,4 +1,5 @@
-"""Draws the widget's stretchable images: the neon glow, the pill, the header line and the soft background.
+"""Draws the widget's images: the neon glow, the pill, the header line and the soft background, Sunset's edge
+and sun, and Ticket's stub, paper, date plate and dotted line.
 
 Run from the repo root: python tools/make_images.py app/src/main/res (needs Pillow). The images are for
 density xxhdpi (3 px per dp), and are committed: the build does not run this.
@@ -32,12 +33,17 @@ def white(alpha):
     return image
 
 
-def nine_patch(image, stretch_x, stretch_y):
+def nine_patch(image, stretch_x, *stretch_y, padding=True):
+    """Stretches [stretch_x] and each of [stretch_y]. Without [padding] the image gives its view none."""
     out = Image.new('RGBA', (image.width + 2, image.height + 2), (0, 0, 0, 0))
     out.paste(image, (1, 1))
     draw = ImageDraw.Draw(out)
     draw.line([(1 + stretch_x[0], 0), (stretch_x[1], 0)], fill=(0, 0, 0, 255))
-    draw.line([(0, 1 + stretch_y[0]), (0, stretch_y[1])], fill=(0, 0, 0, 255))
+    for start, end in stretch_y:
+        draw.line([(0, 1 + start), (0, end)], fill=(0, 0, 0, 255))
+    if not padding:
+        draw.line([(1, out.height - 1), (image.width, out.height - 1)], fill=(0, 0, 0, 255))
+        draw.line([(out.width - 1, 1), (out.width - 1, image.height)], fill=(0, 0, 0, 255))
     return out
 
 
@@ -105,12 +111,94 @@ def header_line():
     return out
 
 
+def ring_edge():
+    """Sunset's edge of today's card: 1.5 dp, yellow over orange to pink. The whole middle stretches, so the
+    colours span the card."""
+    size = (128 * S, 40 * S)
+    card = shape(size, (0, 0, size[0], size[1]), 14 * S)
+    inset = round(1.5 * S)
+    inside = shape(size, (inset, inset, size[0] - inset, size[1] - inset), (14 - 1.5) * S)
+    image = blend(size, ((0, (255, 211, 92)), (0.5, (255, 138, 92)), (1, (255, 95, 168))), across=True)
+    image.putalpha(ImageChops.subtract(card, inside))
+    return nine_patch(image, (15 * S, size[0] - 15 * S), (18 * S, size[1] - 18 * S), padding=False)
+
+
+def blend(size, stops, across):
+    """Returns an image of a gradient through [stops] of (place from 0 to 1, colour)."""
+    w, h = size
+    length = w if across else h
+
+    def at(t):
+        for (start, a), (end, b) in zip(stops, stops[1:]):
+            if t <= end:
+                part = max(0, t - start) / (end - start)
+                return tuple(round(x + (y - x) * part) for x, y in zip(a, b))
+        return stops[-1][1]
+
+    line = Image.new('RGBA', (length, 1))
+    line.putdata([(*at(i / (length - 1)), 255) for i in range(length)])
+    if not across:
+        line = line.transpose(Image.Transpose.ROTATE_270)
+    return line.resize(size)
+
+
+def sun():
+    """Sunset's refresh button: a sun of 48 dp with two cuts low in it."""
+    side = 48 * S
+    mask = shape((side, side), (0, 0, side, side), side / 2)
+    draw = ImageDraw.Draw(mask)
+    for top, bottom in ((0.68, 0.72), (0.80, 0.85), (0.91, 1.0)):
+        draw.rectangle([0, round(top * side), side, round(bottom * side)], fill=0)
+    image = blend((side, side), ((0, (255, 211, 92)), (0.55, (255, 138, 92)), (1, (255, 95, 168))), across=False)
+    image.putalpha(mask)
+    return image
+
+
+def bites(size, box, radius, holes, hole):
+    """A rounded card with round holes of [hole] dp at [holes], in pixels: half a ticket's notch each."""
+    big = Image.new('L', (size[0] * AA, size[1] * AA), 0)
+    draw = ImageDraw.Draw(big)
+    draw.rounded_rectangle([v * AA for v in box], radius * AA, fill=255)
+    for x, y in holes:
+        r = hole * AA
+        draw.ellipse([x * AA - r, y * AA - r, x * AA + r, y * AA + r], fill=0)
+    return big.resize(size, Image.Resampling.LANCZOS)
+
+
+def ticket_half(left):
+    """The stub (left) or the paper of a ticket: round outer corners, and half a notch at each inner corner."""
+    w, h, r = 40 * S, 40 * S, 8 * S
+    # The inner side is square: the card runs on past the image
+    box = (0, 0, w + r, h) if left else (-r, 0, w, h)
+    x = w if left else 0
+    mask = bites((w, h), box, r, ((x, 0), (x, h)), 5.5 * S)
+    return nine_patch(white(mask), (18 * S, 22 * S), (18 * S, 22 * S), padding=False)
+
+
+def ticket_date():
+    """Ticket's plate behind the date, with a notch in the middle of each side."""
+    w, h = 64 * S, 48 * S
+    mask = bites((w, h), (0, 0, w, h), 8 * S, ((0, h // 2), (w, h // 2)), 6.5 * S)
+    image = Image.new('RGBA', (w, h), (251, 251, 254, 0))
+    image.putalpha(mask)
+    # Both sides of the notch stretch alike, so that it stays in the middle
+    return nine_patch(image, (28 * S, 36 * S), (10 * S, 14 * S), (34 * S, 38 * S), padding=False)
+
+
+def ticket_dot():
+    out = Image.new('RGBA', (2 * S, 4 * S), (0, 0, 0, 0))
+    ImageDraw.Draw(out).ellipse([0, 0, 2 * S - 1, 2 * S - 1], fill=(69, 64, 95, 255))
+    return out
+
+
 if __name__ == '__main__':
     folder = Path(sys.argv[1]) / 'drawable-xxhdpi'
     folder.mkdir(parents=True, exist_ok=True)
     images = {
         'glow_today.9': glow(14, 7, 0.6), 'glow_other.9': glow(10, 3, 0.33), 'pill_glow.9': pill(),
         'soft_background.9': soft_background(), 'header_line': header_line(),
+        'sunset_edge.9': ring_edge(), 'sunset_sun': sun(), 'ticket_stub.9': ticket_half(True),
+        'ticket_paper.9': ticket_half(False), 'ticket_date.9': ticket_date(), 'ticket_dot': ticket_dot(),
     }
     for name, image in images.items():
         image.save(folder / f'{name}.png', optimize=True)

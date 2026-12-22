@@ -12,10 +12,11 @@ import java.time.ZoneId
 /**
  * Debug builds only: draws the widgets for checks on a phone, so that a screenshot needs no wallpaper and
  * no calendar of the phone's owner. All extras are optional:
- * - `style` (synth, clean, classic) and `background` (0 to 95) are saved for every widget;
+ * - `style` (a name of [WidgetStyle], such as metro) and `background` (0 to 95) are saved for every widget;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
- * - `events` (mockup, today, none: the message for no events, or many: 40 events under 28 headings) shows
- *   made-up events instead of the calendar, in five made-up calendars with the labels me, work and others.
+ * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, or colors:
+ *   event colours that are hard to see on a card) shows made-up events instead of the calendar, in five
+ *   made-up calendars with the labels me, work and others.
  *   Run `today` between 01:00 and 20:30: later, its 20:30 event is on or over; earlier, the event that is on
  *   began yesterday;
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
@@ -46,6 +47,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
             "none" -> madeUp.data(emptyList())
             "many" -> madeUp.data(madeUp.many())
             "today" -> madeUp.data(madeUp.today())
+            "colors" -> madeUp.data(madeUp.colors())
             else -> madeUp.data(madeUp.mockup())
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
@@ -83,6 +85,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     private val blue = 0xFF9EE3E8.toInt()
     private val grey = 0xFFC9C9C9.toInt()
     private val lilac = 0xFFD6A8F7.toInt()
+    private val indigo = 0xFF3F51B5.toInt()
     private var nextId = 0L
 
     /** Your own calendar, one with two labels, one of others and two without a label. */
@@ -138,7 +141,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
         allDay("Vrije dag", red, 1, calendar = 4),
         timed("Wandelen", blue, at(1, 8, 30), at(1, 10)),
         timed("Borrel", grey, at(1, 17), at(1, 18), calendar = 2, invited = true),
-        timed("Conferentie", grey, at(2, 7), at(2, 17), calendar = 2),
+        timed("Conferentie", indigo, at(2, 7), at(2, 17), calendar = 2),
         timed("Wandelen", blue, at(3, 8, 30), at(3, 10)),
         timed("Muziekles", lilac, at(3, 19), at(3, 20), calendar = 5),
         timed("Kapper", green, at(4, 11), at(4, 12)),
@@ -152,6 +155,13 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
         timed("Sterren kijken", lilac, at(0, 23), at(0, 23, 15)),
         timed("Vuilnis buiten zetten", grey, at(0, 23, 30), at(0, 23, 45)),
     )
+
+    /** White, black, Metro's blue and Ticket's paper, today and tomorrow. */
+    fun colors() = listOf(0L, 1L).flatMap { day ->
+        listOf(
+            "Wit" to 0xFFFFFFFF, "Zwart" to 0xFF000000, "Blauw" to 0xFF0050EF, "Papier" to 0xFFFBFBFE,
+        ).map { (name, color) -> allDay(name, color.toInt(), day) }
+    }
 
     /** 40 events under 28 headings: 14 ranges that are on, then 14 days. */
     fun many() = (1L..14L).map { allDay("Project $it", green, -it, it) } +
