@@ -28,7 +28,7 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 
 ## 4. What happens on a tap when Google Calendar is not there?
 
-**Decision:** design it first, because the tap made the app crash (Roel, 2026-12-22, from the autopilot question).
+**Decision:** design it first; at that time the tap made the app crash (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
 - **Design it first (chosen):** decide between a message and opening another calendar app.
