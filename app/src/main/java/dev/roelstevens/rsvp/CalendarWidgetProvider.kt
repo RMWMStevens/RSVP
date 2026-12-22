@@ -18,6 +18,7 @@ import android.provider.CalendarContract
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import java.time.LocalDate
 import java.time.ZoneId
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
@@ -45,11 +46,12 @@ fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
 }
 
 /**
- * The widget. Nothing runs between two changes: one alarm redraws it at the next start or end of an
- * event, at the next minute of a time left, or at midnight. [SignalReceiver] redraws it after a change
- * from outside. In Classic the home screen keeps the date current by itself (TextClock).
+ * The widget, and through [TodayWidgetProvider] the today widget. Nothing runs between two changes: one
+ * alarm redraws both at the next start or end of an event, at the next minute of a time left, or at
+ * midnight. [SignalReceiver] redraws them after a change from outside. In Classic the home screen keeps the
+ * date current by itself (TextClock).
  */
-class CalendarWidgetProvider : AppWidgetProvider() {
+open class CalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -73,8 +75,11 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         drawInBackground { draw(context, appWidgetManager, intArrayOf(appWidgetId)) }
     }
 
+    /** The last widget of one kind is gone. One of the other kind still needs the alarm. */
     override fun onDisabled(context: Context) {
-        drawInBackground { setAlarm(context, null) }
+        drawInBackground {
+            if (placed(context, AppWidgetManager.getInstance(context)).isEmpty()) setAlarm(context, null)
+        }
     }
 
     /** Redraws, asks the phone to sync, and turns the button into a ring for a moment. */
@@ -118,8 +123,29 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             draw(context, manager, placed(context, manager))
         }
 
+        /** Returns every placed widget, of both kinds. */
         fun placed(context: Context, manager: AppWidgetManager): IntArray =
-            manager.getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
+            ids(context, manager, CalendarWidgetProvider::class.java) +
+                ids(context, manager, TodayWidgetProvider::class.java)
+
+        private fun ids(context: Context, manager: AppWidgetManager, provider: Class<*>): IntArray =
+            manager.getAppWidgetIds(ComponentName(context, provider))
+
+        /** Draws the placed widget [id], in the way of its kind. */
+        fun drawing(
+            context: Context,
+            manager: AppWidgetManager,
+            id: Int,
+            content: WidgetContent,
+            look: Look,
+            today: LocalDate,
+            size: WidgetSize,
+        ): WidgetDrawing =
+            if (id in ids(context, manager, TodayWidgetProvider::class.java)) {
+                drawTodayWidget(context, content, look, size)
+            } else {
+                drawWidget(context, content, look, today, size)
+            }
 
         /** The size of a placed widget with the screen upright: the narrowest width and the tallest height. */
         fun size(context: Context, manager: AppWidgetManager, id: Int): WidgetSize {
@@ -143,11 +169,11 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             for (id in ids) {
                 val drawStarted = SystemClock.elapsedRealtime()
                 val size = size(context, manager, id)
-                val drawing = drawWidget(context, loaded.content, look, today, size)
+                val drawing = drawing(context, manager, id, loaded.content, look, today, size)
                 manager.updateAppWidget(id, drawing.views)
                 if (BuildConfig.DEBUG) {
                     val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, size, loaded.content, look, drawing, millis)
+                    log(id, size, look, drawing, millis)
                 }
             }
             // A drawn date does not move by itself, so it needs midnight also when there are no events
@@ -159,14 +185,13 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         }
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
-        fun log(id: Int, size: WidgetSize, content: WidgetContent, look: Look, drawing: WidgetDrawing, millis: Long) {
-            val events = (content as? WidgetContent.Events)?.agenda?.sections?.sumOf { it.events.size } ?: 0
+        fun log(id: Int, size: WidgetSize, look: Look, drawing: WidgetDrawing, millis: Long) {
             val parcel = Parcel.obtain()
             drawing.views.writeToParcel(parcel, 0)
             Log.d(
                 "RSVP",
                 "Update of widget $id, ${size.widthDp} dp wide${if (size.low) ", low" else ""}: " +
-                    "${look.style} ${look.background}%, $events events, " +
+                    "${look.style} ${look.background}%, ${drawing.events} events, " +
                     "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
             parcel.recycle()
@@ -179,7 +204,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.calendar_widget)
             views.setViewVisibility(R.id.refresh_icon, if (ring) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.refresh_ring, if (ring) View.VISIBLE else View.GONE)
-            manager.partiallyUpdateAppWidget(placed(context, manager), views)
+            manager.partiallyUpdateAppWidget(ids(context, manager, CalendarWidgetProvider::class.java), views)
         }
 
         /**

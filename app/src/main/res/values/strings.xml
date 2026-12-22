@@ -6,6 +6,17 @@
     <string name="widget_description">Your coming events. A tap opens them in Google Calendar.</string>
     <string name="opens_google_calendar">Opens Google Calendar</string>
 
+    <string name="add_today_widget">Add today widget</string>
+    <string name="today_widget_name">RSVP today</string>
+    <string name="today_widget_description">Today\'s events, one line each. A tap opens them in Google Calendar.</string>
+    <string name="no_events_today">No more events today</string>
+    <!-- Made-up events in the widget list's preview -->
+    <string name="preview_first" translatable="false">Festival</string>
+    <string name="preview_second_time" translatable="false">19:00</string>
+    <string name="preview_second" translatable="false">Pizza</string>
+    <string name="preview_third_time" translatable="false">21:30</string>
+    <string name="preview_third" translatable="false">Cinema</string>
+
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <!-- Two dates or two times: a plain hyphen, as in the design -->

@@ -14,7 +14,8 @@ import java.time.ZoneId
  * no calendar of the phone's owner. All extras are optional:
  * - `style` (synth, clean, classic) and `background` (0 to 95) are saved, as the app screen does;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
- * - `events` (mockup, or many: 40 events under 28 headings) shows made-up events instead of the calendar.
+ * - `events` (mockup, today, none: the message for no events, or many: 40 events under 28 headings) shows
+ *   made-up events instead of the calendar. Run `today` before 20:30, else its later events have passed.
  *
  * `wall` and `events` hold for this one drawing: a resize, an alarm or opening the app draws the calendar
  * again, and another background can drop the wall. So send them with each screenshot.
@@ -40,6 +41,8 @@ class TestWidgetReceiver : BroadcastReceiver() {
         val content = when (intent.getStringExtra("events")) {
             "mockup" -> MadeUp(today, now, zone).mockup()
             "many" -> MadeUp(today, now, zone).many()
+            "today" -> MadeUp(today, now, zone).today()
+            "none" -> WidgetContent.Message(R.string.no_events, OpenCalendarActivity::class.java)
             else -> loadContent(context, now, zone).content
         }
         val manager = AppWidgetManager.getInstance(context)
@@ -47,14 +50,14 @@ class TestWidgetReceiver : BroadcastReceiver() {
         for (id in CalendarWidgetProvider.placed(context, manager)) {
             val drawStarted = SystemClock.elapsedRealtime()
             val size = CalendarWidgetProvider.size(context, manager, id)
-            val drawing = drawWidget(context, content, look, today, size)
+            val drawing = CalendarWidgetProvider.drawing(context, manager, id, content, look, today, size)
             intent.getStringExtra("wall")?.let {
                 val color = if (it == "none") Color.TRANSPARENT else Color.parseColor(it)
                 drawing.views.setInt(android.R.id.background, "setBackgroundColor", color)
             }
             manager.updateAppWidget(id, drawing.views)
             val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-            CalendarWidgetProvider.log(id, size, content, look, drawing, millis)
+            CalendarWidgetProvider.log(id, size, look, drawing, millis)
         }
     }
 }
@@ -106,6 +109,17 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
             timed("Wandelen", blue, at(3, 8, 30), at(3, 10)),
             timed("Muziekles", lilac, at(3, 19), at(3, 20)),
             timed("Kapper", green, at(4, 11), at(4, 12)),
+        ),
+    )
+
+    /** The design's events of today, one on now for 15 more minutes. */
+    fun today() = content(
+        listOf(
+            allDay("Wegwerkzaamheden A2", green, 0),
+            timed("Pizza-avond", blue, now - 3_600_000, now + 900_000),
+            timed("Cadeau kopen voor het feestje van zaterdag", red, at(0, 20, 30), at(0, 21)),
+            timed("Sterren kijken", lilac, at(0, 23), at(0, 23, 15)),
+            timed("Vuilnis buiten zetten", grey, at(0, 23, 30), at(0, 23, 45)),
         ),
     )
 

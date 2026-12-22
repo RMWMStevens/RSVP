@@ -21,9 +21,9 @@ private const val REQUEST_ON_OPEN = 1
 private const val REQUEST_FROM_BUTTON = 2
 
 /**
- * The app screen: name, version, a button that puts the widget on the home screen, the calendar checklist,
- * and the style and background. The checklist, style and background are temporary, until the Settings page
- * takes them over.
+ * The app screen: name, version, a button for each widget that puts it on the home screen, the calendar
+ * checklist, and the style and background. The checklist, style and background are temporary, until the
+ * Settings page takes them over.
  */
 class MainActivity : Activity() {
 
@@ -36,10 +36,13 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
         val widgets = getSystemService(AppWidgetManager::class.java)
-        val addWidget = findViewById<View>(R.id.add_widget)
-        addWidget.visibility = if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
-        addWidget.setOnClickListener {
-            widgets.requestPinAppWidget(ComponentName(this, CalendarWidgetProvider::class.java), null, null)
+        mapOf(
+            R.id.add_widget to CalendarWidgetProvider::class.java,
+            R.id.add_today_widget to TodayWidgetProvider::class.java,
+        ).forEach { (button, provider) ->
+            val add = findViewById<View>(button)
+            add.visibility = if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
+            add.setOnClickListener { widgets.requestPinAppWidget(ComponentName(this, provider), null, null) }
         }
 
         findViewById<View>(R.id.allow_access).setOnClickListener {

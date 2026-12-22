@@ -14,7 +14,7 @@ private val SIGNALS = setOf(
 )
 
 /**
- * Redraws the widget after a change from outside. It is exported, because the calendar storage is an
+ * Redraws the widgets after a change from outside. It is exported, because the calendar storage is an
  * app of its own. It ignores what a message holds, so another app can at most cause a redraw.
  */
 class SignalReceiver : BroadcastReceiver() {

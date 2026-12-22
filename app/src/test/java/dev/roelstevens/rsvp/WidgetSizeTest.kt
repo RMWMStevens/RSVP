@@ -20,6 +20,18 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun `the today widget gets two lines under 220 dp`() {
+        assertTrue(twoLines(219, 1f))
+        assertFalse(twoLines(220, 1f))
+    }
+
+    @Test
+    fun `the today widget gets two lines from 130 percent text`() {
+        assertFalse(twoLines(364, 1.29f))
+        assertTrue(twoLines(364, 1.3f))
+    }
+
+    @Test
     fun `a location gets a second line from 130 percent text`() {
         assertEquals(1, locationLines(1.29f))
         assertEquals(2, locationLines(1.3f))

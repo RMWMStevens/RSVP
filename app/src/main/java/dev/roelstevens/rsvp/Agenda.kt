@@ -57,6 +57,31 @@ fun rowDescription(
  */
 data class AgendaEvent(val event: CalendarEvent, val onNow: Boolean, val until: LocalDate?, val minutesLeft: Int?)
 
+/**
+ * Returns what is left of today, for the today widget: all-day events first, then by start and title. An
+ * event of several days has its last day in [AgendaEvent.until], because no heading says it there.
+ */
+fun todayEvents(agenda: Agenda): List<AgendaEvent> = agenda.sections
+    // The pinned sections hold the events of several days that are on today
+    .filter { it.pinned || it.firstDay == agenda.today }
+    .flatMap { section ->
+        if (section.pinned) section.events.map { it.copy(until = section.lastDay) } else section.events
+    }
+    .sortedWith(
+        compareBy<AgendaEvent>({ !it.event.allDay }, { it.event.begin })
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.event.title },
+    )
+
+/** What stands before the title in a row of one line. */
+enum class LineLabel { ALL_DAY, TIME_LEFT, START }
+
+/** Returns the label of [item]: an event on now with 24 hours or more left counts as all day. */
+fun lineLabel(item: AgendaEvent): LineLabel = when {
+    item.minutesLeft != null -> LineLabel.TIME_LEFT
+    item.event.allDay || item.onNow -> LineLabel.ALL_DAY
+    else -> LineLabel.START
+}
+
 /** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */
 fun timeLeftText(minutes: Int, underAnHour: String, fromAnHour: String): String =
     if (minutes < 60) underAnHour.format(minutes) else fromAnHour.format(minutes / 60, minutes % 60)

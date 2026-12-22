@@ -22,5 +22,11 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
     low = heightDp > 0 && heightDp < 155 + 45 * textScale,
 )
 
+/**
+ * Returns whether the today widget gives each event two lines: when it is narrow or the text is large, one
+ * line shows little of a title.
+ */
+fun twoLines(widthDp: Int, textScale: Float): Boolean = widthDp < 220 || textScale >= 1.3f
+
 /** Returns how many lines a location gets at [textScale]: with large text, one line shows little of it. */
 fun locationLines(textScale: Float): Int = if (textScale >= 1.3f) 2 else 1

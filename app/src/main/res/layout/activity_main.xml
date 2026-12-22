@@ -34,6 +34,14 @@
             android:minHeight="48dp"
             android:text="@string/add_widget" />
 
+        <Button
+            android:id="@+id/add_today_widget"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:text="@string/add_today_widget" />
+
         <TextView
             android:id="@+id/access_message"
             android:layout_width="wrap_content"
