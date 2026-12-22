@@ -10,7 +10,6 @@ import android.provider.CalendarContract.Attendees
 import android.provider.CalendarContract.Calendars
 import android.provider.CalendarContract.Events
 import android.provider.CalendarContract.Instances
-import java.time.Instant
 import java.time.ZoneId
 
 // The phone's calendar storage, which RSVP only reads, and what is picked in RSVP
@@ -70,10 +69,10 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
  * calendar storage does not answer.
  */
 fun readEvents(context: Context, now: Long, zone: ZoneId): List<CalendarEvent>? {
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val today = dayOf(now, zone)
     // A day of margin on both sides, because all-day events are stored in UTC
-    val from = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-    val to = today.plusDays(DAYS_AHEAD + 2).atStartOfDay(zone).toInstant().toEpochMilli()
+    val from = midnight(today.minusDays(1), zone)
+    val to = midnight(today.plusDays(DAYS_AHEAD + 2), zone)
     // Not Instances.query(): that leaves out calendars that are hidden in Google Calendar
     val uri = Instances.CONTENT_URI.buildUpon().also {
         ContentUris.appendId(it, from)
