@@ -20,6 +20,18 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun twoLines_under220Dp_isTrue() {
+        assertTrue(twoLines(219, 1f))
+        assertFalse(twoLines(220, 1f))
+    }
+
+    @Test
+    fun twoLines_from130PercentText_isTrue() {
+        assertFalse(twoLines(364, 1.29f))
+        assertTrue(twoLines(364, 1.3f))
+    }
+
+    @Test
     fun `a location gets a second line from 130 percent text`() {
         assertEquals(1, locationLines(1.29f))
         assertEquals(2, locationLines(1.3f))

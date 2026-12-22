@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget list shows: three made-up events in Synth, on its dark background, because a list has
+     no rows there -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="Overdraw"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0818"
+    android:clipToOutline="true"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:backgroundTint="#1FFFFFFF">
+
+        <!-- The pills are decoration, so TalkBack skips them -->
+        <ImageView
+            style="@style/PreviewPill"
+            android:importantForAccessibility="no"
+            android:tint="#7CD04A" />
+
+        <TextView
+            style="@style/PreviewTime"
+            android:text="@string/all_day" />
+
+        <TextView
+            style="@style/PreviewTitle"
+            android:text="@string/preview_first" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:backgroundTint="#1FFFFFFF">
+
+        <ImageView
+            style="@style/PreviewPill"
+            android:importantForAccessibility="no"
+            android:tint="#9EE3E8" />
+
+        <TextView
+            style="@style/PreviewTime"
+            android:text="@string/preview_second_time" />
+
+        <TextView
+            style="@style/PreviewTitle"
+            android:text="@string/preview_second" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/PreviewCard"
+        android:backgroundTint="#1FFFFFFF">
+
+        <ImageView
+            style="@style/PreviewPill"
+            android:importantForAccessibility="no"
+            android:tint="#D6A8F7" />
+
+        <TextView
+            style="@style/PreviewTime"
+            android:text="@string/preview_third_time" />
+
+        <TextView
+            style="@style/PreviewTitle"
+            android:text="@string/preview_third" />
+    </LinearLayout>
+</LinearLayout>

@@ -3,7 +3,7 @@
 
     <!-- Read only: RSVP never changes a calendar -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <!-- The alarm that redraws the widget at the next change, such as the end of an event. Granted at
+    <!-- The alarm that redraws the widgets at the next change, such as the end of an event. Granted at
          install -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Android 12 has no USE_EXACT_ALARM yet -->
@@ -48,6 +48,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/calendar_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".TodayWidgetProvider"
+            android:exported="false"
+            android:label="@string/today_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget_info" />
         </receiver>
 
         <receiver

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A one-line event row with a text shadow -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:theme="@style/WidgetShadow">
+
+    <include layout="@layout/widget_event_short_body" />
+</FrameLayout>
