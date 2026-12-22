@@ -28,14 +28,16 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 
 ## 4. What happens on a tap when Google Calendar is not there?
 
-**Decision:** design it first; today the tap makes the app crash (Roel, 2026-12-22, from the autopilot question).
+**Decision:** design it first; at that time the tap made the app crash (Roel, 2026-12-22, from the autopilot question).
 
 **Alternatives**
 - **Design it first (chosen):** decide between a message and opening another calendar app.
 - **A short message now:** "Google Calendar is not on this phone", no crash.
 - **Leave it:** the crash stays.
 
-**Why:** not recorded, to fill in with Roel. **Undo:** none; nothing is built yet.
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+**Built (2026-12-22):** the tap opens the same day or event in another calendar app, or says that there is none.
 
 ## 5. When does the widget follow a new text or display size?
 
