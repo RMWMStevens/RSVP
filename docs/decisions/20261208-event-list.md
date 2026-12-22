@@ -10,7 +10,7 @@ Source: the feature "Events slice". Only Roel's decisions are here.
 
 **Why:** the widget shows Roel's own events, not for example a partner's work calendar. **Undo:** easy.
 
-**Replaced by** [record 10 of the settings](20261222-settings.md) (2026-12-22): each widget has its own pick, and a new widget starts with the calendars picked last.
+**Replaced by** [record 10 of the settings](20261222-settings.md#10-for-which-widgets-do-the-settings-hold) (2026-12-22): each widget has its own pick, and a new widget starts with the calendars picked last.
 
 ## 2. Are declined events shown?
 
@@ -35,3 +35,5 @@ Source: the feature "Events slice". Only Roel's decisions are here.
 **Alternatives:** Not recorded, to fill in with Roel.
 
 **Why:** the widget shows what is still to come. **Undo:** easy.
+
+**Built (2026-12-22):** still the default; a widget's settings can keep today's ended events in the list.

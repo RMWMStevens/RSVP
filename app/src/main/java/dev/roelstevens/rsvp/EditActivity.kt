@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Insets
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -37,6 +38,7 @@ import android.widget.Switch
 import android.widget.TextView
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.abs
 
 private const val TAB = "tab"
 private const val TOP = "top"
@@ -69,7 +71,7 @@ class EditActivity : Activity() {
 
     private var tab = Tab.CALENDARS
     private var atTop = false
-    private var bars: android.graphics.Insets = android.graphics.Insets.NONE
+    private var bars: Insets = Insets.NONE
     private var dialog: AlertDialog? = null
     private var shownChoices: List<String> = emptyList()
 
@@ -142,11 +144,16 @@ class EditActivity : Activity() {
         panel = column().apply {
             // A tap on the panel must not close the screen
             isClickable = true
+            // Clickable would make it a keyboard stop that does nothing
+            isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         panel.addView(topBar())
         val fixed = column()
-        fixed.addView(softText(getString(R.string.show)).apply { setPadding(0, dp(4), 0, 0) })
+        fixed.addView(softText(getString(R.string.show)).apply {
+            isAccessibilityHeading = true
+            setPadding(0, dp(4), 0, 0)
+        })
         showRow = choiceRow()
         fixed.addView(showRow)
         result = text(getString(R.string.changes_at_once), 14f).apply {
@@ -177,6 +184,8 @@ class EditActivity : Activity() {
         val root = FrameLayout(this)
         root.addView(panel)
         root.setOnClickListener { finish() }
+        // Clickable would make the whole screen a keyboard stop, where Enter closes it. Back and Done do that
+        root.isFocusable = false
         root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         root.setOnApplyWindowInsetsListener { _, insets ->
             bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -217,7 +226,9 @@ class EditActivity : Activity() {
 
     private fun topBar(): View {
         val bar = row()
-        val name = getString(if (isToday) R.string.today_widget else R.string.events_widget)
+        val name = widgetNames().getValue(widgetId)
+        // What TalkBack calls the screen: the theme shows no title bar
+        title = name
         bar.addView(heading(name, 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         move = ImageButton(this).apply {
             setImageResource(R.drawable.move_panel)
@@ -271,7 +282,8 @@ class EditActivity : Activity() {
         addChoices(showRow, names, chosen) { index ->
             val label = names[index].takeIf { index > 0 }
             store.setShow(widgetId, label)
-            say(resources.getQuantityString(R.plurals.label_events, count(), names[index], count()))
+            val events = count()
+            say(resources.getQuantityString(R.plurals.label_events, events, names[index], events))
         }
     }
 
@@ -340,7 +352,8 @@ class EditActivity : Activity() {
             setOnCheckedChangeListener { _, checked ->
                 save { copy(calendars = if (checked) calendars + calendar.id else calendars - calendar.id) }
                 val message = if (checked) R.plurals.calendar_on else R.plurals.calendar_off
-                say(resources.getQuantityString(message, count(), calendar.name, count()))
+                val events = count()
+                say(resources.getQuantityString(message, events, calendar.name, events))
             }
         }
         line.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
@@ -357,7 +370,9 @@ class EditActivity : Activity() {
             maxWidth = (resources.displayMetrics.widthPixels * 0.4f).toInt()
         }
         showLabels(button, calendar, labels)
-        button.setOnClickListener { labelsDialog(calendar, button) }
+        // The label dialog finds the button by this: the tab can be built again while the dialog is open
+        button.tag = calendar.id
+        button.setOnClickListener { labelsDialog(calendar) }
         line.addView(button)
         return line
     }
@@ -376,8 +391,8 @@ class EditActivity : Activity() {
         setSize(dp(12), dp(12))
     }
 
-    /** Ticks the labels of [calendar], and adds new ones. [button] is the calendar's button behind it. */
-    private fun labelsDialog(calendar: PhoneCalendar, button: Button) {
+    /** Ticks the labels of [calendar], and adds new ones. */
+    private fun labelsDialog(calendar: PhoneCalendar) {
         val content = column().apply { setPadding(dp(24), dp(8), dp(24), 0) }
         val list = column()
         content.addView(list)
@@ -385,9 +400,9 @@ class EditActivity : Activity() {
 
         fun current() = labelsOf(calendar, store.labels(widgetId))
 
-        fun apply(labels: Set<String>) {
+        fun saveLabels(labels: Set<String>) {
             store.setLabels(widgetId, calendar.id, labels)
-            showLabels(button, calendar, labels)
+            body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
             val names = sortedLabels(labels)
             val message = if (names.isEmpty()) {
                 getString(R.string.shows_only_all, calendar.name)
@@ -403,7 +418,7 @@ class EditActivity : Activity() {
             textSize = 16f
             minHeight = dp(48)
             isChecked = label in current()
-            setOnCheckedChangeListener { _, checked -> apply(if (checked) current() + label else current() - label) }
+            setOnCheckedChangeListener { _, checked -> saveLabels(if (checked) current() + label else current() - label) }
             boxes[label] = this
             list.addView(this)
         }
@@ -534,7 +549,7 @@ class EditActivity : Activity() {
         dialog = AlertDialog.Builder(this)
             .setTitle(R.string.labels)
             .setView(ScrollView(this).apply { addView(group) })
-            .setPositiveButton(R.string.close, null)
+            .setPositiveButton(R.string.done, null)
             .show()
     }
 
@@ -560,7 +575,7 @@ class EditActivity : Activity() {
         val flow = choiceRow()
         addChoices(flow, names, settings.look.style.ordinal) { index ->
             save { copy(look = look.copy(style = styles[index])) }
-            say(getString(R.string.style_now, names[index].lowercase()))
+            say(getString(R.string.style_now, names[index]))
         }
         body.addView(flow)
 
@@ -585,7 +600,7 @@ class EditActivity : Activity() {
                     percent.text = getString(R.string.percent, value)
                     bar.stateDescription = getString(R.string.percent, value)
                     save { copy(look = look.copy(background = value)) }
-                    val needsMore = value < SHADOW_BELOW && settings.look.style.plates == null
+                    val needsMore = hasShadow(value) && settings.look.style.plates == null
                     say(getString(if (needsMore) R.string.background_light else R.string.background_readable, value))
                 }
 
@@ -617,7 +632,7 @@ class EditActivity : Activity() {
             switches.addView(switch(title, on) { checked ->
                 save { copy(time = this.time.change(checked)) }
                 val now = settings.time
-                say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.titles_only))
+                say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
             })
         part(R.string.start_time, time.start) { copy(start = it) }
         part(R.string.end_time, time.end) { copy(end = it) }
@@ -648,7 +663,7 @@ class EditActivity : Activity() {
     }
 
     private fun sayDifference(before: Int, message: Int) {
-        val difference = kotlin.math.abs(count() - before)
+        val difference = abs(count() - before)
         say(resources.getQuantityString(message, difference, difference))
     }
 
@@ -675,7 +690,8 @@ class EditActivity : Activity() {
             val locale = resources.configuration.locales[0]
             val last = dayOf(System.currentTimeMillis(), zone).plusDays(settings.days.toLong())
             val day = last.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale))
-            say(resources.getQuantityString(R.plurals.shows_up_to, count(), day, count()))
+            val events = count()
+            say(resources.getQuantityString(R.plurals.shows_up_to, events, day, events))
         }
         fewer = roundButton(R.string.minus, R.string.day_fewer) { step(-1) }
         more = roundButton(R.string.plus, R.string.day_more) { step(1) }
@@ -786,5 +802,5 @@ class EditActivity : Activity() {
         intArrayOf(getColor(on), getColor(off)),
     )
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = px(value.toFloat())
 }

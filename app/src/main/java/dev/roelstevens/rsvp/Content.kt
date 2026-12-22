@@ -60,7 +60,13 @@ fun loadedContent(
     // Without the calendars no label is known, so the filter stays as it is
     val filter = calendars?.let { filterOf(it, ticked, picked, settings.show) } ?: Filter(emptyList(), null)
     val timeLeft = settings.time.automatic || settings.time.left
-    val options = AgendaOptions(settings.days, settings.ended, settings.allDay, settings.invites, timeLeft)
+    val options = AgendaOptions(
+        days = settings.days,
+        ended = settings.ended,
+        allDay = settings.allDay,
+        invites = settings.invites,
+        timeLeft = timeLeft,
+    )
 
     fun message(reason: Reason, nextChange: Long?) =
         LoadedContent(WidgetContent.Message(reason, settings.days, filter.shown), filter, nextChange)

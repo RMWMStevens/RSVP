@@ -100,11 +100,25 @@ class WidgetStyleTest {
         }
     }
 
-    /** The colours of one theme, by name, as `widget_colors.xml` has them. */
-    private fun colors(vararg folders: String): Map<String, Int> {
+    @Test
+    fun contrast_editScreen_meetsWcagInBothThemes() {
+        for (theme in listOf("values", "values-night")) {
+            val colors = colors(theme, file = "edit_colors.xml")
+            val needed = mapOf("edit_text" to 4.5, "edit_text_soft" to 4.5, "edit_accent" to 4.5, "edit_outline" to 3.0)
+            for (ground in listOf("edit_surface", "edit_box")) {
+                for ((name, limit) in needed) {
+                    val found = contrast(colors.getValue(name), over(colors.getValue(ground), black))
+                    assertTrue("$theme: $name has $found on $ground", found >= limit)
+                }
+            }
+        }
+    }
+
+    /** The colours of one theme, by name, as [file] has them. */
+    private fun colors(vararg folders: String, file: String = "widget_colors.xml"): Map<String, Int> {
         val entry = Regex("""<color name="(\w+)">([^<]+)</color>""")
         return folders.fold(emptyMap()) { found, folder ->
-            val text = File("src/main/res/$folder/widget_colors.xml").readText()
+            val text = File("src/main/res/$folder/$file").readText()
             found + entry.findAll(text).associate { it.groupValues[1] to argb(it.groupValues[2]) }
         }
     }

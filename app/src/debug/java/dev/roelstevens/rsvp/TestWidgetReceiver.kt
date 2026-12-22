@@ -22,8 +22,8 @@ import java.time.ZoneId
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
  *
  * `wall`, `events` and `show` hold for this one drawing: a resize, an alarm, a tap on the label button or
- * opening the app draws the calendar again, and another background can drop the wall. So send them with each
- * screenshot.
+ * opening the app or an Edit screen draws the calendar again, and another background can drop the wall. So
+ * send them with each screenshot.
  *
  * `adb shell am broadcast -n dev.roelstevens.rsvp.debug/dev.roelstevens.rsvp.TestWidgetReceiver
  * --es style clean --ei background 40 --es wall "'#FFFFFF'" --es events mockup`

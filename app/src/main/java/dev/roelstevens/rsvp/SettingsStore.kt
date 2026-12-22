@@ -81,7 +81,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
     /** Returns the labels picked per calendar in [widget]'s set. */
     fun labels(widget: Int): Map<Long, Set<String>> = synchronized(preferences) {
         ensure(widget)
-        val start = "labels.${labelSet(widget)}."
+        val start = labelPrefix(labelSet(widget))
         preferences.all.keys.filter { it.startsWith(start) }.associate { key ->
             key.removePrefix(start).toLong() to preferences.getStringSet(key, null).orEmpty().toSet()
         }
@@ -90,7 +90,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
     /** Saves the labels of [calendar] in [widget]'s set, which every widget with that set shows. */
     fun setLabels(widget: Int, calendar: Long, labels: Set<String>) = synchronized(preferences) {
         ensure(widget)
-        preferences.edit().putStringSet("labels.${labelSet(widget)}.$calendar", labels).apply()
+        preferences.edit().putStringSet("${labelPrefix(labelSet(widget))}$calendar", labels).apply()
     }
 
     /** Returns [widget] and those of [placed] that share its labels. */
@@ -112,7 +112,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
         val labels = labels(widget)
         val set = newSet()
         val editor = preferences.edit().putInt(prefix(widget) + LABEL_SET, set)
-        labels.forEach { (calendar, picked) -> editor.putStringSet("labels.$set.$calendar", picked) }
+        labels.forEach { (calendar, picked) -> editor.putStringSet("${labelPrefix(set)}$calendar", picked) }
         editor.apply()
         dropUnusedSets()
     }
@@ -127,6 +127,8 @@ class SettingsStore(private val preferences: SharedPreferences) {
     }
 
     private fun prefix(widget: Int) = "widget.$widget."
+
+    private fun labelPrefix(set: Int) = "labels.$set."
 
     private fun isKnown(widget: Int) = preferences.contains(prefix(widget) + LABEL_SET)
 

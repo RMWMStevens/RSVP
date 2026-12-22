@@ -95,7 +95,7 @@ class SettingsStoreTest {
 
         assertFalse(preferences.all.keys.any { it.startsWith("widget.") || it.startsWith("labels.") })
         // The start for a new widget stays
-        assertTrue(store.settings(3) == WidgetSettings())
+        assertEquals(WidgetSettings(), store.settings(3))
     }
 
     @Test

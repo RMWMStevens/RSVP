@@ -20,7 +20,7 @@
             android:baselineAligned="false"
             android:gravity="center_vertical">
 
-            <!-- Takes the width that the button leaves, so that a long date never pushes it off -->
+            <!-- Takes the width that the buttons leave, so that a long date never pushes them off -->
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
