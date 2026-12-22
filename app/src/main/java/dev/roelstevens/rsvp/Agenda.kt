@@ -7,7 +7,7 @@ import java.time.ZoneOffset
 
 // What the widget lists. Plain Kotlin, so unit tests can run it without a phone.
 
-/** How many days after today are listed. */
+/** How many days after today are listed. The text no_events names it too. */
 const val DAYS_AHEAD = 14L
 
 private const val MAX_EVENTS = 100
@@ -114,6 +114,10 @@ private data class Heading(val firstDay: LocalDate, val lastDay: LocalDate, val 
 fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
 fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+/** Returns when to redraw: at [change], or at [secondReadAt] when that is still to come and earlier. Null for never. */
+fun nextRedraw(change: Long?, secondReadAt: Long, now: Long): Long? =
+    listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
 
 private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     val storageZone = if (event.allDay) ZoneOffset.UTC else zone

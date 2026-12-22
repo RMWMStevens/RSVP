@@ -250,6 +250,7 @@ private class WidgetPainter(private val context: Context, private val look: Look
         if (!section.pinned) {
             opens.putExtra(EXTRA_TIME, section.firstDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
         }
+        views.setContentDescription(R.id.row, "$text, ${context.getString(R.string.opens_google_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }

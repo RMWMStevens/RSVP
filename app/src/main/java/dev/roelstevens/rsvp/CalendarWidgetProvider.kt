@@ -47,9 +47,9 @@ fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
 
 /**
  * The widget, and through [TodayWidgetProvider] the today widget. Nothing runs between two changes: one
- * alarm redraws both at the next start or end of an event, at the next minute of a time left, or at
- * midnight. [SignalReceiver] redraws them after a change from outside. In Classic the home screen keeps the
- * date current by itself (TextClock).
+ * alarm redraws both at the next start or end of an event, at the next minute of a time left, at
+ * midnight, or 20 seconds after a refresh. [SignalReceiver] redraws them after a change from outside. In
+ * Classic the home screen keeps the date current by itself (TextClock).
  */
 open class CalendarWidgetProvider : AppWidgetProvider() {
 
@@ -179,10 +179,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                     log(id, size, look, drawing, millis)
                 }
             }
-            // A drawn date does not move by itself, so it needs midnight also when there are no events
+            // A drawn date does not move by itself, so it needs midnight also without calendar access or a picked
+            // calendar
             val nextMidnight = midnight(today.plusDays(1), zone)
             val change = loaded.nextChange ?: nextMidnight.takeIf { look.style.drawnText }
-            val next = listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
+            val next = nextRedraw(change, secondReadAt, now)
             setAlarm(context, next)
             if (BuildConfig.DEBUG) Log.d("RSVP", "Next redraw in ${next?.let { (it - now) / 1000 }} s")
         }

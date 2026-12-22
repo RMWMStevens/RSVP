@@ -367,6 +367,26 @@ class AgendaTest {
     }
 
     @Test
+    fun nextRedraw_secondReadBeforeTheChange_isTheSecondRead() {
+        assertEquals(noon + 20_000, nextRedraw(noon + 60_000, noon + 20_000, noon))
+    }
+
+    @Test
+    fun nextRedraw_changeBeforeTheSecondRead_isTheChange() {
+        assertEquals(noon + 10_000, nextRedraw(noon + 10_000, noon + 20_000, noon))
+    }
+
+    @Test
+    fun nextRedraw_secondReadPassed_isTheChange() {
+        assertEquals(noon + 60_000, nextRedraw(noon + 60_000, noon, noon))
+    }
+
+    @Test
+    fun nextRedraw_noChangeOrSecondRead_isNull() {
+        assertNull(nextRedraw(null, 0, noon))
+    }
+
+    @Test
     fun agenda_noEvents_isEmptyAndChangesAtMidnight() {
         val result = build()
 
