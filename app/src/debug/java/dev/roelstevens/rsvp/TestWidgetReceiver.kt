@@ -14,9 +14,9 @@ import java.time.ZoneId
  * no calendar of the phone's owner. All extras are optional:
  * - `style` (a name of [WidgetStyle], such as metro) and `background` (0 to 95) are saved for every widget;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
- * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, or colors:
- *   event colours that are hard to see on a card) shows made-up events instead of the calendar, in five
- *   made-up calendars with the labels me, work and others.
+ * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
+ *   event colours that are hard to see on a card, or ranges: events of several days that start later) shows
+ *   made-up events instead of the calendar, in five made-up calendars with the labels me, work and others.
  *   Run `today` between 01:00 and 20:30: later, its 20:30 event is on or over; earlier, the event that is on
  *   began yesterday;
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
@@ -48,6 +48,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
             "many" -> madeUp.data(madeUp.many())
             "today" -> madeUp.data(madeUp.today())
             "colors" -> madeUp.data(madeUp.colors())
+            "ranges" -> madeUp.data(madeUp.ranges())
             else -> madeUp.data(madeUp.mockup())
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
@@ -162,6 +163,9 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
             "Wit" to 0xFFFFFFFF, "Zwart" to 0xFF000000, "Blauw" to 0xFF0050EF, "Papier" to 0xFFFBFBFE,
         ).map { (name, color) -> allDay(name, color.toInt(), day) }
     }
+
+    /** A night and a holiday that start later: each row names its last day. */
+    fun ranges() = listOf(timed("Nachtdienst", lilac, at(2, 23), at(3, 1)), allDay("Vakantie", green, 3, 6))
 
     /** 40 events under 28 headings: 14 ranges that are on, then 14 days. */
     fun many() = (1L..14L).map { allDay("Project $it", green, -it, it) } +
