@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Behind today's and pinned events: white at 12% -->
+<!-- Behind an event: white, tinted by the widget to the card's opacity -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners android:radius="14dp" />
-    <solid android:color="#1FFFFFFF" />
+    <solid android:color="#FFFFFF" />
 </shape>

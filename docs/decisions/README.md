@@ -22,3 +22,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 |---|---|
 | [20261208-build-and-release.md](20261208-build-and-release.md) | Language, how the app gets on the phone, app ID, test phone, release key backup, when the build pipeline runs |
 | [20261208-event-list.md](20261208-event-list.md) | Which calendars show, declined events, events of several days, today and ended events |
+| [20261208-look.md](20261208-look.md) | The styles, the background, soft edges, which styles get built |

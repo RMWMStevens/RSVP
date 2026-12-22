@@ -1,7 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#0A0818</color>
-    <color name="heading_line">#4D00E5FF</color>
-    <color name="now_chip">#7FF6FF</color>
-    <color name="now_chip_text">#0A0818</color>
-</resources>
+    <color name="icon_background">#0A0818</color></resources>

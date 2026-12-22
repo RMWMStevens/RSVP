@@ -2,6 +2,12 @@
 
 A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the next 14 days from the calendars you pick in the app. A tap on the date opens Google Calendar at today, a tap on an event opens that event. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
+## Look
+
+Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the calendar's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (no glow or lines). Below 65% background the text has a dark shadow. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
+
+Synth and Clean draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font. The font is under the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)). The other images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
+
 ## Build
 
 Needs JDK 21 and the Android SDK (platform 37.0, build-tools 37.0.0). Point `JAVA_HOME` at JDK 21 and `ANDROID_HOME` at the SDK (or set `sdk.dir` in `local.properties`), then:
@@ -18,7 +24,7 @@ This runs the unit tests and Android lint and builds both variants. A Kotlin or 
 ./gradlew installDebug
 ```
 
-The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
+The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "RSVP debug", so it never replaces a release. It also takes a message from adb that draws the widget with made-up events on a plain backdrop, for screenshots (see `app/src/debug/.../TestWidgetReceiver.kt`). With more than one device, set `ANDROID_SERIAL` first. Open the app, allow access to your calendars, tick the ones to show and press **Add widget**.
 
 ## Release
 

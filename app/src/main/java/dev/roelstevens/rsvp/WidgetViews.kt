@@ -3,6 +3,8 @@ package dev.roelstevens.rsvp
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.provider.CalendarContract
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -16,29 +18,29 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import kotlin.math.roundToInt
 
 const val ACTION_OPEN_EVENT = "dev.roelstevens.rsvp.OPEN_EVENT"
 const val EXTRA_EVENT_ID = "eventId"
 
-/** The widget as drawn, the number of events in it, and when to draw it again (null: only on a new signal). */
-class WidgetDrawing(val views: RemoteViews, val events: Int, val nextChange: Long?)
+/** What the widget says under the date. */
+sealed interface WidgetContent {
+    data class Events(val agenda: Agenda) : WidgetContent
 
-/** Draws the widget: today's date above the coming events, or above the reason there are none. */
-fun drawWidget(context: Context, now: Long, zone: ZoneId): WidgetDrawing {
-    val pattern = DateFormat.getBestDateTimePattern(context.resources.configuration.locales[0], "EEEdMMM")
-    val views = RemoteViews(context.packageName, R.layout.calendar_widget).apply {
-        setCharSequence(R.id.date, "setFormat12Hour", pattern)
-        setCharSequence(R.id.date, "setFormat24Hour", pattern)
-        setOnClickPendingIntent(R.id.date_tap, activity(context, OpenCalendarActivity::class.java))
-    }
+    /** Why there are no events, and the screen a tap on it opens. */
+    data class Message(val text: Int, val opens: Class<*>) : WidgetContent
+}
 
-    fun message(text: Int, opens: Class<*>, nextChange: Long?): WidgetDrawing {
-        views.setViewVisibility(R.id.list, View.GONE)
-        views.setViewVisibility(R.id.message, View.VISIBLE)
-        views.setTextViewText(R.id.message, context.getText(text))
-        views.setOnClickPendingIntent(R.id.message, activity(context, opens))
-        return WidgetDrawing(views, 0, nextChange)
-    }
+/** [nextChange] is when to look again, null for only on a new signal. */
+class LoadedContent(val content: WidgetContent, val nextChange: Long?)
+
+/** The widget as drawn, and the size of the images drawn for it. */
+class WidgetDrawing(val views: RemoteViews, val imageBytes: Int)
+
+/** Returns what the widget has to say at [now]: the coming events, or the reason there are none. */
+fun loadContent(context: Context, now: Long, zone: ZoneId): LoadedContent {
+    fun message(text: Int, opens: Class<*>, nextChange: Long?) =
+        LoadedContent(WidgetContent.Message(text, opens), nextChange)
 
     if (!hasCalendarAccess(context)) return message(R.string.needs_access, MainActivity::class.java, null)
     val picked = pickedCalendars(context)
@@ -59,59 +61,103 @@ fun drawWidget(context: Context, now: Long, zone: ZoneId): WidgetDrawing {
             message(R.string.no_events, OpenCalendarActivity::class.java, agenda.nextChange)
         }
     }
-
-    views.setViewVisibility(R.id.message, View.GONE)
-    views.setViewVisibility(R.id.list, View.VISIBLE)
-    views.setRemoteAdapter(R.id.list, AgendaItems(context, agenda, pattern).build())
-    // Mutable, so that each row can fill in its event
-    val openEvent = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, OpenCalendarActivity::class.java).setAction(ACTION_OPEN_EVENT),
-        PendingIntent.FLAG_MUTABLE,
-    )
-    views.setPendingIntentTemplate(R.id.list, openEvent)
-    return WidgetDrawing(views, agenda.sections.sumOf { it.events.size }, agenda.nextChange)
+    return LoadedContent(WidgetContent.Events(agenda), agenda.nextChange)
 }
 
-private fun activity(context: Context, opens: Class<*>): PendingIntent =
-    PendingIntent.getActivity(context, 0, Intent(context, opens), PendingIntent.FLAG_IMMUTABLE)
+/**
+ * Draws a widget [widthDp] wide: the date of [today] above [content], in [look]. It reads no settings or
+ * calendars, so a preview can draw any look.
+ */
+fun drawWidget(context: Context, content: WidgetContent, look: Look, today: LocalDate, widthDp: Int): WidgetDrawing =
+    Drawer(context, look, widthDp).widget(content, today)
 
-/** The list's headings and event rows. */
-private class AgendaItems(
-    private val context: Context,
-    private val agenda: Agenda,
-    datePattern: String,
-) {
-    private val dates = DateTimeFormatter.ofPattern(datePattern, context.resources.configuration.locales[0])
+private class Drawer(private val context: Context, private val look: Look, private val widthDp: Int) {
+    private val style = look.style
+    private val shadow = hasShadow(look.background)
+    private val locale = context.resources.configuration.locales[0]
+    private val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
+    private val dates = DateTimeFormatter.ofPattern(pattern, locale)
     private val times = DateFormat.getTimeFormat(context)
+    private var imageBytes = 0
 
-    fun build(): RemoteViews.RemoteCollectionItems {
-        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2)
+    fun widget(content: WidgetContent, today: LocalDate): WidgetDrawing {
+        val views = layout(if (shadow) R.layout.calendar_widget else R.layout.calendar_widget_plain)
+        // A widget can be drawn over the one before it: every part is set, also the hidden ones
+        views.show(R.id.background_image, look.background > 0)
+        views.setInt(R.id.background_image, "setImageAlpha", alphaOf(look.background))
+        header(views, today)
+        views.show(R.id.list, content is WidgetContent.Events)
+        views.show(R.id.message, content is WidgetContent.Message)
+        when (content) {
+            is WidgetContent.Message -> {
+                views.setTextViewText(R.id.message, context.getText(content.text))
+                views.setOnClickPendingIntent(R.id.message, activity(content.opens))
+            }
+            is WidgetContent.Events -> list(views, content.agenda)
+        }
+        return WidgetDrawing(views, imageBytes)
+    }
+
+    private fun header(views: RemoteViews, today: LocalDate) {
+        views.show(R.id.date, !style.drawnText)
+        views.show(R.id.date_image, style.drawnText)
+        views.show(R.id.header_line, style.headerLine)
+        views.setCharSequence(R.id.date, "setFormat12Hour", pattern)
+        views.setCharSequence(R.id.date, "setFormat24Hour", pattern)
+        views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
+        if (!style.drawnText) return
+        val text = date(today)
+        // 14 dp of the header's padding on both sides
+        val image = image(text, 23f, 0.01f, TEXT, widthDp - 28, DATE_HALO)
+        views.setImageViewBitmap(R.id.date_image, image)
+        views.setContentDescription(R.id.date_image, text)
+    }
+
+    private fun list(views: RemoteViews, agenda: Agenda) {
+        // Four: the heading and event layouts with a shadow and without, so a change of look fits the list
+        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(4)
         for (section in agenda.sections) {
             // Headings have negative IDs, so that they never match an event's
             val headingId = -(section.firstDay.toEpochDay() * 100_000 + section.lastDay.toEpochDay())
-            items.addItem(headingId, heading(section))
+            items.addItem(headingId, heading(section, agenda.today))
             for (item in section.events) {
                 val id = (item.event.id shl 32) + item.event.begin / 60_000
                 items.addItem(id, row(item, today = section.pinned || section.firstDay == agenda.today))
             }
         }
-        return items.build()
+        views.setRemoteAdapter(R.id.list, items.build())
+        // Mutable, so that each row can fill in its event
+        val openEvent = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, OpenCalendarActivity::class.java).setAction(ACTION_OPEN_EVENT),
+            PendingIntent.FLAG_MUTABLE,
+        )
+        views.setPendingIntentTemplate(R.id.list, openEvent)
     }
 
-    private fun date(day: LocalDate): String = day.format(dates)
-
-    private fun heading(section: AgendaSection): RemoteViews {
+    private fun heading(section: AgendaSection, today: LocalDate): RemoteViews {
         val text = when {
             section.pinned -> context.getString(R.string.range, date(section.firstDay), date(section.lastDay))
-            section.firstDay == agenda.today -> context.getString(R.string.today)
-            section.firstDay == agenda.today.plusDays(1) -> context.getString(R.string.tomorrow)
+            section.firstDay == today -> context.getString(R.string.today)
+            section.firstDay == today.plusDays(1) -> context.getString(R.string.tomorrow)
             else -> date(section.firstDay)
         }
-        return RemoteViews(context.packageName, R.layout.widget_heading).apply {
-            setTextViewText(R.id.heading, text)
+        val views = layout(if (shadow) R.layout.widget_heading else R.layout.widget_heading_plain)
+        views.show(R.id.heading_text, !style.drawnText)
+        views.show(R.id.heading_image, style.drawnText)
+        views.show(R.id.heading_line, style.headingLine != 0)
+        views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
+        if (style.drawnText) {
+            // 18 dp from both edges of the widget
+            val image = image(text.uppercase(locale), 12f, 0.12f, HEADING_TEXT, widthDp - 36)
+            views.setImageViewBitmap(R.id.heading_image, image)
+            views.setContentDescription(R.id.heading_image, text)
+        } else {
+            views.setTextViewText(R.id.heading_text, text)
+            views.setTextColor(R.id.heading_text, HEADING_TEXT)
         }
+        return views
     }
 
     private fun row(item: AgendaEvent, today: Boolean): RemoteViews {
@@ -133,34 +179,62 @@ private class AgendaItems(
         // The calendar storage can hand out a colour without an alpha value
         val color = event.color or 0xFF000000.toInt()
 
-        return RemoteViews(context.packageName, R.layout.widget_event).apply {
-            setImageViewResource(R.id.card_fill, if (today) R.drawable.card_today else R.drawable.card_other)
-            setInt(R.id.card_border, "setColorFilter", color)
-            setInt(R.id.pill, "setColorFilter", color)
-            setTextViewText(R.id.time, if (item.onNow) withNowChip(time) else time)
-            setTextViewText(R.id.title, title)
-            setContentDescription(R.id.card, description)
-            setOnClickFillInIntent(
-                R.id.card,
-                Intent()
-                    .putExtra(EXTRA_EVENT_ID, event.id)
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
-            )
+        val views = layout(if (shadow) R.layout.widget_event else R.layout.widget_event_plain)
+        val card = white(if (today) style.cardToday(look.background) else style.cardOther)
+        views.setColorStateList(R.id.card, "setBackgroundTintList", ColorStateList.valueOf(card))
+        views.show(R.id.glow, style.glow)
+        if (style.glow) {
+            views.setImageViewResource(R.id.glow, if (today) R.drawable.glow_today else R.drawable.glow_other)
+            views.setInt(R.id.glow, "setColorFilter", color)
         }
+        views.show(R.id.pill, style.pill != Pill.NONE)
+        if (style.pill != Pill.NONE) {
+            val pill = if (style.pill == Pill.GLOWING) R.drawable.pill_glow else R.drawable.pill_plain
+            views.setImageViewResource(R.id.pill, pill)
+            views.setInt(R.id.pill, "setColorFilter", color)
+        }
+        views.setTextViewText(R.id.time, if (item.onNow) withNowLabel(time) else time)
+        views.setTextColor(R.id.time, if (today) TEXT else TEXT_SOFT)
+        views.setTextViewText(R.id.title, title)
+        views.setTextColor(R.id.title, TEXT)
+        views.setContentDescription(R.id.card, description)
+        views.setOnClickFillInIntent(
+            R.id.card,
+            Intent()
+                .putExtra(EXTRA_EVENT_ID, event.id)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
+        )
+        return views
     }
 
     /** Puts "Now" after the time, as part of the same text, so that it wraps with large text. */
-    private fun withNowChip(time: String): CharSequence {
+    private fun withNowLabel(time: String): CharSequence {
         val text = SpannableStringBuilder(time).append("  ")
         val start = text.length
-        // Non-breaking spaces keep the chip's padding with the word
+        // Non-breaking spaces keep the label's padding with the word
         text.append('\u00A0').append(context.getString(R.string.now)).append('\u00A0')
         listOf(
-            BackgroundColorSpan(context.getColor(R.color.now_chip)),
-            ForegroundColorSpan(context.getColor(R.color.now_chip_text)),
+            BackgroundColorSpan(style.nowFill),
+            ForegroundColorSpan(style.nowText),
             RelativeSizeSpan(0.9f),
         ).forEach { text.setSpan(it, start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
     }
+
+    private fun image(text: String, sizeSp: Float, spacing: Float, colour: Int, roomDp: Int, halo: Int = 0): Bitmap {
+        val room = (roomDp * context.resources.displayMetrics.density).roundToInt()
+        val image = textImage(context, text, sizeSp, spacing, colour, room, shadow, halo)
+        imageBytes += image.allocationByteCount
+        return image
+    }
+
+    private fun date(day: LocalDate): String = day.format(dates)
+
+    private fun layout(id: Int) = RemoteViews(context.packageName, id)
+
+    private fun RemoteViews.show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
+
+    private fun activity(opens: Class<*>): PendingIntent =
+        PendingIntent.getActivity(context, 0, Intent(context, opens), PendingIntent.FLAG_IMMUTABLE)
 }

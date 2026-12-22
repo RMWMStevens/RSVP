@@ -22,4 +22,12 @@
     <string name="allow_access">Allow access</string>
     <string name="calendars">Calendars</string>
     <string name="not_synced">%1$s\nNot synced on this phone</string>
+
+    <string name="style">Style</string>
+    <string name="style_synth">Synth</string>
+    <string name="style_clean">Clean</string>
+    <string name="style_classic">Classic</string>
+    <string name="background">Background</string>
+    <string name="background_percent">Background: %1$d%%</string>
+    <string name="percent">%1$d%%</string>
 </resources>

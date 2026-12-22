@@ -13,9 +13,11 @@ import android.provider.CalendarContract.Instances
 import java.time.Instant
 import java.time.ZoneId
 
-// The phone's calendar storage, which RSVP only reads, and the calendars picked in RSVP
+// The phone's calendar storage, which RSVP only reads, and what is picked in RSVP
 
 private const val PICKED = "calendars"
+private const val STYLE = "style"
+private const val BACKGROUND = "background"
 
 /** A calendar on the phone. */
 data class PhoneCalendar(val id: Long, val name: String, val account: String, val synced: Boolean)
@@ -31,6 +33,19 @@ fun pickedCalendars(context: Context): Set<Long> =
 fun setCalendarPicked(context: Context, id: Long, picked: Boolean) {
     val ids = pickedCalendars(context).let { if (picked) it + id else it - id }
     preferences(context).edit().putStringSet(PICKED, ids.map { it.toString() }.toSet()).apply()
+}
+
+/** Returns the picked style and background: Synth with no background until another is picked. */
+fun savedLook(context: Context): Look {
+    val saved = preferences(context)
+    return Look(
+        WidgetStyle.entries.firstOrNull { it.name == saved.getString(STYLE, null) } ?: WidgetStyle.SYNTH,
+        saved.getInt(BACKGROUND, 0),
+    )
+}
+
+fun saveLook(context: Context, look: Look) {
+    preferences(context).edit().putString(STYLE, look.style.name).putInt(BACKGROUND, look.background).apply()
 }
 
 /**

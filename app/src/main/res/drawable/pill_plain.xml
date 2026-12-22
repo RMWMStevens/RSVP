@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Classic's pill, without a glow: white, so that the widget can give it the event's colour. The inset is
+     the room the glowing pill has for its glow, so both bars stand in the same place -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="6dp"
+    android:insetTop="6dp"
+    android:insetRight="6dp"
+    android:insetBottom="6dp">
+    <shape>
+        <size
+            android:width="4dp"
+            android:height="12dp" />
+        <corners android:radius="2dp" />
+        <solid android:color="#FFFFFF" />
+    </shape>
+</inset>

@@ -1,86 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An event row in the list: a card with a border and a pill in the event's colour -->
-<!-- The outer layout keeps the gap between two cards outside the card -->
+<!-- An event row with a text shadow -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="12dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="12dp">
+    android:theme="@style/WidgetShadow">
 
-    <FrameLayout
-        tools:ignore="UselessParent"
-        android:id="@+id/card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:focusable="true"
-        android:foreground="@drawable/tap_ripple">
-
-        <ImageView
-            android:id="@+id/card_fill"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/card_other" />
-
-        <ImageView
-            android:id="@+id/card_border"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/card_border" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:minHeight="56dp"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="8dp">
-
-            <ImageView
-                android:id="@+id/pill"
-                android:layout_width="4dp"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:minHeight="34dp"
-                android:scaleType="fitXY"
-                android:src="@drawable/pill" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/time"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:shadowColor="#D9000000"
-                    android:shadowDy="3"
-                    android:shadowRadius="8"
-                    android:textColor="#D9FFFFFF"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:shadowColor="#D9000000"
-                    android:shadowDy="3"
-                    android:shadowRadius="8"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
+    <include layout="@layout/widget_event_body" />
 </FrameLayout>
