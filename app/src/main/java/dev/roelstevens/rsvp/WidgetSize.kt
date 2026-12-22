@@ -29,8 +29,9 @@ private const val DEFAULT_WIDTH_DP = 250
 
 /**
  * Returns the size of a widget [widthDp] by [heightDp] with text at [textScale]. Each is 0 when the home
- * screen tells none: then the widget gets the header. The padding stays the same and the header grows
- * little with the text, so the height that a low widget stays under grows by less than the text does.
+ * screen tells none: then the widget counts as 250 dp wide and not low. The padding stays the same and
+ * the header grows little with the text, so the height that a low widget stays under grows by less than the
+ * text does.
  */
 fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = WidgetSize(
     widthDp = widthDp.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP,

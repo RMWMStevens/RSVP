@@ -352,18 +352,11 @@ class AgendaTest {
     }
 
     @Test
-    fun lineLabel_eachKindOfEvent_isAllDayTimeLeftOrStart() {
-        val result = buildToday(
-            allDay("Holiday", "2026-12-22"),
-            timed("Long", "2026-12-21T09:00", "2026-12-23T18:00"),
-            timed("On now", "2026-12-22T11:00", "2026-12-22T12:15"),
-            timed("Later", "2026-12-22T20:30", "2026-12-22T21:00"),
-        )
+    fun rowTime_onNowWithADayOrMoreLeft_countsAsAllDayOnOneLine() {
+        val event = timed("Long", "2026-12-21T09:00", "2026-12-23T18:00")
 
-        assertEquals(
-            listOf(LineLabel.ALL_DAY, LineLabel.ALL_DAY, LineLabel.TIME_LEFT, LineLabel.START),
-            result.map { lineLabel(it) },
-        )
+        assertEquals(RowTime("All day", null), time(event, oneLine = true))
+        assertEquals(RowTime("11:00 - 13:00", "Now"), time(event, narrow = true))
     }
 
     /** Returns the row time of [event] at noon, on the first widget's rows unless [narrow] or [oneLine]. */

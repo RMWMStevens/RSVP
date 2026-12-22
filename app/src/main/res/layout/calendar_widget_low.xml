@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A low widget with a text shadow. The ID and clipToOutline keep the home screen from rounding it
+<!-- A widget without the header, with a text shadow. The ID and clipToOutline keep the home screen from rounding it
      itself -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"

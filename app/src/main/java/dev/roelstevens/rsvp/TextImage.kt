@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
  * [halo] colour, else 3 dp.
  *
  * An image already in [images] is returned again: the drawings of one update then share it, and Android
- * counts it once. [shadow] is the same for all of them.
+ * counts it once.
  */
 fun textImage(
     context: Context,
@@ -38,7 +38,7 @@ fun textImage(
         this.color = color
     }
     val width = ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceAtMost(maxWidth)
-    val key = listOf(text, sizeSp, spacing, color, width, halo)
+    val key = listOf(text, sizeSp, spacing, color, width, shadow, halo)
     images[key]?.let { return it }
     val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width).setIncludePad(false).build()
     val room = ((if (halo == 0) 3 else 6) * metrics.density).roundToInt()

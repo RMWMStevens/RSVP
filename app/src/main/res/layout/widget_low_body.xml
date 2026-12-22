@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A widget without the header (the today widget, or a first widget too low for it): the background and
+<!-- A widget without the header (the today widget, or a first widget too low or too narrow for it): the background and
      the list, which fades over less of it. A tap that nothing else takes opens Google Calendar -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 

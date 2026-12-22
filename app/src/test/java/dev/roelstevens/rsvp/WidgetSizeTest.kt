@@ -79,10 +79,11 @@ class WidgetSizeTest {
 
     @Test
     fun needDrawingEach_uprightAndTurnedThatDiffer_isTrue() {
-        // Each pair differs in one thing: two lists, the header for its height, the narrow rows
+        // Two lists, a low widget, narrow rows, and the header for its width
         assertTrue(needDrawingEach(listOf(widgetSize(560, 558, 1f), widgetSize(900, 558, 1f))))
         assertTrue(needDrawingEach(listOf(widgetSize(364, 558, 1f), widgetSize(364, 102, 1f))))
         assertTrue(needDrawingEach(listOf(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f))))
+        assertTrue(needDrawingEach(listOf(widgetSize(190, 558, 1f), widgetSize(210, 558, 1f))))
     }
 
     @Test

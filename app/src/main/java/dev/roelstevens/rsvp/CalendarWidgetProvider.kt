@@ -77,7 +77,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
 
     /**
      * A widget got another size. In the first widget, the height and the width pick the layout and the drawn
-     * texts wrap at the width. In the today widget, the width picks one or two lines per event.
+     * texts wrap at the width. In the today widget, the width picks one or two lines per event, and narrow
+     * rows.
      */
     override fun onAppWidgetOptionsChanged(
         context: Context,
@@ -176,7 +177,13 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             }
             val options = manager.getAppWidgetOptions(id)
             val sizes = if (changesSize(context)) launcherSizes(context, options) else emptyMap()
-            return if (needDrawingEach(sizes.values)) {
+            // The today widget's drawing only differs between narrow rows and others
+            val eachSize = if (todayWidget) {
+                sizes.values.distinctBy { it.narrow }.size > 1
+            } else {
+                needDrawingEach(sizes.values)
+            }
+            return if (eachSize) {
                 drawEach(sizes, ::draw)
             } else {
                 draw(uprightSize(context, options), HashMap())
@@ -191,8 +198,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         )
 
         /**
-         * Returns whether this is a tablet or a fold: there a widget gets another size when the screen turns or
-         * unfolds, without RSVP being told.
+         * Returns whether this is a tablet or a fold: there the home screen can change a widget's size, when the
+         * screen turns or unfolds, without telling RSVP.
          */
         private fun changesSize(context: Context): Boolean =
             context.resources.configuration.smallestScreenWidthDp >= TABLET_WIDTH_DP ||

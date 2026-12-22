@@ -72,16 +72,6 @@ fun todayEvents(agenda: Agenda): List<AgendaEvent> = agenda.sections
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.event.title },
     )
 
-/** What stands before the title in a row of one line. */
-enum class LineLabel { ALL_DAY, TIME_LEFT, START }
-
-/** Returns the label of [item]: an event on now with 24 hours or more left counts as all day. */
-fun lineLabel(item: AgendaEvent): LineLabel = when {
-    item.minutesLeft != null -> LineLabel.TIME_LEFT
-    item.event.allDay || item.onNow -> LineLabel.ALL_DAY
-    else -> LineLabel.START
-}
-
 /** What an event's row shows for its time: [time], then [label] on the style's colour. Each can be null. */
 data class RowTime(val time: String?, val label: String?)
 
@@ -99,13 +89,11 @@ fun rowTime(
     narrow: Boolean,
     oneLine: Boolean,
 ): RowTime = when {
-    oneLine -> when (lineLabel(item)) {
-        LineLabel.ALL_DAY -> RowTime(allDay, null)
-        LineLabel.TIME_LEFT -> RowTime(null, label)
-        LineLabel.START -> RowTime(start, null)
-    }
-    narrow && item.minutesLeft != null -> RowTime(null, label)
-    else -> RowTime(time, label)
+    (oneLine || narrow) && item.minutesLeft != null -> RowTime(null, label)
+    !oneLine -> RowTime(time, label)
+    // An event on now with 24 hours or more left counts as all day
+    item.event.allDay || item.onNow -> RowTime(allDay, null)
+    else -> RowTime(start, null)
 }
 
 /** Returns [underAnHour] with the minutes, or [fromAnHour] with the hours and minutes, filled in. */

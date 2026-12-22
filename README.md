@@ -13,7 +13,7 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, no refresh button, no location |
 
-On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, each update holds a drawing for each layout those sizes need, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
+On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size when those sizes need different layouts, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 

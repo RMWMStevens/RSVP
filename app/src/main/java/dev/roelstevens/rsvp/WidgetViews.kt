@@ -95,8 +95,8 @@ fun drawWidget(
     look: Look,
     today: LocalDate,
     size: WidgetSize,
-    images: MutableMap<Any, Bitmap> = HashMap(),
-    ring: Boolean = false,
+    images: MutableMap<Any, Bitmap>,
+    ring: Boolean,
 ): WidgetDrawing = WidgetPainter(context, look, size, images).widget(content, today, ring)
 
 /** Draws a today widget of [size]: what is left of today, from the same [content] as the other widget. */
@@ -105,7 +105,7 @@ fun drawTodayWidget(
     content: WidgetContent,
     look: Look,
     size: WidgetSize,
-    images: MutableMap<Any, Bitmap> = HashMap(),
+    images: MutableMap<Any, Bitmap>,
 ): WidgetDrawing = WidgetPainter(context, look, size, images).todayWidget(content)
 
 /**
@@ -320,7 +320,9 @@ private class WidgetPainter(
         if (!section.pinned) {
             opens.putExtra(EXTRA_TIME, section.firstDay.atTime(12, 0).atZone(zone).toInstant().toEpochMilli())
         }
-        views.setContentDescription(R.id.row, "$text, ${context.getString(R.string.opens_google_calendar)}")
+        // Starts with what shows, so that voice control finds the row by it
+        val read = if (shown == text) text else "$shown, $text"
+        views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_google_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }
