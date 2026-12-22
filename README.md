@@ -51,8 +51,10 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 
 `.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. The first run needs:
 
-- the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded;
+- the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded. It holds one key, with the same password as the keystore;
 - the secret `RSVP_KEYSTORE_PASSWORD`;
 - the repo variable `RSVP_CERT_SHA256`: the SHA-256 fingerprint of the release certificate.
 
 The release APK asks to read calendars and to set exact alarms, nothing else.
+
+To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, do the step under [After installing](#after-installing).
