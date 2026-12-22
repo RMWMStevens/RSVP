@@ -101,11 +101,16 @@ class PlatedViews(
     /** Takes the date's plate away, for a top bar without room for a date. */
     fun noDate(views: RemoteViews) = views.setInt(R.id.date_tap, "setBackgroundResource", 0)
 
-    /** Returns the width in dp of [date], as [written], at [sizeSp]. [measure] measures a text. */
-    fun dateWidth(date: String, sizeSp: Float, measure: (String, Float, Typeface) -> Int): Int = when (plates.dateKind) {
+    /** The date's text size at normal font size. */
+    val dateSp: Float = plates.dateSp
+
+    /** Returns the width in dp of [date], as [written], at [sizeSp]. */
+    fun dateWidth(date: String, sizeSp: Float): Int = when (plates.dateKind) {
         DateKind.FLAPS -> flapWidthDp(context, date.split(' '), sizeSp, tight)
-        DateKind.GRADIENT -> measure(date, sizeSp, context.resources.getFont(R.font.chakra_petch))
-        DateKind.TEXT, DateKind.BAR -> measure(date, sizeSp, dateFace())
+        // Only the gradient date is drawn with room between its letters
+        DateKind.GRADIENT ->
+            context.textWidthDp(date, sizeSp, DATE_SPACING, context.resources.getFont(R.font.chakra_petch))
+        DateKind.TEXT, DateKind.BAR -> context.textWidthDp(date, sizeSp, 0f, dateFace())
     }
 
     private fun dateFace(): Typeface = when {
@@ -283,13 +288,13 @@ class PlatedViews(
             views.setColorStateList(R.id.column, "setBackgroundTintList", ColorStateList.valueOf(event.color))
         }
         // A stub without a time is a plain band
-        val side = if (plates.stub && column) 10f else 0f
-        val ends = if (column) padding.top else 0f
-        views.setViewPadding(R.id.column, px(side), px(if (plates.stub) 6f else ends), px(side), px(if (plates.stub) 6f else ends))
+        val side = if (plates.stub && column) STUB_SIDE else 0f
+        val ends = if (plates.stub) 6f else if (column) padding.top else 0f
+        views.setViewPadding(R.id.column, px(side), px(ends), px(side), px(ends))
         val width = when {
             !plates.stub -> 42f
-            column -> 66f
-            else -> 16f
+            column -> STUB_WIDTH
+            else -> BARE_STUB_WIDTH
         }
         views.setInt(R.id.column, "setMinimumWidth", px(width))
         views.setViewLayoutMargin(R.id.column, RemoteViews.MARGIN_END, if (plates.stub) 0f else 12f, DIP)
@@ -309,12 +314,12 @@ class PlatedViews(
         // Without room for both on one line, the label goes under the time
         val label = event.shown.label
         val below = time != null && (!roomy || label != null && !fitBeside(time, label, widthDp))
-        views.show(R.id.time_line, time != null || event.shown.label != null)
+        views.show(R.id.time_line, time != null || label != null)
         views.show(R.id.time, time != null)
         views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
         views.setColor(R.id.time, "setTextColor", detail)
-        label(views, R.id.label, event.shown.label.takeIf { !below }, event.today, after = time != null)
-        label(views, R.id.label_below, event.shown.label.takeIf { below }, event.today, after = false)
+        label(views, R.id.label, label.takeIf { !below }, event.today, after = time != null)
+        label(views, R.id.label_below, label.takeIf { below }, event.today, after = false)
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
         views.show(R.id.location, event.location != null)
@@ -352,12 +357,12 @@ class PlatedViews(
         } else {
             views.setColor(R.id.time, "setTextColor", if (event.today) colors.detail else colors.detailLater)
         }
-        val side = if (plates.stub && time.isNotEmpty()) 10f else 0f
+        val side = if (plates.stub && time.isNotEmpty()) STUB_SIDE else 0f
         views.setViewPadding(R.id.time, px(side), px(padding.top), px(side), px(padding.bottom))
         val stubWidth = when {
             !plates.stub -> 0f
-            time.isNotEmpty() -> 66f
-            else -> 16f
+            time.isNotEmpty() -> STUB_WIDTH
+            else -> BARE_STUB_WIDTH
         }
         views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
         // Without a stub, a width that grows with the text, so that titles line up
@@ -415,5 +420,10 @@ class PlatedViews(
 
         /** A widget narrower than this has less room around the parts of its top bar. */
         const val TIGHT_BAR_BELOW_DP = 260
+
+        /** A ticket's stub in dp: its width with a time and as a plain band, and the room beside the time. */
+        const val STUB_WIDTH = 66f
+        const val BARE_STUB_WIDTH = 16f
+        const val STUB_SIDE = 10f
     }
 }

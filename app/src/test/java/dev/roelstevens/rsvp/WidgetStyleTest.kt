@@ -9,7 +9,10 @@ import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** WCAG 2.2 contrast of the styles, calculated from the same table the widget draws from. */
+/**
+ * WCAG 2.2 contrast of the styles, calculated from the same table the widget draws from. Which plate is behind a
+ * text is listed here by hand: keep it the same as the drawables.
+ */
 class WidgetStyleTest {
 
     private class Rgb(val r: Double, val g: Double, val b: Double)
@@ -201,11 +204,12 @@ class WidgetStyleTest {
                             }
                         }
 
-                        val large = if (style == WidgetStyle.METRO) 4.5 else 3.0
+                        // Metro's thin letters get the limit of normal text
+                        val dateNeeds = if (style == WidgetStyle.METRO) 4.5 else 3.0
                         if (style == WidgetStyle.SUNSET) {
                             for (stop in SUNSET_DATE) check("date", 3.0, stop, listOf(one.datePlate))
                         } else {
-                            check("date", large, of(colors.date), listOf(one.datePlate))
+                            check("date", dateNeeds, of(colors.date), listOf(one.datePlate))
                         }
                         check("refresh icon", 3.0, of(colors.icon), one.refreshPlate)
                         check("label button text", 4.5, of(colors.buttonText), listOf(button))
@@ -222,6 +226,14 @@ class WidgetStyleTest {
                             val card = over(named((if (today) one.today else one.later).first()), base)
                             val found = contrast(text, over(fill, card))
                             assertTrue("$style at $background%: Now label has $found", found >= 4.5)
+                        }
+                        // The edge of the bar in the event's colour. Ticket has no bar, and Metro's edge is in the
+                        // titles' colours, which are checked above
+                        if (style != WidgetStyle.TICKET && style != WidgetStyle.METRO) {
+                            for (plate in one.today + one.later) {
+                                val found = contrast(named("${prefix}_outline"), over(named(plate), base))
+                                assertTrue("$style at $background%: bar edge has $found on $plate", found >= 3.0)
+                            }
                         }
                     }
                 }

@@ -12,11 +12,11 @@ import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.format.DateFormat
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
-import android.text.TextPaint
-import android.text.format.DateFormat
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
@@ -214,9 +214,12 @@ private class WidgetPainter(
         views.show(R.id.list, false)
         views.show(R.id.list_right, false)
         views.show(R.id.message, true)
-        padMessage(views)
-        views.setTextViewText(R.id.message, text)
-        plated?.message(views, text)
+        if (plated == null) {
+            padMessage(views)
+            views.setTextViewText(R.id.message, text)
+        } else {
+            plated.message(views, text)
+        }
         views.setOnClickPendingIntent(R.id.message, opens)
     }
 
@@ -300,10 +303,7 @@ private class WidgetPainter(
     }
 
     private fun platedDate(views: RemoteViews, today: LocalDate, room: Int, plated: PlatedViews) {
-        val plates = requireNotNull(style.plates)
-        val (_, text, size) = fittingDate(today, room, plates.dateSp, plated::written) { date, sizeSp ->
-            plated.dateWidth(date, sizeSp) { text, sp, face -> context.textWidthDp(text, sp, DATE_SPACING, face) }
-        }
+        val (_, text, size) = fittingDate(today, room, plated.dateSp, plated::written, plated::dateWidth)
         plated.date(views, text, size, room)
     }
 
@@ -506,8 +506,8 @@ private class WidgetPainter(
         val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
         val location = event.location.takeIf { showLocation }
         val views = plated?.let {
-            val until = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
-            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, until)
+            val lastDay = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
+            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, lastDay)
             val beside = timeBeside(size.widthDp, context.resources.configuration.fontScale)
             val row = it.row(
                 PlatedEvent(title, shown, column, location, color, today, first, last),
