@@ -11,7 +11,7 @@ android {
         applicationId = "dev.roelstevens.rsvp"
         minSdk = 31
         targetSdk = 37
-        // CI passes its run number, so each release has a higher code than the last
+        // The release workflow passes its run number, so each release has a higher code than the last
         val build = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionCode = build
         versionName = "0.1.$build"

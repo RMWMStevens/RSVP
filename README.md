@@ -84,9 +84,13 @@ adb shell cmd appops get dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED
 
 The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Android does not document this command.
 
+## CI
+
+`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` runs on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests (lint checks only for fatal errors).
+
 ## Release
 
-`.github/workflows/ci.yml` is started by hand only (**Actions → CI → Run workflow**). It tests, builds, signs and checks the certificate, and on `main` attaches `rsvp-{version}.apk` to a GitHub release. The first run needs:
+`.github/workflows/release.yml` is started by hand only, on `main` (**Actions → Release → Run workflow**). It tests, builds, signs and checks the certificate, and attaches `rsvp-{version}.apk` to a GitHub release. The first run needs, with both secrets in the `release` environment (limit its deployment branches to `main`):
 
 - the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded. It holds one key, with the same password as the keystore;
 - the secret `RSVP_KEYSTORE_PASSWORD`;
@@ -95,3 +99,7 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 The release APK asks to read calendars and to set exact alarms, nothing else.
 
 To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, do the step under [After installing](#after-installing).
+
+## Licence
+
+All rights reserved: see [`LICENSE`](LICENSE). Code from others is not merged. The font keeps the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)); the Gradle wrapper and the Kotlin libraries in the app keep the Apache License 2.0 ([`Apache-2.0.txt`](app/src/main/assets/Apache-2.0.txt)).
