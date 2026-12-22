@@ -47,7 +47,7 @@
                     android:scaleType="fitXY" />
             </FrameLayout>
 
-            <!-- The time beside the title, or Ticket's stub -->
+            <!-- The time beside the title, or Ticket's stub. The app sets the texts' maximum width -->
             <LinearLayout
                 android:id="@+id/column"
                 android:layout_width="wrap_content"
@@ -55,19 +55,16 @@
                 android:gravity="center_vertical"
                 android:orientation="vertical">
 
-                <!-- A maximum width, so that a last day ("Until …") wraps and leaves the title its room -->
                 <TextView
                     android:id="@+id/column_start"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxWidth="76dp"
                     android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/column_end"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxWidth="76dp"
                     android:textSize="13sp" />
             </LinearLayout>
 

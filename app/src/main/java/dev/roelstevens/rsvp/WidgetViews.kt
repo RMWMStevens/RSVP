@@ -11,6 +11,10 @@ import android.graphics.Typeface
 import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.text.TextPaint
 import android.text.format.DateFormat
 import android.util.SizeF
@@ -47,6 +51,22 @@ class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int
 
 /** Returns [dp] in pixels. */
 internal fun Context.px(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
+
+/** Returns the width in dp of [text] at [textSize] in [unit]. */
+internal fun Context.textWidthDp(
+    text: String,
+    textSize: Float,
+    spacing: Float,
+    typeface: Typeface,
+    unit: Int = TypedValue.COMPLEX_UNIT_SP,
+): Int {
+    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.typeface = typeface
+        this.textSize = TypedValue.applyDimension(unit, textSize, resources.displayMetrics)
+        letterSpacing = spacing
+    }
+    return ceil(Layout.getDesiredWidth(text, paint) / resources.displayMetrics.density).toInt()
+}
 
 internal fun RemoteViews.show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
 
@@ -248,28 +268,12 @@ private class WidgetPainter(
         views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
         // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
         // button at each side of the pill, and 48 dp or more in all
-        fun width(unit: Int) = maxOf(48, maxOf(36, textWidthDp(shown, LABEL_SIZE, 0f, Typeface.DEFAULT, unit) + 18) + 4)
+        fun width(unit: Int) = maxOf(48, maxOf(36, context.textWidthDp(shown, LABEL_SIZE, 0f, Typeface.DEFAULT, unit) + 18) + 4)
         // At large text a long label can leave the date no room: then the label keeps its size at normal text
         val grows = roomForDate(width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
         val unit = if (grows) TypedValue.COMPLEX_UNIT_SP else TypedValue.COMPLEX_UNIT_DIP
         views.setTextViewTextSize(R.id.label_text, unit, LABEL_SIZE)
         return width(unit)
-    }
-
-    /** Returns the width in dp of [text] at [textSize] in [unit]. */
-    private fun textWidthDp(
-        text: String,
-        textSize: Float,
-        spacing: Float,
-        typeface: Typeface,
-        unit: Int = TypedValue.COMPLEX_UNIT_SP,
-    ): Int {
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.typeface = typeface
-            this.textSize = TypedValue.applyDimension(unit, textSize, context.resources.displayMetrics)
-            letterSpacing = spacing
-        }
-        return ceil(Layout.getDesiredWidth(text, paint) / context.resources.displayMetrics.density).toInt()
     }
 
     private fun roomForDate(labelDp: Int): Int =
@@ -298,20 +302,20 @@ private class WidgetPainter(
     private fun platedDate(views: RemoteViews, today: LocalDate, room: Int, plated: PlatedViews) {
         val plates = requireNotNull(style.plates)
         val (_, text, size) = fittingDate(today, room, plates.dateSp, plated::written) { date, sizeSp ->
-            plated.dateWidth(date, sizeSp) { text, sp, face -> textWidthDp(text, sp, DATE_SPACING, face) }
+            plated.dateWidth(date, sizeSp) { text, sp, face -> context.textWidthDp(text, sp, DATE_SPACING, face) }
         }
         plated.date(views, text, size, room)
     }
 
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = context.resources.getFont(R.font.chakra_petch)
-        val (_, text, size) = fittingDate(today, room) { text, sp -> textWidthDp(text, sp, DATE_SPACING, chakra) }
+        val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
         views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, DATE_HALO))
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
         val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        val (weekday, _, size) = fittingDate(today, room) { text, sp -> textWidthDp(text, sp, DATE_SPACING, medium) }
+        val (weekday, _, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, medium) }
         val shown = if (weekday) pattern else shortPattern
         views.setCharSequence(R.id.date, "setFormat12Hour", shown)
         views.setCharSequence(R.id.date, "setFormat24Hour", shown)
@@ -596,7 +600,13 @@ private class WidgetPainter(
         SpannableStringBuilder(time).append("  ").append(filledLabel(label))
 
     /** Returns [label] in dark text on the style's colour. */
-    private fun filledLabel(label: String): CharSequence = filledLabel(label, style.nowFill, NOW_TEXT)
+    private fun filledLabel(label: String): CharSequence {
+        // Non-breaking spaces keep the label in one piece, with its padding
+        val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
+        listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(NOW_TEXT), RelativeSizeSpan(0.9f))
+            .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        return text
+    }
 
     private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
         val maxWidth = (maxWidthDp * context.resources.displayMetrics.density).roundToInt()

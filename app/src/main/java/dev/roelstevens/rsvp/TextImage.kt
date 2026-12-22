@@ -77,9 +77,9 @@ private const val FLAP_SIDE = 9
 private const val FLAP_ENDS = 3
 private const val FLAP_GAP = 4
 
-// A narrow top bar has narrower flaps, so that its letters stay readable
-private const val NARROW_FLAP_SIDE = 4
-private const val NARROW_FLAP_GAP = 2
+// A tight top bar has narrower flaps, so that its letters stay readable
+private const val TIGHT_FLAP_SIDE = 4
+private const val TIGHT_FLAP_GAP = 2
 
 private fun flapPaint(context: Context, sizeSp: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
     typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
@@ -88,11 +88,11 @@ private fun flapPaint(context: Context, sizeSp: Float) = TextPaint(Paint.ANTI_AL
 }
 
 /** Returns the width in dp of [words] as the flaps of [flapImage]. */
-fun flapWidthDp(context: Context, words: List<String>, sizeSp: Float, narrow: Boolean): Int {
+fun flapWidthDp(context: Context, words: List<String>, sizeSp: Float, tight: Boolean): Int {
     val paint = flapPaint(context, sizeSp)
     val text = words.sumOf { paint.measureText(it).toDouble() } / context.resources.displayMetrics.density
-    val side = if (narrow) NARROW_FLAP_SIDE else FLAP_SIDE
-    val gap = if (narrow) NARROW_FLAP_GAP else FLAP_GAP
+    val side = if (tight) TIGHT_FLAP_SIDE else FLAP_SIDE
+    val gap = if (tight) TIGHT_FLAP_GAP else FLAP_GAP
     return ceil(text).toInt() + words.size * (2 * side) + (words.size - 1) * gap
 }
 
@@ -104,17 +104,17 @@ fun flapImage(
     sizeSp: Float,
     color: Int,
     flap: Int,
-    narrow: Boolean,
+    tight: Boolean,
 ): Bitmap {
-    val key = listOf(words, sizeSp, color, flap, narrow)
+    val key = listOf(words, sizeSp, color, flap, tight)
     images[key]?.let { return it }
     val metrics = context.resources.displayMetrics
     val dp = metrics.density
     val paint = flapPaint(context, sizeSp)
     val font = paint.fontMetrics
     val height = ceil(font.descent - font.ascent + 2 * FLAP_ENDS * dp).toInt()
-    val side = (if (narrow) NARROW_FLAP_SIDE else FLAP_SIDE) * dp
-    val gap = (if (narrow) NARROW_FLAP_GAP else FLAP_GAP) * dp
+    val side = (if (tight) TIGHT_FLAP_SIDE else FLAP_SIDE) * dp
+    val gap = (if (tight) TIGHT_FLAP_GAP else FLAP_GAP) * dp
     val widths = words.map { paint.measureText(it) + 2 * side }
     val width = ceil(widths.sum() + (words.size - 1) * gap).toInt()
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)

@@ -6,9 +6,6 @@ import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
@@ -28,15 +25,6 @@ class PlatedEvent(
     val first: Boolean,
     val last: Boolean,
 )
-
-/** Returns [label] in [color] on [fill]. */
-fun filledLabel(label: String, fill: Int, color: Int): CharSequence {
-    // Non-breaking spaces keep the label in one piece, with its padding
-    val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', '\u00A0')).append('\u00A0')
-    listOf(BackgroundColorSpan(fill), ForegroundColorSpan(color), RelativeSizeSpan(0.9f))
-        .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-    return text
-}
 
 /**
  * Draws the parts of a widget in a style with [plates]. Rows are reused and a widget is drawn over the one
@@ -279,7 +267,10 @@ class PlatedViews(
         views.setImageViewResource(R.id.bar_edge, if (event.today) bar.edge else bar.edgeLater)
     }
 
-    /** [roomy] says there is room for the time beside the title, and for the label beside the time. */
+    /**
+     * [roomy] says there is room for the time beside the title. Without it, or when the two don't fit, the label
+     * goes under the time.
+     */
     private fun texts(views: RemoteViews, event: PlatedEvent, roomy: Boolean) {
         val padding = plates.cardPadding
         val detail = if (event.today) colors.detail else colors.detailLater
@@ -308,13 +299,16 @@ class PlatedViews(
             views.setTextViewText(R.id.column_end, styled(event.column.drop(1).joinToString("\n"), plates.textFont))
             for (id in listOf(R.id.column_start, R.id.column_end)) {
                 if (plates.stub) views.setTextColor(id, onColor(event.color)) else views.setColor(id, "setTextColor", detail)
+                // A maximum width, so that a last day ("Until …") wraps and leaves the title its room
+                views.setInt(id, "setMaxWidth", px(76f * context.resources.configuration.fontScale))
             }
         }
 
         // The column has the time already: the line above the title then only has the label
         val time = event.shown.time.takeIf { !column }
         // Without room for both on one line, the label goes under the time
-        val below = time != null && !roomy
+        val label = event.shown.label
+        val below = time != null && (!roomy || label != null && !fitBeside(time, label))
         views.show(R.id.time_line, time != null || event.shown.label != null)
         views.show(R.id.time, time != null)
         views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
@@ -328,6 +322,16 @@ class PlatedViews(
         views.setColor(R.id.location, "setTextColor", detail)
         val paper = if (plates.stub) (if (size.narrow) 8f else 12f) else 0f
         views.setViewPadding(R.id.texts, px(paper), px(padding.top), px(paper), px(padding.bottom))
+    }
+
+    /** Returns whether [time] and [label] fit on one line of a row that is not narrow and has no time column. */
+    private fun fitBeside(time: String, label: String): Boolean {
+        val face = Typeface.create(plates.textFont, Typeface.NORMAL)
+        val bar = plates.bar?.let { it.start + it.width + it.gap } ?: 0f
+        // 24 dp: the list's padding and the row's. 16 dp: the label's padding, the space before it and some
+        // room to spare, as a text view can measure a little wider
+        val room = size.widthDp - 24 - plates.cardPadding.start - plates.cardPadding.end - bar - 16
+        return context.textWidthDp(time, 13f, 0f, face) + context.textWidthDp(label, 12f, 0f, face) <= room
     }
 
     private fun shortTexts(views: RemoteViews, event: PlatedEvent) {
@@ -354,7 +358,8 @@ class PlatedViews(
         }
         views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
         // Without a stub, a width that grows with the text, so that titles line up
-        val lineWidth = if (plates.stub) 0f else 46f * context.resources.configuration.fontScale
+        val empty = time.isEmpty() && shown.label == null
+        val lineWidth = if (plates.stub || empty) 0f else 46f * context.resources.configuration.fontScale
         views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
