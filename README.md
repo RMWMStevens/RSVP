@@ -6,6 +6,12 @@ A home screen calendar widget for Android 12 and newer. It shows today's date an
 
 A new widget is 4 x 5 cells. It can be resized down to one row and three columns, and up to the whole page. A widget lower than `155 + 45 x text scale` dp (200 dp at normal text) leaves out the date and the refresh button, so that the list takes all of it (`WidgetSize.kt`).
 
+## RSVP today
+
+A second widget with only what is on or still to come today, one line per event: the calendar's colour, then "All day", the time left or the start time, then the title. It has no date, refresh button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+
+A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines. It follows the same style and background, and redraws together with the first widget. Add it with **Add today widget** in the app.
+
 ## Look
 
 Three styles, picked in the app with a background from 0 to 95%: **Synth** (the default: glowing borders and a pill in the event's colour, a pink-to-cyan line), **Clean** (Synth without the pill and that line) and **Classic** (a pill, but no border, glow or lines). Below 65% background the text has a dark shadow and the refresh button a dark outline. `WidgetStyle.kt` holds what differs per style, and its test calculates the contrast.
