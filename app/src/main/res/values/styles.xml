@@ -22,9 +22,11 @@
     </style>
 
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its
-         rows: a list takes every tap on it, so the space under a short one must not be part of it -->
+         rows: a list takes every tap on it, so the space under a short one must not be part of it. One of the
+         two places for a list: alone it takes the whole width -->
     <style name="WidgetList">
-        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:divider">@null</item>
         <item name="android:dividerHeight">0dp</item>
@@ -34,12 +36,6 @@
         <item name="android:paddingEnd">2dp</item>
         <item name="android:requiresFadingEdge">vertical</item>
         <item name="android:scrollbars">none</item>
-    </style>
-
-    <!-- One of the two places for a list: alone it takes the whole width -->
-    <style name="WidgetList.Column">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_weight">1</item>
     </style>
 
     <!-- The rows of the widgets' previews in the widget list -->

@@ -83,7 +83,7 @@
                     <ImageView
                         android:layout_width="1dp"
                         android:layout_height="1dp"
-                        android:contentDescription="@string/opens_google_calendar" />
+                        android:contentDescription="@string/opens_calendar" />
                 </LinearLayout>
             </FrameLayout>
 
@@ -180,11 +180,11 @@
 
                 <ListView
                     android:id="@+id/list"
-                    style="@style/WidgetList.Column" />
+                    style="@style/WidgetList" />
 
                 <ListView
                     android:id="@+id/list_right"
-                    style="@style/WidgetList.Column"
+                    style="@style/WidgetList"
                     android:visibility="gone" />
             </LinearLayout>
 

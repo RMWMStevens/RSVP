@@ -46,13 +46,15 @@
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY" />
 
-            <!-- A minimum width, so that titles line up, except after a time left -->
+            <!-- A minimum width, so that titles line up, except after a time left. The app also gives it a
+                 maximum, so that a long time takes a second line and leaves the title its room -->
             <TextView
                 android:id="@+id/time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:maxLines="1"
+                android:ellipsize="end"
+                android:maxLines="2"
                 android:minWidth="46sp"
                 android:shadowColor="?attr/widgetShadow"
                 android:shadowDy="3"

@@ -22,7 +22,9 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 | under 200 dp wide | no date, refresh button or label button; the first day heading names the filter |
 | under 220 dp wide | narrow rows: less padding, with the time setting on Automatic (the default) an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
-| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location |
+| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location; the first day heading names the filter |
+
+From 130% text size a location gets two lines at any width.
 
 In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 

@@ -19,12 +19,12 @@
 
             <ListView
                 android:id="@+id/list"
-                style="@style/WidgetList.Column"
+                style="@style/WidgetList"
                 android:fadingEdgeLength="8dp" />
 
             <ListView
                 android:id="@+id/list_right"
-                style="@style/WidgetList.Column"
+                style="@style/WidgetList"
                 android:fadingEdgeLength="8dp"
                 android:visibility="gone" />
         </LinearLayout>

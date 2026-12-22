@@ -363,7 +363,7 @@ class AgendaTest {
     private fun time(event: CalendarEvent, narrow: Boolean = false, oneLine: Boolean = false): RowTime {
         val item = build(event).sections.single().events.single()
         val label = if (!item.onNow) null else if (item.minutesLeft != null) "left" else "Now"
-        return rowTime(item, "11:00 - 13:00", "11:00", "All day", label, narrow, oneLine)
+        return rowTime(item, "11:00 - 13:00", "11:00", "All day", label, narrow, oneLine, TimeSetting(), "Until 13:00")
     }
 
     @Test
@@ -517,7 +517,7 @@ class AgendaTest {
         val item = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
             .sections.single().events.single()
         fun shown(oneLine: Boolean, setting: TimeSetting = TimeSetting()) =
-            rowTime(item, "09:00 - 10:00", "09:00", "All day", "Ended", false, oneLine, setting)
+            rowTime(item, "09:00 - 10:00", "09:00", "All day", "Ended", false, oneLine, setting, "Until 10:00")
 
         assertEquals(RowTime("09:00 - 10:00", "Ended"), shown(oneLine = false))
         assertEquals(RowTime(null, "Ended"), shown(oneLine = true))
@@ -553,6 +553,24 @@ class AgendaTest {
         assertEquals(RowTime("11:00", null), shown(start = true, end = false, left = false))
         assertEquals(RowTime("Until 13:00", null), shown(start = false, end = true, left = false))
         assertEquals(RowTime(null, "left"), shown(start = false, end = false, left = true))
+        val oneLine = rowTime(
+            item, "11:00 - 13:00", "11:00", "All day", "left", narrow = false, oneLine = true,
+            setting = TimeSetting(automatic = false, start = true, end = true, left = false), endOnly = "Until 13:00",
+        )
+        assertEquals(RowTime("11:00 - 13:00", null), oneLine)
+    }
+
+    @Test
+    fun rowTime_chooseAllDay_showsUnlessStartAndEndAreOff() {
+        val item = build(allDay("Holiday", "2026-12-22", "2026-12-23")).sections.single().events.single()
+        fun shown(start: Boolean, end: Boolean) = rowTime(
+            item, "All day", "00:00", "All day", null, narrow = false, oneLine = true,
+            setting = TimeSetting(automatic = false, start = start, end = end, left = true), endOnly = "Until 00:00",
+        ).time
+
+        assertEquals("All day", shown(start = true, end = false))
+        assertEquals("All day", shown(start = false, end = true))
+        assertNull(shown(start = false, end = false))
     }
 
     private fun column(event: CalendarEvent, setting: TimeSetting, until: String? = null) =

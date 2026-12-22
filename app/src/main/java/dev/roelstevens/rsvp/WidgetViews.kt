@@ -249,7 +249,7 @@ private class WidgetPainter(
             }
         }
         // TalkBack reads the whole date here, whatever shows. On the date itself TextClock would overwrite it
-        views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_google_calendar)}")
+        views.setContentDescription(R.id.date_tap, "${date(today)}, ${context.getString(R.string.opens_calendar)}")
     }
 
     /**
@@ -340,8 +340,8 @@ private class WidgetPainter(
         widthDp: Int,
         first: Boolean,
     ): RemoteViews.RemoteCollectionItems.Builder {
-        // Seven: the heading, event and narrow event layouts with a shadow and without, so a change of look or
-        // width fits the list, and the space after the last row
+        // Seven: more than the row layouts one list can get (heading, event, narrow event and the space after the
+        // last row), also after a change of width. Another look has a widget layout, and so a list, of its own
         val items = items(viewTypes = 7)
         for ((index, section) in sections.withIndex()) {
             // Headings have negative IDs, so that they never match an event's
@@ -366,8 +366,7 @@ private class WidgetPainter(
     }
 
     private fun todayList(views: RemoteViews, today: List<AgendaEvent>) {
-        // Seven: the rows of one line, of two and narrow ones, each with a shadow and without, and the space
-        // after the last
+        // Seven: more than the rows of one line, of two, narrow ones and the space after the last, as above
         val items = items(viewTypes = 7)
         val oneLine = !twoLines(size.widthDp, context.resources.configuration.fontScale)
         for ((place, item) in today.withIndex()) {
@@ -445,7 +444,7 @@ private class WidgetPainter(
         }
         // Starts with what shows, so that voice control finds the row by it
         val read = if (day == text) shown else "$shown, $text"
-        views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_google_calendar)}")
+        views.setContentDescription(R.id.row, "$read, ${context.getString(R.string.opens_calendar)}")
         views.setOnClickFillInIntent(R.id.row, opens)
         return views
     }
@@ -476,7 +475,7 @@ private class WidgetPainter(
         item: AgendaEvent,
         today: Boolean,
         oneLine: Boolean = false,
-        showLocation: Boolean = true,
+        showLocation: Boolean,
         first: Boolean,
         last: Boolean,
         widthDp: Int,
@@ -486,10 +485,8 @@ private class WidgetPainter(
         val until = item.until?.let { context.getString(R.string.until, date(it)) }.orEmpty()
         val start = times.format(Date(event.begin))
         val end = times.format(Date(event.end))
-        val time = until.let {
-            if (event.allDay) context.getString(R.string.all_day) + it
-            else context.getString(R.string.range, start, end) + it
-        }
+        val allDay = context.getString(R.string.all_day)
+        val time = (if (event.allDay) allDay else context.getString(R.string.range, start, end)) + until
         // Null when the event is not on and did not end today
         val label = when {
             item.ended -> context.getString(R.string.ended)
@@ -498,13 +495,12 @@ private class WidgetPainter(
                 timeLeftText(it, context.getString(R.string.minutes_left), context.getString(R.string.hours_left))
             } ?: context.getString(R.string.now)
         }
-        val opensCalendar = context.getString(R.string.opens_google_calendar)
+        val opensCalendar = context.getString(R.string.opens_calendar)
         val description = rowDescription(title, time, label, event.location, event.calendarName, opensCalendar)
         // The calendar storage can hand out a colour without an alpha value
         val color = event.color or 0xFF000000.toInt()
 
         val narrow = size.narrow
-        val allDay = context.getString(R.string.all_day)
         // One "Until" for the last day and the end time
         val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
         val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
@@ -522,6 +518,8 @@ private class WidgetPainter(
             row.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
             row
         } ?: plainRow(title, shown, location, color, today, oneLine)
+        // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
+        if (oneLine) views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
         // A card of one line is under 48 dp tall, so there the whole row takes the event's tap
         val tapped = if (oneLine) R.id.row else R.id.card
         views.setContentDescription(tapped, description)
@@ -615,8 +613,7 @@ private class WidgetPainter(
     }
 
     private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
-        val maxWidth = (maxWidthDp * context.resources.displayMetrics.density).roundToInt()
-        return textImage(context, images, text, sizeSp, spacing, color, maxWidth, shadow, halo)
+        return textImage(context, images, text, sizeSp, spacing, color, px(maxWidthDp), shadow, halo)
     }
 
     private fun px(dp: Int): Int = context.px(dp.toFloat())

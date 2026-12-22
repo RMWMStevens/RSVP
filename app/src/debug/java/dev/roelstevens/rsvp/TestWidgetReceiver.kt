@@ -49,7 +49,8 @@ class TestWidgetReceiver : BroadcastReceiver() {
             "today" -> madeUp.data(madeUp.today())
             "colors" -> madeUp.data(madeUp.colors())
             "ranges" -> madeUp.data(madeUp.ranges())
-            else -> madeUp.data(madeUp.mockup())
+            "mockup" -> madeUp.data(madeUp.mockup())
+            else -> throw IllegalArgumentException("Unknown events: $events. See the list above this class")
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
         for (id in CalendarWidgetProvider.placed(context, manager)) {
