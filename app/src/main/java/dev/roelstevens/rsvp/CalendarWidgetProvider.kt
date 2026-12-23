@@ -36,8 +36,8 @@ private const val RING_MILLIS = 1_000L
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
 
-/** How soon a redraw is tried again when reading the calendars failed. */
-private const val RETRY_MILLIS = 15 * 60_000L
+/** How soon a redraw is tried again when reading the calendars failed. Also in [loadedContent]. */
+const val RETRY_MILLIS = 15 * 60_000L
 
 /** How long a redraw asked by a signal waits, so that signals in a row join one redraw. */
 private const val SIGNAL_REDRAW_MILLIS = 1_000L
