@@ -7,3 +7,6 @@ local.properties
 *.jks
 *.keystore
 *.p12
+# Python bytecode cache, from running the wiki script's tests
+__pycache__/
+*.pyc

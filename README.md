@@ -79,7 +79,11 @@ Open the app and follow the steps on its screen: allow access to your calendars,
 
 ## CI
 
-`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` runs on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests (lint checks only for fatal errors).
+`.github/workflows/ci.yml` follows the repo's visibility. Public: `./gradlew build` and the tests of the wiki script run on each pull request and each push to `main`. Private: it runs only when started by hand (**Actions → CI → Run workflow**), and only builds the release variant, without tests (lint checks only for fatal errors).
+
+## Wiki
+
+The GitHub wiki is generated from `README.md` and `docs/`, on each push to `main` that changes them: `.github/workflows/wiki.yml` runs `.github/scripts/wiki-from-docs.py` (tests: `.github/scripts/tests/test-wiki-from-docs.py`). Change the docs, never the wiki: an edit made in the wiki is overwritten on the next run.
 
 ## Release
 
