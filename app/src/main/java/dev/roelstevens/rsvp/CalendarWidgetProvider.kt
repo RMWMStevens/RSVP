@@ -65,10 +65,10 @@ fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
 
 /**
  * The widget, and through [TodayWidgetProvider] the today widget. Nothing runs between two changes: one
- * alarm redraws both at the next start or end of an event, at the next minute of a time left, at
- * midnight, or 20 seconds after a refresh. [SignalReceiver] redraws them after a change from outside, and
- * [TextSizeJob] after a new text or display size. In Classic the home screen keeps the date current by
- * itself (TextClock).
+ * alarm redraws both at the next start or end of an event, at the next minute of a time left, at midnight,
+ * 20 seconds after a refresh, or 15 minutes after a failed read. [SignalReceiver] redraws them after a
+ * change from outside, and [TextSizeJob] after a new text or display size. In Classic the home screen keeps
+ * the date current by itself (TextClock).
  */
 open class CalendarWidgetProvider : AppWidgetProvider() {
 
