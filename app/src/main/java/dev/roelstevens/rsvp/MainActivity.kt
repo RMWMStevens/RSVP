@@ -27,7 +27,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
         val widgets = getSystemService(AppWidgetManager::class.java)
-        // A home screen that cannot add a widget from an app gets no buttons, as before
+        // Not every home screen can add a widget from an app
         findViewById<View>(R.id.widget_buttons).visibility =
             if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
         mapOf(
