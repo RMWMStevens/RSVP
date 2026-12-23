@@ -74,7 +74,7 @@ class MainActivity : Activity() {
         step(
             CalendarWidgetProvider.placed(this, widgets).isNotEmpty(), 3,
             R.string.step_widget_todo, R.string.step_widget_done,
-            R.id.step_widget_marker, R.id.step_widget_title, null, null,
+            R.id.step_widget_marker, R.id.step_widget_title,
         )
     }
 
@@ -84,13 +84,12 @@ class MainActivity : Activity() {
      */
     private fun step(
         done: Boolean, number: Int, todoTitle: Int, doneTitle: Int,
-        marker: Int, title: Int, body: Int?, button: Int?,
+        marker: Int, title: Int, vararg onlyToDo: Int,
     ) {
         findViewById<TextView>(marker).text =
             if (done) getString(R.string.ticked) else getString(R.string.step_number, number)
         findViewById<TextView>(title).setText(if (done) doneTitle else todoTitle)
-        body?.let { findViewById<View>(it).visibility = if (done) View.GONE else View.VISIBLE }
-        button?.let { findViewById<View>(it).visibility = if (done) View.GONE else View.VISIBLE }
+        for (id in onlyToDo) findViewById<View>(id).visibility = if (done) View.GONE else View.VISIBLE
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
