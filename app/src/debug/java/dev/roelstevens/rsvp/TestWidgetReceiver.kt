@@ -16,8 +16,9 @@ import java.time.ZoneId
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
  *   event colours that are hard to see on a card, ranges: events of several days that start later, or long:
- *   100 events whose title, location and calendar name go through [cutText] at full length, to measure the
- *   largest update) shows made-up events instead of the calendar, in five made-up calendars with the labels
+ *   100 events whose title, location and calendar name go through [cutText] at full length, with letters that
+ *   take 3 bytes each in UTF-8, the most per character, to measure the largest update) shows made-up events
+ *   instead of the calendar, in five made-up calendars with the labels
  *   me, work and others.
  *   Run `today` between 01:00 and 20:30: later, its 20:30 event is on or over; earlier, the event that is on
  *   began yesterday;
@@ -175,9 +176,12 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     fun many() = (1L..14L).map { allDay("Project $it", green, -it, it) } +
         (0 until 26).map { allDay("Een afspraak met een lange titel $it", blue, 1L + it % 14) }
 
-    /** 100 events whose title, location and calendar name go through [cutText] at full length: the largest update. */
+    /**
+     * 100 events whose title, location and calendar name go through [cutText] at full length, with a letter
+     * that takes 3 bytes in UTF-8, the most per character: the largest update Android can get.
+     */
     fun long(): List<CalendarEvent> {
-        val text = cutText("x".repeat(MAX_TEXT + 50))
+        val text = cutText("あ".repeat(MAX_TEXT + 50))
         return (0 until 100).map { index ->
             allDay(text, green, index.toLong() % 14, location = text).copy(calendarName = text)
         }

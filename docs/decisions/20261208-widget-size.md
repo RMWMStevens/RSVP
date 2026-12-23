@@ -69,7 +69,7 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 
 **Why:** nothing is lost, also with large text. **Undo:** easy.
 
-**Replaced by** [record 9](#9-how-long-can-a-title-location-or-calendar-name-be) (2026-12-23): texts are cut to 150 characters everywhere, also at 2 columns.
+**Replaced by** [record 9](#9-how-long-can-a-title-location-or-calendar-name-be) (2026-12-23): texts are cut to 50 characters everywhere, also at 2 columns.
 
 ## 8. What does an event that is on show at 2 columns?
 
@@ -84,12 +84,13 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 
 ## 9. How long can a title, location or calendar name be?
 
-**Decision:** cut to 150 characters, with "…" when longer (Roel picked a cap in the health note of 2026-12-23; the number 150 is Claude's choice, set from a measurement on the Zenfone the same day).
+**Decision:** cut to 50 characters, with "…" when longer (Roel picked a cap in the health note of 2026-12-23; the number is Claude's choice, set from a measurement on the Zenfone the same day).
 
 **Alternatives**
-- **Cut at 150 characters (chosen):** measured with 100 made-up events whose texts all reach the cap, the largest update of one size is 330 KB (Board style), under the ~0.5 MB where Android can drop the home screen. On a tablet or fold each size adds its rows again; that case is not measured.
+- **Cut at 50 characters (chosen):** measured with 100 made-up events whose title, location and calendar name all reach the cap, with letters that take 3 bytes in UTF-8, the most per character: the largest update of one size is 329,616 bytes (Board style), under the ~0.5 MB where Android can drop the home screen. On a tablet or fold each size adds its rows again; that case is not measured.
+- **Cut at 150 characters:** with those 3-byte letters the same list measured 479,616 bytes, too close to ~0.5 MB. With 1-byte letters it measured 329,616 bytes, but a text can hold any script.
 - **Shown whole, as record 7 said:** a very long text can crash the app or stop widget updates of all apps.
 
-**Why:** from about 0.5 MB one update can make Android drop the home screen as listener, and then widgets of all apps stop updating. **Undo:** easy: raise the cap.
+**Why:** from about 0.5 MB one update can make Android drop the home screen as listener, and then widgets of all apps stop updating. The cap counts characters, and one character takes up to 3 bytes in UTF-8, so the measurement uses the most expensive letters. **Undo:** easy: raise the cap.
 
 **Replaces** [record 7](#7-what-happens-to-a-long-title-at-2-columns).
