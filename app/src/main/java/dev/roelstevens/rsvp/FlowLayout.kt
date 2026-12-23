@@ -1,11 +1,15 @@
 package dev.roelstevens.rsvp
 
 import android.content.Context
+import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 
 /** Puts its children next to each other, [gap] pixels apart, and on a next line when they do not fit. */
-class FlowLayout(context: Context) : ViewGroup(context) {
+class FlowLayout @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : ViewGroup(context, attrs) {
 
     var gap = 0
 
