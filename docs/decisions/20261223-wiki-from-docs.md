@@ -8,6 +8,6 @@ Source: the feature "Wiki follows the docs". Only Roel's decisions are here.
 
 **Alternatives**
 - **Generated from the docs (chosen):** the docs are the one text; a hand edit in the wiki is overwritten on the next run.
-- Pages written by hand in the wiki: the wiki can say more than the docs, but the two drift apart and the work is done twice.
+- **Pages written by hand in the wiki:** the wiki can say more than the docs, but the two drift apart and the work is done twice.
 
 **Why:** Roel: "I do want the wiki to be coupled on the docs" and "i don't think it makes sense to do the work twice". **Undo:** stop the workflow; the wiki keeps its last generated pages.
