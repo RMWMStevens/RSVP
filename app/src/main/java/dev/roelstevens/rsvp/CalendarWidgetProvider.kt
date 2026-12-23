@@ -23,6 +23,7 @@ import android.view.View
 import android.widget.RemoteViews
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
 private const val ACTION_REFRESH = "dev.roelstevens.rsvp.REFRESH"
@@ -204,30 +205,17 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             draw(context, manager, placed(context, manager), ring)
         }
 
-        // The redraw that a signal asked for and that still waits: signals that come meanwhile join it
-        private val signalLock = Any()
-        private var signalRedrawWaiting = false
+        private val signalRedrawWaits = AtomicBoolean()
 
         /**
-         * Redraws every placed widget [SIGNAL_REDRAW_MILLIS] from now, on the drawing thread. A signal that
-         * comes while that redraw waits joins it: the redraw reads the calendars when it runs, so it shows
-         * the change already, and a flood of signals caps at about one redraw a second. Like [drawSoon],
-         * this coalesces work on the drawing thread and holds no broadcast open. A stopped process loses
-         * the wait; the regular alarm redraws at the next change.
+         * Redraws every placed widget in [SIGNAL_REDRAW_MILLIS]. Signals that come meanwhile join that redraw: it
+         * reads the calendars when it runs. If Android stops the process first, the next alarm redraws.
          */
         fun redrawAfterSignal(context: Context) {
             val application = context.applicationContext
-            var starts = false
-            synchronized(signalLock) {
-                if (!signalRedrawWaiting) {
-                    signalRedrawWaiting = true
-                    starts = true
-                }
-            }
-            // A redraw already waits: it reads the calendars when it runs, so this signal is covered
-            if (!starts) return
+            if (signalRedrawWaits.getAndSet(true)) return
             drawer.postDelayed({
-                synchronized(signalLock) { signalRedrawWaiting = false }
+                signalRedrawWaits.set(false)
                 redraw(application)
             }, SIGNAL_REDRAW_MILLIS)
         }
