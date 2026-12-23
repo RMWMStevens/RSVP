@@ -430,68 +430,23 @@ class AgendaTest {
     }
 
     @Test
-    fun nextRedraw_secondReadBeforeTheChange_isTheSecondRead() {
+    fun nextRedraw_otherBeforeTheChange_isTheOther() {
         assertEquals(noon + 20_000, nextRedraw(noon + 60_000, noon + 20_000, noon))
     }
 
     @Test
-    fun nextRedraw_changeBeforeTheSecondRead_isTheChange() {
+    fun nextRedraw_changeBeforeTheOther_isTheChange() {
         assertEquals(noon + 10_000, nextRedraw(noon + 10_000, noon + 20_000, noon))
     }
 
     @Test
-    fun nextRedraw_secondReadPassed_isTheChange() {
+    fun nextRedraw_otherPassed_isTheChange() {
         assertEquals(noon + 60_000, nextRedraw(noon + 60_000, noon, noon))
     }
 
     @Test
-    fun nextRedraw_noChangeOrSecondRead_isNull() {
+    fun nextRedraw_noChangeOrOther_isNull() {
         assertNull(nextRedraw(null, 0, noon))
-    }
-
-    @Test
-    fun retryRedraw_alarmBeforeTheRetry_isTheAlarm() {
-        assertEquals(noon + 5_000, retryRedraw(noon + 60_000, noon + 5_000, 0, noon))
-    }
-
-    @Test
-    fun retryRedraw_alarmAfterTheRetry_isTheRetry() {
-        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, noon + 120_000, 0, noon))
-    }
-
-    @Test
-    fun retryRedraw_alarmPassed_isTheRetry() {
-        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, noon - 1_000, 0, noon))
-    }
-
-    @Test
-    fun retryRedraw_secondReadBeforeTheRetry_isTheSecondRead() {
-        assertEquals(noon + 20_000, retryRedraw(noon + 60_000, 0, noon + 20_000, noon))
-    }
-
-    @Test
-    fun retryRedraw_secondReadBeforeTheAlarm_isTheSecondRead() {
-        assertEquals(noon + 2_000, retryRedraw(noon + 60_000, noon + 5_000, noon + 2_000, noon))
-    }
-
-    @Test
-    fun retryRedraw_nothingEarlier_isTheRetry() {
-        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, 0, 0, noon))
-    }
-
-    @Test
-    fun retryRedraw_secondReadAfterTheRetry_isTheRetry() {
-        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, 0, noon + 120_000, noon))
-    }
-
-    @Test
-    fun retryRedraw_alarmBeforeTheSecondRead_isTheAlarm() {
-        assertEquals(noon + 5_000, retryRedraw(noon + 60_000, noon + 5_000, noon + 20_000, noon))
-    }
-
-    @Test
-    fun retryRedraw_alarmAtNow_isTheRetry() {
-        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, noon, 0, noon))
     }
 
     @Test

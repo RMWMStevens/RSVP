@@ -201,24 +201,9 @@ fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).
 
 fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
 
-/** Returns when to redraw: at [change], or at [secondReadAt] when that is still to come and earlier. Null for never. */
-fun nextRedraw(change: Long?, secondReadAt: Long, now: Long): Long? =
-    listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
-
-/**
- * Returns when to redraw after a failed read: [retryAt], or earlier when the alarm the last draw set
- * ([lastAlarmAt]) or the second read ([secondReadAt]) is still to come and earlier.
- */
-fun retryRedraw(retryAt: Long, lastAlarmAt: Long, secondReadAt: Long, now: Long): Long {
-    var earliest = retryAt
-    if (lastAlarmAt > now && lastAlarmAt < earliest) {
-        earliest = lastAlarmAt
-    }
-    if (secondReadAt > now && secondReadAt < earliest) {
-        earliest = secondReadAt
-    }
-    return earliest
-}
+/** Returns when to redraw: at [change], or at [other] when that is still to come and earlier. Null for never. */
+fun nextRedraw(change: Long?, other: Long, now: Long): Long? =
+    listOfNotNull(change, other.takeIf { it > now }).minOrNull()
 
 private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     val storageZone = if (event.allDay) ZoneOffset.UTC else zone

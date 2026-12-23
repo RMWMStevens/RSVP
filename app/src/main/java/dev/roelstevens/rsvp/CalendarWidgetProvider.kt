@@ -308,7 +308,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
                 // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
                 val failedAt = System.currentTimeMillis()
-                setAlarm(context, retryRedraw(failedAt + RETRY_MILLIS, lastAlarmAt, secondReadAt, failedAt))
+                val retryAt = nextRedraw(failedAt + RETRY_MILLIS, lastAlarmAt, failedAt)
+                setAlarm(context, nextRedraw(retryAt, secondReadAt, failedAt))
                 TextSizeJob.waitForChange(context)
                 return
             }
