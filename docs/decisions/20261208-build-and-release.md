@@ -107,10 +107,10 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 **Decision:** Dependabot, weekly, for Gradle and GitHub Actions (Roel, 2026-12-23, from the health note pick).
 
 **Alternatives**
-- **Dependabot (chosen):** a known hole in a library or action opens a pull request.
+- **Dependabot (chosen):** a newer version of a library, plugin or action opens a pull request. Alerts for known holes in Gradle packages also need the repo setting Automatic dependency submission.
 - **Nothing, as before:** GitHub's alerts do not see Gradle packages, so a known hole gives no alert.
 
-**Why:** without a watcher nobody hears of a hole in the app's library or build plugins. **Undo:** easy: remove `dependabot.yml`.
+**Why:** without a watcher nobody hears of a newer version, and GitHub's alerts see no Gradle packages until Automatic dependency submission is on. **Undo:** easy: remove `dependabot.yml`.
 
 ## 12. Is the release APK shrunk?
 
