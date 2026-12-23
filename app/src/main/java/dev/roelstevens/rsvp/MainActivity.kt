@@ -38,7 +38,7 @@ class MainActivity : Activity() {
                 widgets.requestPinAppWidget(ComponentName(this, provider), null, null)
             }
         }
-        findViewById<FlowLayout>(R.id.widget_buttons).gap = (10 * resources.displayMetrics.density).toInt()
+        findViewById<FlowLayout>(R.id.widget_buttons).gap = px(10f)
 
         findViewById<View>(R.id.allow_access).setOnClickListener { access.ask() }
         findViewById<View>(R.id.open_app_info).setOnClickListener {
