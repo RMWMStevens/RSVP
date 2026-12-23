@@ -20,7 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
 
       - name: Test, lint and build
         run: ./gradlew build -PversionCode=${{ github.run_number }}
