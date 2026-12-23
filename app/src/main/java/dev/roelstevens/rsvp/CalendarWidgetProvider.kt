@@ -306,7 +306,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
                 if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
                 else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
-                setAlarm(context, retryRedraw(now + RETRY_MILLIS, lastAlarmAt, secondReadAt, now))
+                // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
+                val failedAt = System.currentTimeMillis()
+                setAlarm(context, retryRedraw(failedAt + RETRY_MILLIS, lastAlarmAt, secondReadAt, failedAt))
                 TextSizeJob.waitForChange(context)
                 return
             }
@@ -374,7 +376,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             ContentResolver.requestSync(null, CalendarContract.AUTHORITY, extras)
         }
 
-        /** Sets the one alarm to [at], or removes it, and remembers [at] for a failed read. */
+        /** Sets the one alarm to [at], or removes it, and remembers the requested [at] for a failed read. */
         private fun setAlarm(context: Context, at: Long?) {
             lastAlarmAt = at ?: 0L
             val alarms = context.getSystemService(AlarmManager::class.java)
