@@ -27,8 +27,8 @@
             android:layout_marginTop="8dp"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 
-        <!-- The setup as three steps. Each row: a marker column (its width is set in code, from the text
-             size), then the title, and a body and a button that only a step to do shows. The spacings
+        <!-- The setup as three steps. Each row: a marker column, then the title, and a body and a button
+             that only a step to do shows. The spacings
              follow the design: 36 dp above the first step and above the hold text, 24 dp between steps.
              The bodies keep the primary text colour: the small appearance's own dimmer colour measures
              under 4.5:1 on the light theme -->
@@ -40,7 +40,7 @@
 
             <TextView
                 android:id="@+id/step_access_marker"
-                android:layout_width="32dp"
+                android:layout_width="32sp"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 tools:text="1" />
@@ -85,7 +85,7 @@
 
             <TextView
                 android:id="@+id/step_keep_marker"
-                android:layout_width="32dp"
+                android:layout_width="32sp"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 tools:text="2" />
@@ -130,7 +130,7 @@
 
             <TextView
                 android:id="@+id/step_widget_marker"
-                android:layout_width="32dp"
+                android:layout_width="32sp"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 tools:text="3" />

@@ -26,12 +26,6 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
-        // The marker column grows with the text size, as in the design
-        val markerWidth = (32 * resources.configuration.fontScale * resources.displayMetrics.density).toInt()
-        for (id in listOf(R.id.step_access_marker, R.id.step_keep_marker, R.id.step_widget_marker)) {
-            findViewById<View>(id).layoutParams.width = markerWidth
-        }
-
         val widgets = getSystemService(AppWidgetManager::class.java)
         // A home screen that cannot add a widget from an app gets no buttons, as before
         findViewById<View>(R.id.widget_buttons).visibility =
