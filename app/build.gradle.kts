@@ -22,7 +22,7 @@ android {
             // R8 shrinks the APK; mapping.txt goes with each release, so crash reports stay readable
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         debug {
             // A test build installs next to the release instead of replacing it
