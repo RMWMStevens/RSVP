@@ -52,7 +52,7 @@ class MainActivity : Activity() {
             startActivityForResult(appInfoPage(this), REQUEST_APP_INFO)
         }
         mapOf(
-            R.id.see_widget to "https://play.google.com/store/apps/details?id=com.franco.agenda",
+            R.id.see_original_widget to "https://play.google.com/store/apps/details?id=com.franco.agenda",
             R.id.see_super_agenda to "https://play.google.com/store/apps/details?id=com.franco.superagenda",
         ).forEach { (button, link) ->
             findViewById<View>(button).setOnClickListener { openLink(link) }
