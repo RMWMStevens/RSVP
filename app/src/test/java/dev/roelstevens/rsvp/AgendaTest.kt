@@ -601,25 +601,25 @@ class AgendaTest {
     @Test
     fun cutText_withinTheCap_isLeftWhole() {
         assertEquals("Short title", cutText("Short title"))
-        assertEquals("x".repeat(MAX_TEXT_LETTERS), cutText("x".repeat(MAX_TEXT_LETTERS)))
+        assertEquals("x".repeat(MAX_TEXT), cutText("x".repeat(MAX_TEXT)))
     }
 
     @Test
     fun cutText_longerThanTheCap_isCutWithEllipsis() {
-        val cut = cutText("x".repeat(MAX_TEXT_LETTERS + 50))
+        val cut = cutText("x".repeat(MAX_TEXT + 50))
 
-        assertEquals(MAX_TEXT_LETTERS + 1, cut.length)
-        assertEquals("x".repeat(MAX_TEXT_LETTERS) + "…", cut)
+        assertEquals(MAX_TEXT + 1, cut.length)
+        assertEquals("x".repeat(MAX_TEXT) + "…", cut)
     }
 
     @Test
     fun cutText_emojiAtTheCap_neverSplitsASurrogatePair() {
         // An emoji is two chars: a high and a low surrogate. The cap may not leave half of one behind
-        val text = "x".repeat(MAX_TEXT_LETTERS - 1) + "\uD83D\uDE00" + "tail"
+        val text = "x".repeat(MAX_TEXT - 1) + "\uD83D\uDE00" + "tail"
         val cut = cutText(text)
 
-        assertEquals(MAX_TEXT_LETTERS, cut.length)
-        assertEquals("x".repeat(MAX_TEXT_LETTERS - 1) + "…", cut)
+        assertEquals(MAX_TEXT, cut.length)
+        assertEquals("x".repeat(MAX_TEXT - 1) + "…", cut)
         assertTrue(cut.all { !it.isSurrogate() })
     }
 }
