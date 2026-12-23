@@ -42,7 +42,8 @@ class MainActivity : Activity() {
 
         findViewById<View>(R.id.allow_access).setOnClickListener { access.ask() }
         findViewById<View>(R.id.open_app_info).setOnClickListener {
-            // The result is not used: onResume reads the setting again
+            // Android's docs ask for startActivityForResult here. The result is not used: onResume reads
+            // the setting again
             startActivityForResult(appInfoPage(this), REQUEST_APP_INFO)
         }
         if (!hasCalendarAccess(this) && !preferences(this).getBoolean(ASKED_FIRST, false)) {
