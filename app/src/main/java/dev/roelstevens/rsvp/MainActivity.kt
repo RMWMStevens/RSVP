@@ -20,13 +20,13 @@ private const val REQUEST_APP_INFO = 3
 class MainActivity : Activity() {
 
     private val access = AccessRequest(this)
+    private val widgets by lazy { getSystemService(AppWidgetManager::class.java) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
-        val widgets = getSystemService(AppWidgetManager::class.java)
         // Not every home screen can add a widget from an app
         findViewById<View>(R.id.widget_buttons).visibility =
             if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
@@ -58,9 +58,7 @@ class MainActivity : Activity() {
         CalendarWidgetProvider.redrawLater(this)
     }
 
-    /** Each step shows its own state, whatever the others are. */
     private fun showSteps() {
-        val widgets = getSystemService(AppWidgetManager::class.java)
         step(
             hasCalendarAccess(this), 1,
             R.string.step_access_todo, R.string.step_access_done,
