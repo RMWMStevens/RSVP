@@ -53,7 +53,7 @@ Eight styles, picked per widget with a background from 0 to 95%.
 
 In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow and the refresh button a dark outline. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
 
-Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The other images in the app come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
+Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
 ## Build
 
