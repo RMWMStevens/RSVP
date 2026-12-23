@@ -45,10 +45,32 @@
         <item quantity="other">No events for “%1$s” in the next %2$d days</item>
     </plurals>
     <string name="allow_access">Allow access</string>
+
+    <!-- The setup steps on the app screen -->
+    <string name="step_access_todo">Allow calendar access</string>
+    <string name="step_access_done">Calendar access allowed</string>
+    <string name="step_keep_todo">Keep calendar access</string>
+    <string name="step_keep_done">Calendar access is kept</string>
+    <string name="step_keep_body">Android can take it away when you don’t use RSVP for months. In App info, turn off the switch under “Unused app settings”.</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="step_widget_todo">Add a widget</string>
+    <string name="step_widget_done">Widget added</string>
+    <string name="ticked" translatable="false">✓</string>
+    <string name="step_number" translatable="false">%1$d</string>
     <string name="calendars">Calendars</string>
     <string name="not_synced">%1$s\nNot synced on this phone</string>
     <string name="ended">Ended</string>
     <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
+
+    <!-- The credits at the bottom of the app screen -->
+    <string name="credits">Credits</string>
+    <string name="credit_based">RSVP is based on the calendar widget by Francisco Franco. I used it for years.</string>
+    <string name="credit_reason">I really appreciate his work. I only rebuilt the widget because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
+    <string name="credit_support">Do you like RSVP? Then please support Francisco: buy his widget, or try his new one, Super Agenda.</string>
+    <string name="credit_author" translatable="false">Roel Stevens</string>
+    <string name="see_original_widget">See his widget on Google Play</string>
+    <string name="see_super_agenda">See Super Agenda on Google Play</string>
+    <string name="no_app_for_link">No app found to open Google Play</string>
 
     <!-- The filter by label: the button in the widget's top bar, and the first heading without a top bar -->
     <string name="all">all</string>

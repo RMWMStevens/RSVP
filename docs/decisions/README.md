@@ -26,4 +26,6 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261208-taps-and-refresh.md](20261208-taps-and-refresh.md) | What a tap does, the time left of an event that is on, what the refresh button does, a tap without Google Calendar, text and display size |
 | [20261208-widget-size.md](20261208-widget-size.md) | How wide the widget is, the smallest and default sizes, what a narrow or a wide widget shows |
 | [20261222-settings.md](20261222-settings.md) | Where the settings are, calendar labels and the filter, settings per widget, the extra switches, what Done does with a typed label, where the calendars are read |
+| [20261223-setup.md](20261223-setup.md) | How Android taking calendar access away is stopped, how the app screen shows the setup |
+| [20261223-credits.md](20261223-credits.md) | Whether RSVP credits the widget it is based on, where the credit shows, how much the app says, how the reason is worded, which of his apps it links to |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | Whether the wiki holds pages written by hand |
