@@ -117,7 +117,7 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 **Decision:** yes: R8 with resource shrinking, without the kotlin compiler metadata files, and `mapping.txt` attached to each release (Roel, 2026-12-23, from the health note pick and the autopilot answer).
 
 **Alternatives**
-- **Shrunk (chosen):** the APK drops from 2.46 MB to about 0.28 MB.
+- **Shrunk (chosen):** the APK drops from 2.46 MB to about 0.29 MB.
 - **Not shrunk, as before:** 2.46 MB, most of it the Kotlin library.
 
 **Why:** a smaller APK downloads and installs faster; the mapping file keeps crash reports readable. **Undo:** easy: turn R8 off.
