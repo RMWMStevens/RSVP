@@ -35,7 +35,7 @@ private const val RING_MILLIS = 1_000L
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
 
-/** How soon a redraw is tried again when reading the calendars failed: a failed draw must not leave the widgets without one. */
+/** How soon a redraw is tried again when reading the calendars failed. */
 private const val RETRY_MILLIS = 15 * 60_000L
 
 /** How long a redraw asked by a signal waits, so that signals in a row join one redraw. */
@@ -314,7 +314,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 // leave the widgets without a redraw
                 if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
                 else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
-                setAlarm(context, now + RETRY_MILLIS)
+                setAlarm(context, nextRedraw(now + RETRY_MILLIS, secondReadAt, now))
                 TextSizeJob.waitForChange(context)
                 return
             }
