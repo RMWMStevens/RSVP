@@ -450,6 +450,36 @@ class AgendaTest {
     }
 
     @Test
+    fun retryRedraw_alarmBeforeTheRetry_isTheAlarm() {
+        assertEquals(noon + 5_000, retryRedraw(noon + 60_000, noon + 5_000, 0, noon))
+    }
+
+    @Test
+    fun retryRedraw_alarmAfterTheRetry_isTheRetry() {
+        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, noon + 120_000, 0, noon))
+    }
+
+    @Test
+    fun retryRedraw_alarmPassed_isTheRetry() {
+        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, noon - 1_000, 0, noon))
+    }
+
+    @Test
+    fun retryRedraw_secondReadBeforeTheRetry_isTheSecondRead() {
+        assertEquals(noon + 20_000, retryRedraw(noon + 60_000, 0, noon + 20_000, noon))
+    }
+
+    @Test
+    fun retryRedraw_secondReadBeforeTheAlarm_isTheSecondRead() {
+        assertEquals(noon + 2_000, retryRedraw(noon + 60_000, noon + 5_000, noon + 2_000, noon))
+    }
+
+    @Test
+    fun retryRedraw_nothingEarlier_isTheRetry() {
+        assertEquals(noon + 60_000, retryRedraw(noon + 60_000, 0, 0, noon))
+    }
+
+    @Test
     fun agenda_noEvents_isEmptyAndChangesAtMidnight() {
         val result = build()
 

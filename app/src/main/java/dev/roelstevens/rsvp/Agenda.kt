@@ -205,6 +205,21 @@ fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInst
 fun nextRedraw(change: Long?, secondReadAt: Long, now: Long): Long? =
     listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
 
+/**
+ * Returns when to redraw after a failed read: [retryAt], or earlier when the alarm the last draw set
+ * ([lastAlarmAt]) or the second read ([secondReadAt]) is still to come and earlier.
+ */
+fun retryRedraw(retryAt: Long, lastAlarmAt: Long, secondReadAt: Long, now: Long): Long {
+    var earliest = retryAt
+    if (lastAlarmAt > now && lastAlarmAt < earliest) {
+        earliest = lastAlarmAt
+    }
+    if (secondReadAt > now && secondReadAt < earliest) {
+        earliest = secondReadAt
+    }
+    return earliest
+}
+
 private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     val storageZone = if (event.allDay) ZoneOffset.UTC else zone
     val firstDay = dayOf(event.begin, storageZone)

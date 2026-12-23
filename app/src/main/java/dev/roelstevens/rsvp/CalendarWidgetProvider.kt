@@ -141,6 +141,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         // Only in memory: if Android stops the process, the next alarm or signal reads the list anyway
         private var secondReadAt = 0L
 
+        // When the standing alarm redraws, so that a failed read keeps an earlier one. In memory only,
+        // like secondReadAt: after a process stop the alarm still fires, but its time is not known here
+        private var lastAlarmAt = 0L
+
         /** The button's tap. */
         fun refreshIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
             context,
@@ -299,10 +303,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 all.associateWith { loadWidget(store, data, it, now, zone) }
             } catch (e: Exception) {
                 // Without the list no next change can be computed: try again soon, so a failed read does not
-                // leave the widgets without a redraw
+                // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
                 if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
                 else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
-                setAlarm(context, nextRedraw(now + RETRY_MILLIS, secondReadAt, now))
+                setAlarm(context, retryRedraw(now + RETRY_MILLIS, lastAlarmAt, secondReadAt, now))
                 TextSizeJob.waitForChange(context)
                 return
             }
@@ -370,8 +374,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             ContentResolver.requestSync(null, CalendarContract.AUTHORITY, extras)
         }
 
-        /** Sets the one alarm to [at], or removes it. */
+        /** Sets the one alarm to [at], or removes it, and remembers [at] for a failed read. */
         private fun setAlarm(context: Context, at: Long?) {
+            lastAlarmAt = at ?: 0L
             val alarms = context.getSystemService(AlarmManager::class.java)
             val redraw = PendingIntent.getBroadcast(
                 context,
