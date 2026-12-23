@@ -78,8 +78,8 @@ class MainActivity : Activity() {
     }
 
     /**
-     * One step of the setup. Done: a tick and the done title, without the body and the button. To do: the
-     * step's number, the to-do title, the body and the button.
+     * Shows one step. Done: a tick and the done title. To do: its number, the to-do title, and the body
+     * and button if it has them.
      */
     private fun step(
         done: Boolean, number: Int, todoTitle: Int, doneTitle: Int,
