@@ -19,6 +19,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Test the wiki script
+        if: ${{ !github.event.repository.private }}
+        run: python .github/scripts/tests/test-wiki-from-docs.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
