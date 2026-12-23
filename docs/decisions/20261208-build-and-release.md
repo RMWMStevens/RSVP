@@ -1,6 +1,6 @@
 # Build and release
 
-Sources: the features "Walking skeleton" and "Resize to any reasonable size". Only Roel's decisions are here.
+Source: the features "Walking skeleton", "Resize to any reasonable size" and "Copyright notice and public readiness". Only Roel's decisions are here.
 
 ## 1. What is the app written in?
 
@@ -56,7 +56,7 @@ Sources: the features "Walking skeleton" and "Resize to any reasonable size". On
 
 **Why:** Roel does not want to use any build minutes now. **Undo:** easy: add the automatic start.
 
-**Replaced by** [record 9](#9-which-checks-run-by-themselves) (2026-12-22): the tests now run by themselves while the repo is public; a release still starts by hand only.
+**Replaced by** [record 9](#9-which-checks-run-by-themselves) (2026-12-22): the tests now run by themselves while the repo is public; a release still starts by hand only, and Roel asked for the first one on 2026-12-23.
 
 ## 7. How is a tablet tested?
 

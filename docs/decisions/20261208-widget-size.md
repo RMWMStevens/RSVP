@@ -1,6 +1,6 @@
 # The widget's size
 
-Sources: the features "Resizable widget" and "Resize to any reasonable size". Only Roel's decisions are here.
+Source: the features "Resizable widget" and "Resize to any reasonable size". Only Roel's decisions are here.
 
 ## 1. How wide is the widget?
 
