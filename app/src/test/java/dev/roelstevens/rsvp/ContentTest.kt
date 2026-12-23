@@ -59,6 +59,16 @@ class ContentTest {
     }
 
     @Test
+    fun loadedContent_cannotRead_looksAgainSoonNotOnlyAtMidnight() {
+        // At noon the retry comes long before midnight
+        assertEquals(noon + RETRY_MILLIS, loaded(data = CalendarData(true, null, null)).nextChange)
+        // Late in the evening midnight comes first
+        val late = at("2026-12-22T23:50")
+        val result = loadedContent(CalendarData(true, null, null), settings, labels, late, zone)
+        assertEquals(at("2026-12-23T00:00"), result.nextChange)
+    }
+
+    @Test
     fun loadWidget_labelNoCalendarHasAnymore_goesBackToAll() {
         val store = SettingsStore(FakePreferences())
         store.save(1, settings.copy(show = "club"))

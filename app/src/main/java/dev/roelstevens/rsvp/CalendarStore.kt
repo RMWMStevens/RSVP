@@ -45,7 +45,7 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
     return context.query(Calendars.CONTENT_URI, projection) {
         PhoneCalendar(
             it.getLong(0),
-            it.getString(1).orEmpty(),
+            cutText(it.getString(1).orEmpty()),
             it.getString(2).orEmpty(),
             synced = it.getInt(3) == 1,
             owned = it.getInt(4) == Calendars.CAL_ACCESS_OWNER,
@@ -86,8 +86,8 @@ fun readEvents(context: Context, now: Long, zone: ZoneId, days: Int): List<Calen
         CalendarEvent(
             id = it.getLong(0),
             calendarId = it.getLong(1),
-            calendarName = it.getString(2).orEmpty(),
-            title = it.getString(3).orEmpty(),
+            calendarName = cutText(it.getString(2).orEmpty()),
+            title = cutText(it.getString(3).orEmpty()),
             color = it.getInt(4),
             begin = it.getLong(5),
             end = it.getLong(6),
@@ -96,7 +96,7 @@ fun readEvents(context: Context, now: Long, zone: ZoneId, days: Int): List<Calen
             invited = it.getInt(8) == Attendees.ATTENDEE_STATUS_INVITED,
             // An empty status reads as 0, which means tentative, not cancelled
             cancelled = it.getInt(9) == Events.STATUS_CANCELED,
-            location = locationText(it.getString(10)),
+            location = locationText(it.getString(10))?.let(::cutText),
         )
     }
 }

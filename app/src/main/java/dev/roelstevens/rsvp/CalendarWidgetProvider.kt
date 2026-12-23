@@ -23,6 +23,7 @@ import android.view.View
 import android.widget.RemoteViews
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val ACTION_REDRAW = "dev.roelstevens.rsvp.REDRAW"
 private const val ACTION_REFRESH = "dev.roelstevens.rsvp.REFRESH"
@@ -34,6 +35,12 @@ private const val RING_MILLIS = 1_000L
 
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
+
+/** How soon a redraw is tried again when reading the calendars failed. Also in [loadedContent]. */
+const val RETRY_MILLIS = 15 * 60_000L
+
+/** How long a redraw asked by a signal waits, so that signals in a row join one redraw. */
+private const val SIGNAL_REDRAW_MILLIS = 1_000L
 
 /** The smallest screen width in dp from which Android calls a device a tablet. */
 private const val TABLET_WIDTH_DP = 600
@@ -58,10 +65,10 @@ fun BroadcastReceiver.drawInBackground(work: () -> Unit) {
 
 /**
  * The widget, and through [TodayWidgetProvider] the today widget. Nothing runs between two changes: one
- * alarm redraws both at the next start or end of an event, at the next minute of a time left, at
- * midnight, or 20 seconds after a refresh. [SignalReceiver] redraws them after a change from outside, and
- * [TextSizeJob] after a new text or display size. In Classic the home screen keeps the date current by
- * itself (TextClock).
+ * alarm redraws both at the next start or end of an event, at the next minute of a time left, at midnight,
+ * 20 seconds after a refresh, or 15 minutes after a failed read. [SignalReceiver] redraws them after a
+ * change from outside, and [TextSizeJob] after a new text or display size. In Classic the home screen keeps
+ * the date current by itself (TextClock).
  */
 open class CalendarWidgetProvider : AppWidgetProvider() {
 
@@ -134,6 +141,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         // Only in memory: if Android stops the process, the next alarm or signal reads the list anyway
         private var secondReadAt = 0L
 
+        // When the standing alarm redraws, so that a failed read keeps an earlier one. In memory only,
+        // like secondReadAt: after a process stop the alarm still fires, but its time is not known here
+        private var lastAlarmAt = 0L
+
         /** The button's tap. */
         fun refreshIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
             context,
@@ -196,6 +207,21 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         fun redraw(context: Context, ring: Boolean = false) {
             val manager = AppWidgetManager.getInstance(context)
             draw(context, manager, placed(context, manager), ring)
+        }
+
+        private val signalRedrawWaits = AtomicBoolean()
+
+        /**
+         * Redraws every placed widget in [SIGNAL_REDRAW_MILLIS]. Signals that come meanwhile join that redraw: it
+         * reads the calendars when it runs. If Android stops the process first, the next alarm redraws.
+         */
+        fun redrawAfterSignal(context: Context) {
+            val application = context.applicationContext
+            if (signalRedrawWaits.getAndSet(true)) return
+            drawer.postDelayed({
+                signalRedrawWaits.set(false)
+                redraw(application)
+            }, SIGNAL_REDRAW_MILLIS)
         }
 
         /** Returns every placed widget, of both kinds. */
@@ -272,17 +298,35 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val store = SettingsStore(preferences(context))
             // Every placed widget, also one that is not drawn now: the one alarm is for all of them
             val all = (placed(context, manager) + ids).distinct()
-            val data = read(context, now, zone, all.maxOf { store.settings(it).days })
-            val widgets = all.associateWith { loadWidget(store, data, it, now, zone) }
+            val widgets = try {
+                val data = read(context, now, zone, all.maxOf { store.settings(it).days })
+                all.associateWith { loadWidget(store, data, it, now, zone) }
+            } catch (e: Exception) {
+                // Without the list no next change can be computed: try again soon, so a failed read does not
+                // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
+                logFailure("Reading the calendars failed", e)
+                // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
+                val failedAt = System.currentTimeMillis()
+                val retryAt = nextRedraw(failedAt + RETRY_MILLIS, lastAlarmAt, failedAt)
+                setAlarm(context, nextRedraw(retryAt, secondReadAt, failedAt))
+                TextSizeJob.waitForChange(context)
+                return
+            }
             val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
-                val drawStarted = SystemClock.elapsedRealtime()
-                val (widget, loaded) = widgets.getValue(id)
-                val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
-                manager.updateAppWidget(id, drawing.views)
-                if (BuildConfig.DEBUG) {
-                    val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, widget.settings.look, drawing, millis)
+                try {
+                    val drawStarted = SystemClock.elapsedRealtime()
+                    val (widget, loaded) = widgets.getValue(id)
+                    val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
+                    manager.updateAppWidget(id, drawing.views)
+                    if (BuildConfig.DEBUG) {
+                        val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
+                        log(id, widget.settings.look, drawing, millis)
+                    }
+                } catch (e: Exception) {
+                    // One update can fail, for example when it is too large for Android: the other widgets
+                    // still draw, and the alarm below still stands
+                    logFailure("Drawing widget $id failed", e)
                 }
             }
             // A drawn date and what TalkBack reads of it do not move by themselves, so they need midnight also
@@ -293,6 +337,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             setAlarm(context, next)
             TextSizeJob.waitForChange(context)
             if (BuildConfig.DEBUG) Log.d("RSVP", "Next redraw in ${next?.let { (it - now) / 1000 }} s")
+        }
+
+        // A release logs only the type: the message can hold event text
+        private fun logFailure(what: String, e: Exception) {
+            if (BuildConfig.DEBUG) Log.e("RSVP", what, e) else Log.e("RSVP", "$what: ${e.javaClass.name}")
         }
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
@@ -331,8 +380,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             ContentResolver.requestSync(null, CalendarContract.AUTHORITY, extras)
         }
 
-        /** Sets the one alarm to [at], or removes it. */
+        /** Sets the one alarm to [at], or removes it, and remembers the requested [at] for a failed read. */
         private fun setAlarm(context: Context, at: Long?) {
+            lastAlarmAt = at ?: 0L
             val alarms = context.getSystemService(AlarmManager::class.java)
             val redraw = PendingIntent.getBroadcast(
                 context,

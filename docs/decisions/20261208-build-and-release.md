@@ -1,6 +1,6 @@
 # Build and release
 
-Source: the features "Walking skeleton", "Resize to any reasonable size" and "Copyright notice and public readiness". Only Roel's decisions are here.
+Source: the features "Walking skeleton", "Resize to any reasonable size" and "Copyright notice and public readiness", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What is the app written in?
 
@@ -91,3 +91,33 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 **Why:** build minutes are free in a public repo. **Undo:** easy: change the pipeline.
 
 **Replaces** [record 6](#6-when-does-the-build-pipeline-run), for the tests.
+
+## 10. Does the release job run build code next to the signing key?
+
+**Decision:** no: two jobs. `build` has no secrets and a read-only token and uploads the unsigned APK; `release` holds the secrets, runs no Gradle and only signs, checks and publishes (Roel, 2026-12-23, from the health note pick).
+
+**Alternatives**
+- **Two jobs (chosen):** a bad plugin can change the APK, but not take the key.
+- **One job, as before:** a bad plugin or action could read the key at the sign step and sign fake updates.
+
+**Why:** with the key, someone can sign an APK that installs as an update over the real one. **Undo:** easy: merge the jobs again.
+
+## 11. What watches the app's dependencies?
+
+**Decision:** Dependabot, weekly, for Gradle and GitHub Actions (Roel, 2026-12-23, from the health note pick).
+
+**Alternatives**
+- **Dependabot (chosen):** a newer version of a library, plugin or action opens a pull request. Alerts for known holes in Gradle packages also need the repo setting Automatic dependency submission.
+- **Nothing, as before:** GitHub's alerts do not see Gradle packages, so a known hole gives no alert.
+
+**Why:** without a watcher nobody hears of a newer version, and GitHub's alerts see no Gradle packages until Automatic dependency submission is on. **Undo:** easy: remove `dependabot.yml`.
+
+## 12. Is the release APK shrunk?
+
+**Decision:** yes: R8 with resource shrinking, without the kotlin compiler metadata files, and `mapping.txt` attached to each release (Roel, 2026-12-23, from the health note pick and the autopilot answer).
+
+**Alternatives**
+- **Shrunk (chosen):** the APK drops from 2.46 MB to about 0.29 MB.
+- **Not shrunk, as before:** 2.46 MB, most of it the Kotlin library.
+
+**Why:** a smaller APK downloads and installs faster; the mapping file keeps crash reports readable. **Undo:** easy: turn R8 off.

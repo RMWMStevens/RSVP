@@ -87,7 +87,7 @@ The GitHub wiki is generated from `README.md` and `docs/`, on each push to `main
 
 ## Release
 
-`.github/workflows/release.yml` is started by hand only, on `main` (**Actions → Release → Run workflow**). It tests, builds, signs and checks the certificate, and attaches `rsvp-{version}.apk` to a GitHub release. The first run needs, with both secrets in the `release` environment (limit its deployment branches to `main`):
+`.github/workflows/release.yml` is started by hand only, on `main` (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job holds the signing secrets, runs no build code, signs, checks the certificate, and attaches `rsvp-{version}.apk` and `mapping.txt` (R8's name mapping, for readable crash reports) to a GitHub release. The release variant is shrunk with R8. The first run needs, with both secrets in the `release` environment (limit its deployment branches to `main`):
 
 - the secret `RSVP_KEYSTORE_BASE64`: the release keystore, Base64-encoded. It holds one key, with the same password as the keystore;
 - the secret `RSVP_KEYSTORE_PASSWORD`;

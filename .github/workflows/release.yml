@@ -5,33 +5,64 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Holds the signing secrets
-    environment: release
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # The build and its plugins must not find the token that can write to the repo
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
 
       - name: Test, lint and build
         run: ./gradlew build -PversionCode=${{ github.run_number }}
 
+      - name: Collect the release files
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/release/app-release-unsigned.apk release/
+          cp app/build/outputs/apk/release/output-metadata.json release/
+          cp app/build/outputs/mapping/release/mapping.txt release/
+
+      - name: Upload the unsigned APK, the mapping file and the version
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          path: release/
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds the signing secrets and runs no build code, so a bad plugin cannot reach the key
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: release
+
       - name: Read the version and find apksigner
         run: |
           # Assigned first: inside echo, a failing jq would not stop the step
-          version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
+          version=$(jq -er '.elements[0].versionName' release/output-metadata.json)
           echo "VERSION=$version" >> "$GITHUB_ENV"
           # Same version as buildToolsVersion in app/build.gradle.kts
           echo "APKSIGNER=$ANDROID_HOME/build-tools/37.0.0/apksigner" >> "$GITHUB_ENV"
@@ -46,7 +77,7 @@ jobs:
           printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           "$APKSIGNER" sign \
             --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
-            --out "rsvp-$VERSION.apk" app/build/outputs/apk/release/app-release-unsigned.apk
+            --out "rsvp-$VERSION.apk" release/app-release-unsigned.apk
 
       - name: Check the certificate
         env:
@@ -57,5 +88,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "rsvp-$VERSION.apk" \
+          gh release create "v$VERSION" "rsvp-$VERSION.apk" release/mapping.txt \
             --target "$GITHUB_SHA" --title "RSVP $VERSION" --generate-notes

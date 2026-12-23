@@ -1,6 +1,6 @@
 # Taps, time left and refresh
 
-Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22". Only Roel's decisions are here.
+Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What does a tap on the widget do?
 
@@ -51,3 +51,13 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 - **Design it first:** weigh other ways before anything changes.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 6. How fast does the widget follow a change in the calendars?
+
+**Decision:** within about a second: signals that come in a row join one redraw (Roel, 2026-12-23, from the health note pick).
+
+**Alternatives**
+- **Join them (chosen):** a flood of signals caps at about one redraw a second.
+- **Redraw at once per signal, as before:** any app can send the signals in a loop and spend the battery.
+
+**Why:** the calendar signal is not protected, so any app can send it, and one redraw costs about 21 ms of CPU. **Undo:** easy: redraw at once again.

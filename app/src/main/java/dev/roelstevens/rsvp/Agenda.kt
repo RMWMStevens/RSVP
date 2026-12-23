@@ -53,6 +53,16 @@ fun rowDescription(
     opens: String,
 ): String = listOfNotNull(title, time, label, location, calendar, opens).joinToString(", ")
 
+/** The most characters a title, location or calendar name keeps: a longer text can break the update to the home screen. */
+const val MAX_TEXT = 50
+
+/** Returns [text] cut to [MAX_TEXT] characters with "…" when it was longer. Never splits a surrogate pair. */
+fun cutText(text: String): String {
+    if (text.length <= MAX_TEXT) return text
+    val end = if (text[MAX_TEXT - 1].isHighSurrogate()) MAX_TEXT - 1 else MAX_TEXT
+    return text.substring(0, end) + "…"
+}
+
 /**
  * An event in the list. [until] is its last day, for an event of several days that has not started.
  * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away and the
@@ -191,9 +201,9 @@ fun dayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).
 
 fun midnight(day: LocalDate, zone: ZoneId): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
 
-/** Returns when to redraw: at [change], or at [secondReadAt] when that is still to come and earlier. Null for never. */
-fun nextRedraw(change: Long?, secondReadAt: Long, now: Long): Long? =
-    listOfNotNull(change, secondReadAt.takeIf { it > now }).minOrNull()
+/** Returns when to redraw: at [change], or at [other] when that is still to come and earlier. Null for never. */
+fun nextRedraw(change: Long?, other: Long, now: Long): Long? =
+    listOfNotNull(change, other.takeIf { it > now }).minOrNull()
 
 private fun place(event: CalendarEvent, zone: ZoneId): Placed {
     val storageZone = if (event.allDay) ZoneOffset.UTC else zone

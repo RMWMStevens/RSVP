@@ -75,7 +75,9 @@ fun loadedContent(
     if (ticked.isEmpty()) return message(Reason.PICK_CALENDARS, null)
     val events = data.events
     if (events == null || calendars == null) {
-        return message(Reason.CANNOT_READ, agenda(emptyList(), ticked, now, zone, options).nextChange)
+        // The storage did not answer: look again soon, not only at the next change of an empty list
+        val nextChange = agenda(emptyList(), ticked, now, zone, options).nextChange
+        return message(Reason.CANNOT_READ, minOf(nextChange, now + RETRY_MILLIS))
     }
     val agenda = agenda(events, shownCalendars(calendars, ticked, picked, filter), now, zone, options)
     if (agenda.sections.isEmpty()) {
