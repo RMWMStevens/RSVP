@@ -62,6 +62,16 @@
     <string name="ended">Ended</string>
     <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
 
+    <!-- The credits at the bottom of the app screen -->
+    <string name="credits">Credits</string>
+    <string name="credit_based">RSVP is based on the calendar widget by Francisco Franco. I used it for years.</string>
+    <string name="credit_reason">I really appreciate his work. I only rebuilt the widget because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
+    <string name="credit_support">Do you like RSVP? Then please support Francisco: buy his widget, or try his new one, Super Agenda.</string>
+    <string name="credit_author" translatable="false">Roel Stevens</string>
+    <string name="see_original_widget">See his widget on Google Play</string>
+    <string name="see_super_agenda">See Super Agenda on Google Play</string>
+    <string name="no_app_for_link">No app found to open Google Play</string>
+
     <!-- The filter by label: the button in the widget's top bar, and the first heading without a top bar -->
     <string name="all">all</string>
     <string name="label_button">Shows %1$s. Tap for %2$s</string>
