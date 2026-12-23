@@ -3,10 +3,14 @@ package dev.roelstevens.rsvp
 import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 
 private const val ASKED_FIRST = "askedForCalendars"
 private const val REQUEST_ON_OPEN = 1
@@ -15,7 +19,8 @@ private const val REQUEST_APP_INFO = 3
 /**
  * The app screen: name, version, and the setup as a list of three steps, each with its own state, whatever
  * the others are: allow calendar access, keep it (Android can take it away when the app is not used for
- * months), and add a widget. What a widget shows is set in its own [EditActivity].
+ * months), and add a widget. At the bottom, the credits: the calendar widget RSVP is based on, with links
+ * to its maker's apps. What a widget shows is set in its own [EditActivity].
  */
 class MainActivity : Activity() {
 
@@ -45,6 +50,12 @@ class MainActivity : Activity() {
             // Android's docs ask for startActivityForResult here. The result is not used: onResume reads
             // the setting again
             startActivityForResult(appInfoPage(this), REQUEST_APP_INFO)
+        }
+        mapOf(
+            R.id.see_widget to "https://play.google.com/store/apps/details?id=com.franco.agenda",
+            R.id.see_super_agenda to "https://play.google.com/store/apps/details?id=com.franco.superagenda",
+        ).forEach { (button, link) ->
+            findViewById<View>(button).setOnClickListener { openLink(link) }
         }
         if (!hasCalendarAccess(this) && !preferences(this).getBoolean(ASKED_FIRST, false)) {
             preferences(this).edit().putBoolean(ASKED_FIRST, true).apply()
@@ -92,5 +103,14 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         access.answered(requestCode, grantResults)
+    }
+
+    /** Opens [link] in the Play Store or a browser, or says there is no app that can. */
+    private fun openLink(link: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+        } catch (missing: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_LONG).show()
+        }
     }
 }

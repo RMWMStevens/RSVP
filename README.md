@@ -93,6 +93,14 @@ The release APK asks to read calendars and to set exact alarms, nothing else.
 
 To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, follow the steps under [After installing](#after-installing).
 
+## Credits
+
+RSVP is based on the calendar widget by Francisco Franco, [Calendar Widget Agenda Planner](https://play.google.com/store/apps/details?id=com.franco.agenda) (also called Home Agenda). I used it for years. Thank you, Francisco!
+
+I really appreciate his work. I only rebuilt the widget because it no longer seems to be updated (the last update I know of is from July 2025), and on my phone a tap on its top bar no longer opens Google Calendar. RSVP is written from scratch and has none of its code.
+
+Do you use and like RSVP? Then please support Francisco: buy [his widget on Google Play](https://play.google.com/store/apps/details?id=com.franco.agenda), or try his new one, [Super Agenda](https://play.google.com/store/apps/details?id=com.franco.superagenda).
+
 ## Licence
 
 All rights reserved: see [`LICENSE`](LICENSE). Code from others is not merged. The font keeps the SIL Open Font License ([`OFL.txt`](app/src/main/assets/OFL.txt)); the Gradle wrapper and the Kotlin libraries in the app keep the Apache License 2.0 ([`Apache-2.0.txt`](app/src/main/assets/Apache-2.0.txt)).
