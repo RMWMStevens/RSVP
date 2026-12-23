@@ -1,6 +1,6 @@
 # The widget's size
 
-Source: the features "Resizable widget" and "Resize to any reasonable size". Only Roel's decisions are here.
+Source: the features "Resizable widget" and "Resize to any reasonable size", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. How wide is the widget?
 
@@ -69,6 +69,8 @@ Source: the features "Resizable widget" and "Resize to any reasonable size". Onl
 
 **Why:** nothing is lost, also with large text. **Undo:** easy.
 
+**Replaced by** [record 9](#9-how-long-can-a-title-location-or-calendar-name-be) (2026-12-23): texts are cut to 300 letters everywhere, also at 2 columns.
+
 ## 8. What does an event that is on show at 2 columns?
 
 **Decision:** what a setting in the widget's Edit screen says: start and/or end time, with or without the time left, or none. The default was left to Claude (Roel, 2026-12-22, from the autopilot question). The choices are in [settings record 4](20261222-settings.md#4-which-time-does-an-event-show). Automatic, the default, shows only the time left in a narrow row.
@@ -79,3 +81,15 @@ Source: the features "Resizable widget" and "Resize to any reasonable size". Onl
 - **Start, end and time left:** the same as on a wide widget.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 9. How long can a title, location or calendar name be?
+
+**Decision:** cut to 300 letters, with "…" when longer (Roel picked the cap in the health note of 2026-12-23; the number 300 is Claude's choice).
+
+**Alternatives**
+- **Cut at 300 letters (chosen):** a huge text can no longer break the update to the home screen.
+- **Shown whole, as record 7 said:** a very long text can crash the app or stop widget updates of all apps.
+
+**Why:** from about 0.5 MB one update can make Android drop the home screen as listener, and then widgets of all apps stop updating. **Undo:** easy: raise the cap.
+
+**Replaces** [record 7](#7-what-happens-to-a-long-title-at-2-columns).

@@ -15,11 +15,12 @@ private val SIGNALS = setOf(
 
 /**
  * Redraws the widgets after a change from outside. It is exported, because the calendar storage is an
- * app of its own. It ignores what a message holds, so another app can at most cause a redraw.
+ * app of its own. It ignores what a message holds, so another app can at most cause a redraw. Signals in
+ * a row join one redraw, which waits a second: any app can send them in a loop.
  */
 class SignalReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in SIGNALS) drawInBackground { CalendarWidgetProvider.redraw(context) }
+        if (intent.action in SIGNALS) CalendarWidgetProvider.redrawAfterSignal(context)
     }
 }

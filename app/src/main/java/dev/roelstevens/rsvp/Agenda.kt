@@ -53,6 +53,16 @@ fun rowDescription(
     opens: String,
 ): String = listOfNotNull(title, time, label, location, calendar, opens).joinToString(", ")
 
+/** The most letters a title, location or calendar name keeps: a longer text can break the update to the home screen. */
+const val MAX_TEXT_LETTERS = 300
+
+/** Returns [text] cut to [MAX_TEXT_LETTERS] letters with "…" when it was longer. Never splits a surrogate pair. */
+fun cutText(text: String): String {
+    if (text.length <= MAX_TEXT_LETTERS) return text
+    val end = if (text[MAX_TEXT_LETTERS - 1].isHighSurrogate()) MAX_TEXT_LETTERS - 1 else MAX_TEXT_LETTERS
+    return text.substring(0, end) + "…"
+}
+
 /**
  * An event in the list. [until] is its last day, for an event of several days that has not started.
  * [minutesLeft] counts to the end of a timed event that is on, when that is under 24 hours away and the

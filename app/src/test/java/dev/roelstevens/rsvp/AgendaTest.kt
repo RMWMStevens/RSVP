@@ -597,4 +597,29 @@ class AgendaTest {
         assertEquals(listOf("All day", "Until 24 Dec"), column(holiday, TimeSetting(), "Until 24 Dec"))
         assertEquals(emptyList<String>(), column(holiday, off, "Until 24 Dec"))
     }
+
+    @Test
+    fun cutText_withinTheCap_isLeftWhole() {
+        assertEquals("Short title", cutText("Short title"))
+        assertEquals("x".repeat(MAX_TEXT_LETTERS), cutText("x".repeat(MAX_TEXT_LETTERS)))
+    }
+
+    @Test
+    fun cutText_longerThanTheCap_isCutWithEllipsis() {
+        val cut = cutText("x".repeat(MAX_TEXT_LETTERS + 50))
+
+        assertEquals(MAX_TEXT_LETTERS + 1, cut.length)
+        assertEquals("x".repeat(MAX_TEXT_LETTERS) + "…", cut)
+    }
+
+    @Test
+    fun cutText_emojiAtTheCap_neverSplitsASurrogatePair() {
+        // An emoji is two chars: a high and a low surrogate. The cap may not leave half of one behind
+        val text = "x".repeat(MAX_TEXT_LETTERS - 1) + "\uD83D\uDE00" + "tail"
+        val cut = cutText(text)
+
+        assertEquals(MAX_TEXT_LETTERS, cut.length)
+        assertEquals("x".repeat(MAX_TEXT_LETTERS - 1) + "…", cut)
+        assertTrue(cut.all { !it.isSurrogate() })
+    }
 }

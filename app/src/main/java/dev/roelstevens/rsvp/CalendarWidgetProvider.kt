@@ -35,6 +35,12 @@ private const val RING_MILLIS = 1_000L
 /** When the list is read again after a refresh: the sync it asked for is reported much later. */
 private const val SECOND_READ_MILLIS = 20_000L
 
+/** How soon a redraw is tried again when reading the calendars failed: a failed draw must not leave the widgets without one. */
+private const val RETRY_MILLIS = 15 * 60_000L
+
+/** How long a redraw asked by a signal waits, so that signals in a row join one redraw. */
+private const val SIGNAL_REDRAW_MILLIS = 1_000L
+
 /** The smallest screen width in dp from which Android calls a device a tablet. */
 private const val TABLET_WIDTH_DP = 600
 
@@ -198,6 +204,34 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             draw(context, manager, placed(context, manager), ring)
         }
 
+        // The redraw that a signal asked for and that still waits: signals that come meanwhile join it
+        private val signalLock = Any()
+        private var signalRedrawWaiting = false
+
+        /**
+         * Redraws every placed widget [SIGNAL_REDRAW_MILLIS] from now, on the drawing thread. A signal that
+         * comes while that redraw waits joins it: the redraw reads the calendars when it runs, so it shows
+         * the change already, and a flood of signals caps at about one redraw a second. Like [drawSoon],
+         * this coalesces work on the drawing thread and holds no broadcast open. A stopped process loses
+         * the wait; the regular alarm redraws at the next change.
+         */
+        fun redrawAfterSignal(context: Context) {
+            val application = context.applicationContext
+            var starts = false
+            synchronized(signalLock) {
+                if (!signalRedrawWaiting) {
+                    signalRedrawWaiting = true
+                    starts = true
+                }
+            }
+            // A redraw already waits: it reads the calendars when it runs, so this signal is covered
+            if (!starts) return
+            drawer.postDelayed({
+                synchronized(signalLock) { signalRedrawWaiting = false }
+                redraw(application)
+            }, SIGNAL_REDRAW_MILLIS)
+        }
+
         /** Returns every placed widget, of both kinds. */
         fun placed(context: Context, manager: AppWidgetManager): IntArray =
             ids(context, manager, CalendarWidgetProvider::class.java) +
@@ -272,17 +306,32 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val store = SettingsStore(preferences(context))
             // Every placed widget, also one that is not drawn now: the one alarm is for all of them
             val all = (placed(context, manager) + ids).distinct()
-            val data = read(context, now, zone, all.maxOf { store.settings(it).days })
-            val widgets = all.associateWith { loadWidget(store, data, it, now, zone) }
+            val widgets = try {
+                val data = read(context, now, zone, all.maxOf { store.settings(it).days })
+                all.associateWith { loadWidget(store, data, it, now, zone) }
+            } catch (e: Exception) {
+                // Without the list no next change can be computed: try again soon, so a failed read does not
+                // leave the widgets without a redraw
+                if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
+                setAlarm(context, now + RETRY_MILLIS)
+                TextSizeJob.waitForChange(context)
+                return
+            }
             val loadMillis = SystemClock.elapsedRealtime() - started
             for (id in ids) {
-                val drawStarted = SystemClock.elapsedRealtime()
-                val (widget, loaded) = widgets.getValue(id)
-                val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
-                manager.updateAppWidget(id, drawing.views)
-                if (BuildConfig.DEBUG) {
-                    val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
-                    log(id, widget.settings.look, drawing, millis)
+                try {
+                    val drawStarted = SystemClock.elapsedRealtime()
+                    val (widget, loaded) = widgets.getValue(id)
+                    val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
+                    manager.updateAppWidget(id, drawing.views)
+                    if (BuildConfig.DEBUG) {
+                        val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
+                        log(id, widget.settings.look, drawing, millis)
+                    }
+                } catch (e: Exception) {
+                    // One update can fail, for example when it is too large for Android: the other widgets
+                    // still draw, and the alarm below still stands
+                    if (BuildConfig.DEBUG) Log.e("RSVP", "Drawing widget $id failed", e)
                 }
             }
             // A drawn date and what TalkBack reads of it do not move by themselves, so they need midnight also
