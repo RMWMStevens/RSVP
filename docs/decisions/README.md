@@ -20,10 +20,10 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 
 | Page | Topic |
 |---|---|
-| [20261208-build-and-release.md](20261208-build-and-release.md) | Language, how the app gets on the phone, app ID, test phone, release key backup, when the build pipeline runs, how a tablet is tested, who may see and reuse the code, which checks run by themselves |
+| [20261208-build-and-release.md](20261208-build-and-release.md) | Language, how the app gets on the phone, app ID, test phone, release key backup, when the build pipeline runs, how a tablet is tested, who may see and reuse the code, which checks run by themselves, how the release is signed, what watches the dependencies, whether the APK is shrunk |
 | [20261208-event-list.md](20261208-event-list.md) | Which calendars show, declined events, events of several days, today and ended events |
 | [20261208-look.md](20261208-look.md) | The styles, the background, soft edges, which styles get built, the widget list preview, keyboard focus, Metro's tiles and accent, how a press shows |
-| [20261208-taps-and-refresh.md](20261208-taps-and-refresh.md) | What a tap does, the time left of an event that is on, what the refresh button does, a tap without Google Calendar, text and display size |
-| [20261208-widget-size.md](20261208-widget-size.md) | How wide the widget is, the smallest and default sizes, what a narrow or a wide widget shows |
+| [20261208-taps-and-refresh.md](20261208-taps-and-refresh.md) | What a tap does, the time left of an event that is on, what the refresh button does, a tap without Google Calendar, text and display size, how fast the widget follows a change |
+| [20261208-widget-size.md](20261208-widget-size.md) | How wide the widget is, the smallest and default sizes, what a narrow or a wide widget shows, how long a text can be |
 | [20261222-settings.md](20261222-settings.md) | Where the settings are, calendar labels and the filter, settings per widget, the extra switches, what Done does with a typed label, where the calendars are read |
 | [20261223-setup.md](20261223-setup.md) | How Android taking calendar access away is stopped, how the app screen shows the setup |
