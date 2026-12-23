@@ -2,12 +2,17 @@ package dev.roelstevens.rsvp
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 
 private const val REQUEST_FROM_BUTTON = 2
+
+/** The app's own page in the phone's settings, where Android shows what it restricts for the app. */
+fun appInfoPage(context: Context): Intent =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
 
 /** The "Allow access" button of [activity]. */
 class AccessRequest(private val activity: Activity) {
@@ -29,8 +34,7 @@ class AccessRequest(private val activity: Activity) {
             !reasonWanted &&
             !activity.shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)
         if (notAskedAnymore) {
-            val page = Uri.fromParts("package", activity.packageName, null)
-            activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page))
+            activity.startActivity(appInfoPage(activity))
         }
     }
 }
