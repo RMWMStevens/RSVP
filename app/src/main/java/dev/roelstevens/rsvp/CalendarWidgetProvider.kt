@@ -304,8 +304,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             } catch (e: Exception) {
                 // Without the list no next change can be computed: try again soon, so a failed read does not
                 // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
-                if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
-                else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
+                logFailure("Reading the calendars failed", e)
                 // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
                 val failedAt = System.currentTimeMillis()
                 val retryAt = nextRedraw(failedAt + RETRY_MILLIS, lastAlarmAt, failedAt)
@@ -327,8 +326,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 } catch (e: Exception) {
                     // One update can fail, for example when it is too large for Android: the other widgets
                     // still draw, and the alarm below still stands
-                    if (BuildConfig.DEBUG) Log.e("RSVP", "Drawing widget $id failed", e)
-                    else Log.e("RSVP", "Drawing widget $id failed: ${e.javaClass.name}")
+                    logFailure("Drawing widget $id failed", e)
                 }
             }
             // A drawn date and what TalkBack reads of it do not move by themselves, so they need midnight also
@@ -339,6 +337,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             setAlarm(context, next)
             TextSizeJob.waitForChange(context)
             if (BuildConfig.DEBUG) Log.d("RSVP", "Next redraw in ${next?.let { (it - now) / 1000 }} s")
+        }
+
+        // A release logs only the type: the message can hold event text
+        private fun logFailure(what: String, e: Exception) {
+            if (BuildConfig.DEBUG) Log.e("RSVP", what, e) else Log.e("RSVP", "$what: ${e.javaClass.name}")
         }
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
