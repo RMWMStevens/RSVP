@@ -69,7 +69,7 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 
 **Why:** nothing is lost, also with large text. **Undo:** easy.
 
-**Replaced by** [record 9](#9-how-long-can-a-title-location-or-calendar-name-be) (2026-12-23): texts are cut to 300 letters everywhere, also at 2 columns.
+**Replaced by** [record 9](#9-how-long-can-a-title-location-or-calendar-name-be) (2026-12-23): texts are cut to 150 characters everywhere, also at 2 columns.
 
 ## 8. What does an event that is on show at 2 columns?
 
@@ -84,10 +84,10 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 
 ## 9. How long can a title, location or calendar name be?
 
-**Decision:** cut to 300 letters, with "…" when longer (Roel picked the cap in the health note of 2026-12-23; the number 300 is Claude's choice).
+**Decision:** cut to 150 characters, with "…" when longer (Roel picked a cap in the health note of 2026-12-23; the number 150 is Claude's choice, set from a measurement on the Zenfone the same day).
 
 **Alternatives**
-- **Cut at 300 letters (chosen):** a huge text can no longer break the update to the home screen.
+- **Cut at 150 characters (chosen):** measured with 100 made-up events whose texts all reach the cap, the largest update of one size is 330 KB (Board style), under the ~0.5 MB where Android can drop the home screen. On a tablet or fold each size adds its rows again; that case is not measured.
 - **Shown whole, as record 7 said:** a very long text can crash the app or stop widget updates of all apps.
 
 **Why:** from about 0.5 MB one update can make Android drop the home screen as listener, and then widgets of all apps stop updating. **Undo:** easy: raise the cap.

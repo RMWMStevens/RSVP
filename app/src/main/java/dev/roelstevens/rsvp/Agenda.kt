@@ -54,7 +54,7 @@ fun rowDescription(
 ): String = listOfNotNull(title, time, label, location, calendar, opens).joinToString(", ")
 
 /** The most characters a title, location or calendar name keeps: a longer text can break the update to the home screen. */
-const val MAX_TEXT = 300
+const val MAX_TEXT = 150
 
 /** Returns [text] cut to [MAX_TEXT] characters with "…" when it was longer. Never splits a surrogate pair. */
 fun cutText(text: String): String {
