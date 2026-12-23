@@ -91,7 +91,7 @@ Open the app and follow the steps on its screen: allow access to your calendars,
 
 The release APK asks to read calendars and to set exact alarms, nothing else.
 
-To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, do the step under [After installing](#after-installing).
+To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, follow the steps under [After installing](#after-installing).
 
 ## Licence
 
