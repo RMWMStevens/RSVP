@@ -75,14 +75,7 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 
 ## After installing
 
-Android can stop an app that is not opened for months, and take its calendar access away. Turn that off once per install (for the debug build, use its app ID):
-
-```
-adb shell cmd appops set dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore
-adb shell cmd appops get dev.roelstevens.rsvp AUTO_REVOKE_PERMISSIONS_IF_UNUSED
-```
-
-The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Android does not document this command.
+Open the app and follow the steps on its screen: allow access to your calendars, keep that access, and add a widget. Android can take calendar access away when you don't use RSVP for months; the step for it opens the App info page, where the switch under "Unused app settings" stops that.
 
 ## CI
 
@@ -98,7 +91,7 @@ The second command must answer `AUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore`. Andr
 
 The release APK asks to read calendars and to set exact alarms, nothing else.
 
-To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, do the step under [After installing](#after-installing).
+To install or update it from the PC over USB, run `adb install -r rsvp-{version}.apk`. After a first install, follow the steps under [After installing](#after-installing).
 
 ## Licence
 

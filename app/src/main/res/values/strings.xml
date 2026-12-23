@@ -45,6 +45,18 @@
         <item quantity="other">No events for “%1$s” in the next %2$d days</item>
     </plurals>
     <string name="allow_access">Allow access</string>
+
+    <!-- The setup steps on the app screen -->
+    <string name="step_access_todo">Allow calendar access</string>
+    <string name="step_access_done">Calendar access allowed</string>
+    <string name="step_keep_todo">Keep calendar access</string>
+    <string name="step_keep_done">Calendar access is kept</string>
+    <string name="step_keep_body">Android can take it away when you don’t use RSVP for months. In App info, turn off the switch under “Unused app settings”.</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="step_widget_todo">Add a widget</string>
+    <string name="step_widget_done">Widget added</string>
+    <string name="ticked" translatable="false">✓</string>
+    <string name="step_number" translatable="false">%1$d</string>
     <string name="calendars">Calendars</string>
     <string name="not_synced">%1$s\nNot synced on this phone</string>
     <string name="ended">Ended</string>
