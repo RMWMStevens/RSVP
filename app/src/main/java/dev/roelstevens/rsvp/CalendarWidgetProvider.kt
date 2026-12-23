@@ -313,6 +313,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 // Without the list no next change can be computed: try again soon, so a failed read does not
                 // leave the widgets without a redraw
                 if (BuildConfig.DEBUG) Log.e("RSVP", "Reading the calendars failed", e)
+                else Log.e("RSVP", "Reading the calendars failed: ${e.javaClass.name}")
                 setAlarm(context, now + RETRY_MILLIS)
                 TextSizeJob.waitForChange(context)
                 return
@@ -332,6 +333,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                     // One update can fail, for example when it is too large for Android: the other widgets
                     // still draw, and the alarm below still stands
                     if (BuildConfig.DEBUG) Log.e("RSVP", "Drawing widget $id failed", e)
+                    else Log.e("RSVP", "Drawing widget $id failed: ${e.javaClass.name}")
                 }
             }
             // A drawn date and what TalkBack reads of it do not move by themselves, so they need midnight also
