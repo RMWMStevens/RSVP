@@ -27,6 +27,17 @@
             android:layout_marginTop="8dp"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 
+        <!-- The privacy promise, directly under the version. Primary text colour, as the step bodies:
+             the small appearance's own dimmer colour measures under 4.5:1 on the light theme -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/nothing_leaves_phone"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="?android:attr/textColorPrimary" />
+
         <!-- The setup as three steps. Each row: a marker column, then the title, and in steps 1 and 2 a
              body and a button that show only while the step is to do. Step 3 keeps its buttons, for a
              second widget. The bodies keep the primary text colour: the small appearance's own dimmer
