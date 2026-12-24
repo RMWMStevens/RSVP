@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The picked logo of docs/logo.svg without its tile: the 512 drawing scaled to the 72 dp a launcher
      shows, so it reaches 28.5 dp from the middle, inside the 33 dp safe circle. The tile is
-     @color/icon_background; this layer serves as the monochrome layer too. Coordinates are flattened,
-     not grouped: aapt:attr gradients ignore group transforms. -->
+     @color/icon_background; this layer serves as the monochrome layer too. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
