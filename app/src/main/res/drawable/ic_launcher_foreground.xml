@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A calendar page in the widget's colours: cyan frame, pink line under the header -->
+<!-- docs/logo.svg without its tile (@color/icon_background), scaled to the 72 dp a launcher shows. It reaches 28.5 dp from the middle: 33 dp is safe. Also the monochrome layer. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M39,36h30a5,5 0,0 1,5 5v28a5,5 0,0 1,-5 5h-30a5,5 0,0 1,-5 -5v-28a5,5 0,0 1,5 -5zM44,31v10M64,31v10"
-        android:strokeColor="#7FF6FF"
-        android:strokeLineCap="round"
-        android:strokeWidth="4" />
-    <path
-        android:pathData="M35,49h38"
-        android:strokeColor="#FF4FD8"
-        android:strokeWidth="3" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M59,61m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <group android:translateX="18" android:translateY="18"
+        android:scaleX="0.140625" android:scaleY="0.140625">
+        <path android:pathData="M124,146V138A56,56 0 0 1 180,82H332A56,56 0 0 1 388,138V146M124,366V374A56,56 0 0 0 180,430H332A56,56 0 0 0 388,374V366" android:strokeColor="#FFFFFF" android:strokeWidth="13" android:strokeLineCap="round"/>
+        <path android:pathData="M117.5,172a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,172a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,200a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,200a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,228a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,228a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,256a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,256a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,284a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,284a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,312a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,312a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M117.5,340a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M381.5,340a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0" android:fillColor="#FFFFFF"/>
+        <path android:pathData="M166,138H244" android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round"/>
+        <path android:pathData="M331,138a14,14 0 1 0 28,0a14,14 0 1 0 -28,0" android:fillColor="@color/logo_gradient"/>
+        <path android:pathData="M176,170H336A24,24 0 0 1 360,194V230A24,24 0 0 1 336,254H176A24,24 0 0 1 152,230V194A24,24 0 0 1 176,170Z" android:strokeColor="@color/logo_gradient" android:strokeWidth="8"/>
+        <path android:pathData="M177,194.36V229.64" android:strokeColor="@color/logo_gradient" android:strokeWidth="15" android:strokeLineCap="round"/>
+        <path android:pathData="M197.5,193a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0M225.5,193a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0M197,226a12,12 0 1 0 24,0a12,12 0 1 0 -24,0M235,226a12,12 0 1 0 24,0a12,12 0 1 0 -24,0M273,226a12,12 0 1 0 24,0a12,12 0 1 0 -24,0M311,226a12,12 0 1 0 24,0a12,12 0 1 0 -24,0" android:fillColor="#FFFFFF"/>
+        <path android:pathData="M159.5,273a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M180.5,273a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0M201.5,273a6.5,6.5 0 1 0 13,0a6.5,6.5 0 1 0 -13,0" android:fillColor="#FFFFFF"/>
+        <path android:pathData="M176,292H336A24,24 0 0 1 360,316V352A24,24 0 0 1 336,376H176A24,24 0 0 1 152,352V316A24,24 0 0 1 176,292Z" android:strokeColor="@color/logo_gradient" android:strokeWidth="8"/>
+        <path android:pathData="M177,316.36V351.64" android:strokeColor="@color/logo_gradient" android:strokeWidth="15" android:strokeLineCap="round"/>
+        <path android:pathData="M197.5,315a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0M225.5,315a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0M197,348a12,12 0 1 0 24,0a12,12 0 1 0 -24,0M235,348a12,12 0 1 0 24,0a12,12 0 1 0 -24,0M273,348a12,12 0 1 0 24,0a12,12 0 1 0 -24,0" android:fillColor="#FFFFFF"/>
+    </group>
 </vector>

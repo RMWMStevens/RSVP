@@ -1,3 +1,5 @@
+![RSVP logo](docs/logo.svg)
+
 # RSVP
 
 A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
