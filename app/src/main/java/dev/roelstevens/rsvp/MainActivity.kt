@@ -17,10 +17,11 @@ private const val REQUEST_ON_OPEN = 1
 private const val REQUEST_APP_INFO = 3
 
 /**
- * The app screen: name, version, and the setup as a list of three steps, each with its own state, whatever
- * the others are: allow calendar access, keep it (Android can take it away when the app is not used for
- * months), and add a widget. At the bottom, the credits: the calendar widget RSVP is based on, with links
- * to its maker's apps. What a widget shows is set in its own [EditActivity].
+ * The app screen: name, version, the sentence that nothing leaves the phone, and the setup as a list of
+ * three steps, each with its own state, whatever the others are: allow calendar access, keep it (Android
+ * can take it away when the app is not used for months), and add a widget. At the bottom, the credits: the
+ * calendar widget RSVP is based on, with links to its maker's apps. What a widget shows is set in its own
+ * [EditActivity].
  */
 class MainActivity : Activity() {
 
