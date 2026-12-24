@@ -2,6 +2,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">RSVP</string>
     <string name="version">Version %1$s</string>
+    <!-- The README says this too, but someone with only the APK never reads it -->
+    <string name="sends_nothing_from_phone">RSVP sends nothing from your phone: it has no internet access.</string>
     <string name="add_widget">Add widget</string>
     <string name="widget_description">Your coming events. A tap opens them in your calendar app.</string>
     <string name="opens_calendar">Opens your calendar app</string>
