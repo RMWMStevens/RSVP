@@ -539,7 +539,9 @@ private class WidgetPainter(
         // One "Until" for the last day and the end time
         val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
         val right = settings.time.right
-        val length = if (right) eventLength(
+        // In a one-line row the length stays out where the time has no room for it, so that the time keeps
+        // to one line
+        val length = if (showsLength(oneLine, widthDp, textScale, settings.time)) eventLength(
             event,
             context.getString(R.string.length_under_an_hour),
             context.getString(R.string.length_hours),

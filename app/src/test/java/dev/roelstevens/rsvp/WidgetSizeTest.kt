@@ -175,6 +175,19 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun showsLength_inAOneLineRow_onlyWhereTheTimeHasRoom() {
+        val time = TimeSetting(right = true, length = true)
+        // A full row always shows it
+        assertTrue(showsLength(oneLine = false, widthDp = 220, textScale = 1f, time))
+        // A one-line row under 280 dp keeps only the start, so that the time stays on one line
+        assertFalse(showsLength(oneLine = true, widthDp = 279, textScale = 1f, time))
+        assertTrue(showsLength(oneLine = true, widthDp = 280, textScale = 1f, time))
+        // Without the length on, or the time on the left, there is nothing to show
+        assertFalse(showsLength(oneLine = true, widthDp = 364, textScale = 1f, TimeSetting(right = true)))
+        assertFalse(showsLength(oneLine = false, widthDp = 364, textScale = 1f, TimeSetting(length = true)))
+    }
+
+    @Test
     fun rightCardHeightDp_atEverySpace_makesARowOf44Dp() {
         for (space in SPACE.min..SPACE.max step SPACE.step) {
             val gaps = 2 * gapDp(5f, space)

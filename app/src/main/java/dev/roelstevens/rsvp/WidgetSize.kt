@@ -117,6 +117,14 @@ fun timeOnRight(widthDp: Int, textScale: Float, length: Boolean): Boolean =
     !twoLines(widthDp, textScale) && (!length || widthDp >= RIGHT_LENGTH_WIDTH_DP)
 
 /**
+ * Returns whether a row shows the length with the time on the right, as [time] says. A full row always has
+ * room; a one-line row shows it only where the time at the right has room for it, so that the time stays on
+ * one line.
+ */
+fun showsLength(oneLine: Boolean, widthDp: Int, textScale: Float, time: TimeSetting): Boolean =
+    time.right && time.length && (!oneLine || timeOnRight(widthDp, textScale, length = true))
+
+/**
  * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
  * together: the row with its gaps is 44 dp, and the whole row takes the event's tap.
  */
