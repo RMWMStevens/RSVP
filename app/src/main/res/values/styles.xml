@@ -9,6 +9,27 @@
         <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
     </style>
 
+    <!-- The app screen in the logo's colours: Synth, always dark, whatever the phone's theme -->
+    <style name="Theme.Rsvp.Logoed" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/logo_navy</item>
+        <item name="android:statusBarColor">@color/logo_navy</item>
+        <item name="android:navigationBarColor">@color/logo_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/logo_orange</item>
+        <item name="android:textColorPrimary">@color/logo_white</item>
+        <item name="android:textColorSecondary">@color/logo_soft_white</item>
+        <item name="android:buttonStyle">@style/Widget.Rsvp.Button.Logoed</item>
+    </style>
+
+    <!-- A button on the app screen in the logo's colours: orange with navy text -->
+    <style name="Widget.Rsvp.Button.Logoed" parent="@android:style/Widget.DeviceDefault.Button">
+        <item name="android:background">@drawable/button_logoed</item>
+        <item name="android:textColor">@color/logo_navy</item>
+    </style>
+
     <!-- The Edit screen: see-through, so that the widget behind the panel shows -->
     <style name="Theme.Rsvp.Edit">
         <item name="android:windowIsTranslucent">true</item>
@@ -19,6 +40,41 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="editSurface">@color/edit_surface</item>
+        <item name="editText">@color/edit_text</item>
+        <item name="editTextSoft">@color/edit_text_soft</item>
+        <item name="editAccent">@color/edit_accent</item>
+        <item name="editOutline">@color/edit_outline</item>
+    </style>
+
+    <!-- The Edit screen in the logo's colours: always dark, whatever the phone's theme -->
+    <style name="Theme.Rsvp.Edit.Logoed" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:colorAccent">@color/logo_orange</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="editSurface">@color/logo_navy</item>
+        <item name="editText">@color/logo_white</item>
+        <item name="editTextSoft">@color/logo_soft_white</item>
+        <item name="editAccent">@color/logo_orange</item>
+        <item name="editOutline">@color/logo_outline</item>
+        <!-- A dialog takes its own theme, not the activity's: without this it keeps the phone's accent -->
+        <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Logoed.Dialog</item>
+    </style>
+
+    <!-- The dialogs of the Edit screen in the logo's colours -->
+    <style name="Theme.Rsvp.Edit.Logoed.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+        <item name="android:colorAccent">@color/logo_orange</item>
+        <item name="android:colorBackground">@color/logo_navy</item>
+        <item name="android:textColorPrimary">@color/logo_white</item>
+        <item name="android:textColorSecondary">@color/logo_soft_white</item>
+        <item name="android:windowBackground">@color/logo_navy</item>
     </style>
 
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its

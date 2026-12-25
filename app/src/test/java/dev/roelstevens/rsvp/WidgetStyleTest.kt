@@ -74,10 +74,10 @@ class WidgetStyleTest {
 
     @Test
     fun contrast_withoutShadow_meetsWcagOnWhiteAndBlackWallpaper() {
-        for (style in listOf(WidgetStyle.SYNTH, WidgetStyle.CLEAN, WidgetStyle.CLASSIC)) {
+        for (style in listOf(WidgetStyle.SYNTH, WidgetStyle.CLEAN, WidgetStyle.CLASSIC, WidgetStyle.RSVP)) {
             for (background in SHADOW_BELOW..MAX_BACKGROUND) {
                 for (wallpaper in listOf(white, black)) {
-                    val behind = (alphaOf(background) shl 24) or (BACKGROUND_COLOR and 0xFFFFFF)
+                    val behind = (alphaOf(background) shl 24) or (style.backgroundColor and 0xFFFFFF)
                     val base = over(behind, wallpaper)
                     val today = over(white(style.cardToday(background)), base)
                     val later = over(white(style.cardOther), base)
@@ -87,7 +87,7 @@ class WidgetStyleTest {
                     }
 
                     // The smallest date is not large text. The halo lightens what is behind the date
-                    check("date", 4.5, TEXT, if (style.drawnText) over(dateHalo(background), base) else base)
+                    check("date", 4.5, TEXT, if (style.drawnText) over(style.dateHalo(background), base) else base)
                     check("refresh icon", 3.0, white(100), base)
                     // The colours of `widget_body.xml` and `label_outline.xml`
                     check("label button text", 4.5, 0xD9FFFFFF.toInt(), base)
@@ -97,7 +97,7 @@ class WidgetStyleTest {
                     check("time and location, today", 4.5, detailColor(today = true), today)
                     check("title, later day", 4.5, TEXT, later)
                     check("time and location, later day", 4.5, detailColor(today = false), later)
-                    check("Now label", 4.5, NOW_TEXT, over(style.nowFill, today))
+                    check("Now label", 4.5, style.nowText, over(style.nowFill, today))
                 }
             }
         }
@@ -113,6 +113,23 @@ class WidgetStyleTest {
                 assertTrue("$theme: $name has $found on edit_surface", found >= limit)
             }
         }
+    }
+
+    @Test
+    fun contrast_logoColours_meetWcagOnTheNavy() {
+        val colors = colors("values", file = "colors.xml")
+        val navy = over(colors.getValue("logo_navy"), black)
+        val needed = mapOf(
+            "logo_white" to 4.5, "logo_soft_white" to 4.5, "logo_orange" to 4.5,
+            "logo_outline" to 3.0, "logo_todo" to 3.0,
+        )
+        for ((name, limit) in needed) {
+            val found = contrast(colors.getValue(name), navy)
+            assertTrue("$name has $found on logo_navy", found >= limit)
+        }
+        // The text of a button on its orange fill
+        val button = contrast(colors.getValue("logo_navy"), over(colors.getValue("logo_orange"), navy))
+        assertTrue("logo_navy on logo_orange has $button", button >= 4.5)
     }
 
     /** The colours of one theme, by name, as [file] has them. */

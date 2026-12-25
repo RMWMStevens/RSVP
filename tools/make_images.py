@@ -1,5 +1,5 @@
-"""Draws the widget's images: the neon glow, the pill, the header line and the soft background, Sunset's edge
-and sun, and Ticket's stub, paper, date plate and dotted line.
+"""Draws the widget's images: the neon glow, the pill, the header line (also in the logo's colours) and the
+soft background, Sunset's edge and sun, and Ticket's stub, paper, date plate and dotted line.
 
 Run from the repo root: python tools/make_images.py app/src/main/res (needs Pillow). The images are for
 density xxhdpi (3 px per dp), and are committed: the build does not run this.
@@ -94,7 +94,9 @@ def soft_background():
     return nine_patch(image, (mid - 3, mid + 3), (mid - 3, mid + 3))
 
 
-def header_line():
+def header_line(stops=((255, 79, 216), (0, 229, 255))):
+    """The line under the top bar: a 1 dp row with a glow, fading out at both ends. [stops] are the
+    gradient's colours, evenly spaced: pink to cyan for Synth, the logo's orange to red for RSVP."""
     w, h = 128 * S, 17 * S
     glow_row = Image.new('L', (w, h), 0)
     ImageDraw.Draw(glow_row).rectangle([0, 8 * S, w, 9 * S - 1], fill=255)
@@ -103,8 +105,9 @@ def header_line():
     pixels = []
     for y in range(h):
         for x in range(w):
-            t = x / (w - 1)
-            colour = tuple(round(a + (b - a) * t) for a, b in zip((255, 79, 216), (0, 229, 255)))
+            t = x / (w - 1) * (len(stops) - 1)
+            i = min(int(t), len(stops) - 2)
+            colour = tuple(round(a + (b - a) * (t - i)) for a, b in zip(stops[i], stops[i + 1]))
             alpha = 230 if 8 * S <= y < 9 * S else halo.getpixel((x, y)) * 0.6
             ends = min(1, x / (w * 0.06), (w - 1 - x) / (w * 0.06))
             pixels.append((*colour, round(alpha * ends)))
@@ -198,6 +201,7 @@ if __name__ == '__main__':
     images = {
         'glow_today.9': glow(14, 7, 0.6), 'glow_other.9': glow(10, 3, 0.33), 'pill_glow.9': pill(),
         'soft_background.9': soft_background(), 'header_line': header_line(),
+        'header_line_logo': header_line(((255, 162, 74), (255, 112, 64), (255, 77, 66))),
         'sunset_edge.9': sunset_edge(), 'sunset_sun': sunset_sun(), 'ticket_stub.9': ticket_half(True),
         'ticket_paper.9': ticket_half(False), 'ticket_date.9': ticket_date(), 'ticket_dot': ticket_dot(),
     }

@@ -7,29 +7,55 @@
     android:fitsSystemWindows="true">
 
     <LinearLayout
+        android:id="@+id/app_column"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
+        <!-- The name, with the app's icon beside it in the logo's look -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/app_name"
-            android:textAppearance="?android:attr/textAppearanceLarge" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/version"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            <ImageView
+                android:id="@+id/app_icon"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="14dp"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/ic_launcher"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/app_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/app_name"
+                    android:textAppearance="?android:attr/textAppearanceLarge" />
+
+                <TextView
+                    android:id="@+id/version"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="?android:attr/textAppearanceMedium" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- The privacy promise, directly under the version. Primary text colour, as the step bodies:
              the small appearance's own dimmer colour measures under 4.5:1 on the light theme -->
         <TextView
+            android:id="@+id/app_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -38,15 +64,39 @@
             android:textAppearance="?android:attr/textAppearanceSmall"
             android:textColor="?android:attr/textColorPrimary" />
 
+        <!-- The line under the header, in the logo's colours. 1 dp high in the layout; the rest of the
+             image is its glow, as in the widget -->
+        <ImageView
+            android:id="@+id/app_rule"
+            android:layout_width="match_parent"
+            android:layout_height="17dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="2dp"
+            android:layout_marginBottom="6dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/header_line_logo"
+            android:visibility="gone" />
+
         <!-- The setup as four steps. Each row: a marker column, then the title, and in steps 1, 2 and 4 a
              body and a button that show only while the step is to do. Step 3 keeps its buttons, for a
              second widget. The bodies keep the primary text colour: the small appearance's own dimmer
              colour measures under 4.5:1 on the light theme -->
         <LinearLayout
+            android:id="@+id/step_access_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:orientation="horizontal">
+
+            <!-- The bar at the card's left edge, in the logo's look only -->
+            <View
+                android:id="@+id/step_access_bar"
+                android:layout_width="4dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_access_marker"
@@ -88,10 +138,18 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/step_keep_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
+
+            <View
+                android:id="@+id/step_keep_bar"
+                android:layout_width="4dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_keep_marker"
@@ -133,10 +191,18 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/step_widget_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
+
+            <View
+                android:id="@+id/step_widget_bar"
+                android:layout_width="4dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_widget_marker"
@@ -184,10 +250,18 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/step_calendars_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
+
+            <View
+                android:id="@+id/step_calendars_bar"
+                android:layout_width="4dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_calendars_marker"
@@ -236,6 +310,24 @@
             android:gravity="center"
             android:text="@string/hold_widget"
             android:textAppearance="?android:attr/textAppearanceMedium" />
+
+        <!-- The choice of the app's colours, below the steps. The buttons are added in code -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:accessibilityHeading="true"
+            android:text="@string/colours_of_the_app"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/colours_choice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal" />
 
         <!-- The credits. The body keeps the primary text colour: the small appearance's own dimmer
              colour measures under 4.5:1 on the light theme -->

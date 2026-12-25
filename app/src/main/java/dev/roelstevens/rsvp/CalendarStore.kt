@@ -66,6 +66,16 @@ fun hasCalendarAccess(context: Context): Boolean =
 
 fun preferences(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+private const val RSVP_COLOURS = "rsvpColours"
+
+/** Whether the app screen, the settings panels and their dialogs use the logo's colours, not the phone's. */
+fun usesRsvpColours(context: Context): Boolean = preferences(context).getBoolean(RSVP_COLOURS, false)
+
+/** Saves the choice of the app screen's "Colours of the app": the logo's colours, or the phone's. */
+fun setRsvpColours(context: Context, on: Boolean) {
+    preferences(context).edit().putBoolean(RSVP_COLOURS, on).apply()
+}
+
 /**
  * Returns every calendar on the phone, also hidden and unsynced ones, each once ([joinCopies]), by account
  * and name, or null when the calendar storage does not answer.

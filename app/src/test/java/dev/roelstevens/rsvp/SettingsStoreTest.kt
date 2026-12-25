@@ -122,7 +122,7 @@ class SettingsStoreTest {
 
     @Test
     fun settings_eachStyle_comesBackByItsSavedName() {
-        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO")
+        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO", "RSVP")
 
         // A widget takes over the style saved before it had its own, so each name gets a widget of its own
         val found = saved.mapIndexed { widget, name ->

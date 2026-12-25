@@ -100,6 +100,8 @@ class EditActivity : Activity() {
     private val settings get() = store.settings(widgetId)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super: the theme sets the screen's colours, and the choice is read once here
+        setTheme(if (usesRsvpColours(this)) R.style.Theme_Rsvp_Edit_Logoed else R.style.Theme_Rsvp_Edit)
         super.onCreate(savedInstanceState)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId !in placed()) {
@@ -181,7 +183,7 @@ class EditActivity : Activity() {
         }
         fixed.addView(result)
         fixed.addView(tabBar(large))
-        fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.edit_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
+        fixed.addView(View(this).apply { setBackgroundColor(colour(R.attr.editOutline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
 
         body = column().apply { setPadding(0, dp(4), 0, dp(16)) }
         val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
@@ -227,8 +229,9 @@ class EditActivity : Activity() {
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
         handle.contentDescription = getString(if (tall) R.string.panel_shorter else R.string.panel_taller)
         // The system bar over the light theme's panel takes dark icons, the one over the wallpaper white ones.
-        // Null until the panel is in the window: the insets call this again then
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        // Null until the panel is in the window: the insets call this again then. The logo's panel is always
+        // dark, so it takes white icons in both phone themes
+        val night = usesRsvpColours(this) || resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
         val status = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
         val navigation = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
@@ -264,7 +267,7 @@ class EditActivity : Activity() {
             scaleType = ImageView.ScaleType.CENTER
             setImageDrawable(GradientDrawable().apply {
                 cornerRadius = dp(2).toFloat()
-                setColor(getColor(R.color.edit_text_soft))
+                setColor(colour(R.attr.editTextSoft))
                 setSize(dp(40), dp(4))
             })
             background = null
@@ -330,7 +333,7 @@ class EditActivity : Activity() {
         bar.addView(heading(name, 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         move = ImageButton(this).apply {
             setImageResource(R.drawable.move_panel)
-            imageTintList = ColorStateList.valueOf(getColor(R.color.edit_accent))
+            imageTintList = ColorStateList.valueOf(colour(R.attr.editAccent))
             background = selectable(android.R.attr.selectableItemBackgroundBorderless)
             setOnClickListener {
                 atTop = !atTop
@@ -352,7 +355,7 @@ class EditActivity : Activity() {
                 isAllCaps = false
                 textSize = 14f
                 setBackgroundResource(R.drawable.edit_tab)
-                setTextColor(stateColours(android.R.attr.state_selected, R.color.edit_accent, R.color.edit_text_soft))
+                setTextColor(stateColours(android.R.attr.state_selected, colour(R.attr.editAccent), colour(R.attr.editTextSoft)))
                 contentDescription = getString(R.string.tab, getString(each.title))
                 minHeight = dp(48)
                 setOnClickListener {
@@ -446,7 +449,7 @@ class EditActivity : Activity() {
         val box = CheckBox(this).apply {
             text = if (calendar.synced) calendar.name else getString(R.string.not_synced, calendar.name)
             textSize = 16f
-            setTextColor(getColor(R.color.edit_text))
+            setTextColor(colour(R.attr.editText))
             isChecked = ticked
             minHeight = dp(48)
             setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
@@ -463,7 +466,7 @@ class EditActivity : Activity() {
             isAllCaps = false
             textSize = 14f
             setBackgroundResource(R.drawable.edit_choice)
-            setTextColor(getColor(R.color.edit_text_soft))
+            setTextColor(colour(R.attr.editTextSoft))
             setPadding(dp(14), dp(4), dp(14), dp(4))
             minHeight = dp(48)
             minimumHeight = dp(48)
@@ -489,7 +492,7 @@ class EditActivity : Activity() {
     private fun dot(color: Int) = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(color or 0xFF000000.toInt())
-        setStroke(dp(1), getColor(R.color.edit_outline))
+        setStroke(dp(1), colour(R.attr.editOutline))
         setSize(dp(12), dp(12))
     }
 
@@ -679,6 +682,7 @@ class EditActivity : Activity() {
                     WidgetStyle.BOARD -> R.string.style_board
                     WidgetStyle.MATERIAL -> R.string.style_material
                     WidgetStyle.METRO -> R.string.style_metro
+                    WidgetStyle.RSVP -> R.string.style_rsvp
                 },
             )
         }
@@ -840,7 +844,7 @@ class EditActivity : Activity() {
             button.apply {
                 buttonDrawable = null
                 setBackgroundResource(R.drawable.edit_choice)
-                setTextColor(stateColours(android.R.attr.state_checked, R.color.edit_accent, R.color.edit_text_soft))
+                setTextColor(stateColours(android.R.attr.state_checked, colour(R.attr.editAccent), colour(R.attr.editTextSoft)))
                 textSize = 14f
                 gravity = Gravity.CENTER
                 setPadding(dp(14), dp(4), dp(14), dp(4))
@@ -865,7 +869,7 @@ class EditActivity : Activity() {
     private fun switch(title: Int, on: Boolean, change: (Boolean) -> Unit) = Switch(this).apply {
         setText(title)
         textSize = 16f
-        setTextColor(getColor(R.color.edit_text))
+        setTextColor(colour(R.attr.editText))
         minHeight = dp(48)
         isChecked = on
         setOnCheckedChangeListener { _, checked -> change(checked) }
@@ -875,7 +879,7 @@ class EditActivity : Activity() {
         Button(this, null, android.R.attr.borderlessButtonStyle).apply {
             setText(sign)
             textSize = 24f
-            setTextColor(stateColours(android.R.attr.state_enabled, R.color.edit_text, R.color.edit_outline))
+            setTextColor(stateColours(android.R.attr.state_enabled, colour(R.attr.editText), colour(R.attr.editOutline)))
             contentDescription = getString(spoken)
             setBackgroundResource(R.drawable.edit_choice)
             minWidth = 0
@@ -891,7 +895,7 @@ class EditActivity : Activity() {
             text = title
             isAllCaps = false
             textSize = 15f
-            setTextColor(getColor(R.color.edit_accent))
+            setTextColor(colour(R.attr.editAccent))
             minHeight = dp(48)
             minimumHeight = dp(48)
             setOnClickListener { tap() }
@@ -900,10 +904,10 @@ class EditActivity : Activity() {
     private fun text(content: String, size: Float) = TextView(this).apply {
         text = content
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        setTextColor(getColor(R.color.edit_text))
+        setTextColor(colour(R.attr.editText))
     }
 
-    private fun softText(content: String) = text(content, 14f).apply { setTextColor(getColor(R.color.edit_text_soft)) }
+    private fun softText(content: String) = text(content, 14f).apply { setTextColor(colour(R.attr.editTextSoft)) }
 
     private fun heading(content: String, size: Float) = text(content, size).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -923,9 +927,16 @@ class EditActivity : Activity() {
         drawable
     }
 
+    /** Returns the colour of one of the screen's colour attributes, which the theme sets. */
+    private fun colour(attribute: Int) = obtainStyledAttributes(intArrayOf(attribute)).let {
+        val color = it.getColor(0, 0)
+        it.recycle()
+        color
+    }
+
     private fun stateColours(state: Int, on: Int, off: Int) = ColorStateList(
         arrayOf(intArrayOf(state), intArrayOf()),
-        intArrayOf(getColor(on), getColor(off)),
+        intArrayOf(on, off),
     )
 
     private fun dp(value: Int): Int = px(value.toFloat())
