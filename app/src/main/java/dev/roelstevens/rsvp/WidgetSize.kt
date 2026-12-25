@@ -83,11 +83,22 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
     low = heightDp > 0 && heightDp < 155 + 45 * textScale,
 )
 
-/** Returns whether widgets of these [sizes] can't all take the same drawing. */
-fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean): Boolean = sizes
-    // The today widget's drawing differs between narrow rows and others. The maximum width of a one-line row's
-    // time also follows the width, but the narrowest width's value works in all
-    .map { if (todayWidget) listOf(it.narrow) else listOf(it.low, it.header, it.narrow, it.twoLists) }
+/**
+ * Returns whether widgets of these [sizes] can't all take the same drawing, with text at [textScale] and
+ * the time set as [time] says.
+ */
+fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean, textScale: Float, time: TimeSetting): Boolean = sizes
+    .map { size ->
+        if (todayWidget) {
+            // One line per event, and whether its time shows the length, follow the width. The maximum width
+            // of a one-line row's time also follows the width, but the narrowest width's value works in all
+            listOf(size.narrow, showsLength(!twoLines(size.widthDp, textScale), size.widthDp, textScale, time))
+        } else {
+            // The time stands at the right of the title's first line only where the list has room for it
+            val listWidth = if (size.twoLists) size.widthDp / 2 else size.widthDp
+            listOf(size.low, size.header, size.narrow, size.twoLists, time.right && timeOnRight(listWidth, textScale, time.length))
+        }
+    }
     .distinct().size > 1
 
 /** The text scale from which one line shows too little. */

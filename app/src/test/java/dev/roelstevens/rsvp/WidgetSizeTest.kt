@@ -108,14 +108,18 @@ class WidgetSizeTest {
 
     @Test
     fun needDrawingEach_sizesThatDrawTheSame_isFalse() {
-        assertFalse(needDrawingEach(emptyList(), todayWidget = false))
+        assertFalse(needDrawingEach(emptyList(), todayWidget = false, textScale = 1f, TimeSetting()))
         val sizes = listOf(widgetSize(364, 558, 1f), widgetSize(560, 300, 1f))
-        assertFalse(needDrawingEach(sizes, todayWidget = false))
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting()))
     }
 
     /** Returns whether the first widget, or with [todayWidget] the today widget, needs both sizes drawn. */
-    private fun differ(one: WidgetSize, other: WidgetSize, todayWidget: Boolean = false): Boolean =
-        needDrawingEach(listOf(one, other), todayWidget)
+    private fun differ(
+        one: WidgetSize,
+        other: WidgetSize,
+        todayWidget: Boolean = false,
+        time: TimeSetting = TimeSetting(),
+    ): Boolean = needDrawingEach(listOf(one, other), todayWidget, textScale = 1f, time)
 
     @Test
     fun needDrawingEach_uprightAndTurnedThatDiffer_isTrue() {
@@ -127,9 +131,23 @@ class WidgetSizeTest {
     }
 
     @Test
-    fun needDrawingEach_todayWidget_looksOnlyAtNarrowRows() {
+    fun needDrawingEach_todayWidget_looksAtNarrowRowsAndTheLength() {
         assertFalse(differ(widgetSize(560, 558, 1f), widgetSize(900, 102, 1f), todayWidget = true))
         assertTrue(differ(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f), todayWidget = true))
+    }
+
+    @Test
+    fun needDrawingEach_sizesAroundTheLengthLimit_differWithTheTimeOnTheRight() {
+        val time = TimeSetting(right = true, length = true)
+        val sizes = listOf(widgetSize(250, 558, 1f), widgetSize(364, 558, 1f))
+        // At 250 dp the time stands above the title, at 364 dp at the right: two drawings
+        assertTrue(needDrawingEach(sizes, todayWidget = false, textScale = 1f, time))
+        // With the time on the left, or without the length, one drawing serves both
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting(right = true)))
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting()))
+        // The today widget likewise: at 250 dp only the start shows, at 364 dp the length too
+        assertTrue(needDrawingEach(sizes, todayWidget = true, textScale = 1f, time))
+        assertFalse(needDrawingEach(sizes, todayWidget = true, textScale = 1f, TimeSetting(right = true)))
     }
 
     @Test
