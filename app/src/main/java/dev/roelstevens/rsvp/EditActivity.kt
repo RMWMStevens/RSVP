@@ -534,7 +534,7 @@ class EditActivity : Activity() {
 
         choice(own, null, getString(R.string.labels_own), getString(R.string.labels_own_hint))
         for (other in placed() - widgetId) {
-            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).choices
+            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).stepped
             val hint = if (theirs.isEmpty()) {
                 getString(R.string.labels_empty_hint)
             } else {
