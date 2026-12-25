@@ -167,7 +167,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
         timed("Muziekles", lilac, at(3, 19), at(3, 20), calendar = 5),
         timed("Kapper", green, at(4, 11), at(4, 12)),
         // A long title with a location, for the time on the right
-        timed("Cadeau kopen voor het feestje van zaterdag", red, at(4, 14), at(4, 15), location = "Harbour Street 12"),
+        timed("Cadeau kopen voor het feestje van zaterdag", red, at(1, 14), at(1, 15), location = "Harbour Street 12"),
     )
 
     /** The design's events of today, one on now for 15 more minutes. */

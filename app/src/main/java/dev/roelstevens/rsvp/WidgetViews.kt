@@ -587,7 +587,13 @@ private class WidgetPainter(
         views.setContentDescription(tapped, description)
         views.setOnClickFillInIntent(tapped, eventIntent())
         // The gap around a card opens today, or the event too with the time on the right, whose card can be
-        // under 44 dp: the whole row is the target then
+        // under 44 dp: the whole row is the target then. The row also keeps the 44 dp target itself, rounded
+        // up to whole pixels: margins truncate to whole pixels, and a card-only minimum dumped at 43.6 dp
+        if (right && !oneLine) {
+            views.setInt(R.id.row, "setMinimumHeight", ceil(44f * context.resources.displayMetrics.density).toInt())
+        } else {
+            views.setInt(R.id.row, "setMinimumHeight", 0)
+        }
         if (!oneLine) views.setOnClickFillInIntent(R.id.row, if (right) eventIntent() else Intent())
         return views
     }
