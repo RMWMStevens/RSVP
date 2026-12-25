@@ -134,4 +134,18 @@ class SettingsStoreTest {
         preferences.edit().remove("style").apply()
         assertEquals(WidgetStyle.SYNTH, store.settings(saved.size).look.style)
     }
+
+    @Test
+    fun rsvpColours_notSaved_startsOnThePhonesColours() {
+        assertFalse(store.rsvpColours)
+    }
+
+    @Test
+    fun rsvpColours_saved_isKeptForTheWholeApp() {
+        store.rsvpColours = true
+
+        assertTrue(store.rsvpColours)
+        // One choice for the app, not per widget: a new store over the same preferences reads it
+        assertTrue(SettingsStore(preferences).rsvpColours)
+    }
 }

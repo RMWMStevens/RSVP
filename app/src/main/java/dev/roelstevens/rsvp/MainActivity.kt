@@ -35,13 +35,14 @@ class MainActivity : Activity() {
 
     private val access = AccessRequest(this)
     private val widgets by lazy { getSystemService(AppWidgetManager::class.java) }
+    private val store by lazy { SettingsStore(preferences(this)) }
 
     /** Whether the screen wears the logo's colours, as chosen below the steps. */
     private var logoed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super: the theme sets the screen's colours, and the choice is read once here
-        logoed = usesRsvpColours(this)
+        logoed = store.rsvpColours
         setTheme(if (logoed) R.style.Theme_Rsvp_Logoed else R.style.Theme_Rsvp)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -115,7 +116,6 @@ class MainActivity : Activity() {
      */
     private fun showCalendarsStep() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
-        val store = SettingsStore(preferences(this))
         val calendars = if (hasCalendarAccess(this)) readCalendars(this) else null
         val first = placed.firstOrNull { id ->
             val ticked = store.settings(id).calendars
@@ -210,7 +210,7 @@ class MainActivity : Activity() {
                 isChecked = (index == 1) == logoed
                 setOnClickListener {
                     buttons.forEach { it.isChecked = it === button }
-                    setRsvpColours(this@MainActivity, index == 1)
+                    store.rsvpColours = index == 1
                     recreate()
                 }
             }
