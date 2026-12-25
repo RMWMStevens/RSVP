@@ -225,7 +225,7 @@ class EditActivity : Activity() {
             if (atTop) dp(8) else bars.bottom,
         )
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
-        handle.contentDescription = getString(if (tall) R.string.move_lower else R.string.move_taller)
+        handle.contentDescription = getString(if (tall) R.string.panel_shorter else R.string.panel_taller)
         // The system bar over the light theme's panel takes dark icons, the one over the wallpaper white ones.
         // Null until the panel is in the window: the insets call this again then
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==

@@ -89,8 +89,8 @@
     <string name="numbered_widget">%1$s %2$d</string>
     <string name="move_top">Move the panel to the top</string>
     <string name="move_bottom">Move the panel to the bottom</string>
-    <string name="move_taller">Make the panel taller</string>
-    <string name="move_lower">Make the panel lower</string>
+    <string name="panel_taller">Make the panel taller</string>
+    <string name="panel_shorter">Make the panel shorter</string>
     <string name="done">Done</string>
     <string name="show">Show</string>
     <string name="chosen">✓ %1$s</string>
