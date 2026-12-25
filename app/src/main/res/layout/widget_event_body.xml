@@ -40,8 +40,8 @@
             android:paddingEnd="14dp"
             android:paddingBottom="8dp">
 
-            <!-- 16 dp wide around a 4 dp bar, for its glow. The app sets its minimum height: with the time on
-                 the right the card may be lower than the pill was -->
+            <!-- 16 dp wide around a 4 dp bar, for its glow. The app sets its minimum height: none with the
+                 time on the right, so that the card can be lower -->
             <ImageView
                 android:id="@+id/pill"
                 android:layout_width="16dp"
