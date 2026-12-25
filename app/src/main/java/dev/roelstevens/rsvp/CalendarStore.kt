@@ -14,7 +14,10 @@ import java.time.ZoneId
 
 // The phone's calendar storage, which RSVP only reads
 
-/** A calendar on the phone. [owned] is one of the person's own, as the storage says. */
+/**
+ * A calendar on the phone. [owned] is one of the person's own, as the storage says. [copies] are the IDs
+ * under which other accounts have the same calendar.
+ */
 data class PhoneCalendar(
     val id: Long,
     val name: String,
@@ -22,7 +25,45 @@ data class PhoneCalendar(
     val synced: Boolean,
     val owned: Boolean = false,
     val color: Int = 0,
-)
+    val copies: Set<Long> = emptySet(),
+) {
+    /** Every ID of this calendar: a tick or label saved on any of them counts. */
+    val ids: Set<Long> get() = copies + id
+
+    fun tickedIn(ticked: Set<Long>): Boolean = ids.any { it in ticked }
+}
+
+/** A row of the phone's calendar list, with what tells which rows are the same calendar. */
+data class CalendarRow(val calendar: PhoneCalendar, val accountType: String, val owner: String, val accessLevel: Int)
+
+/**
+ * Returns each calendar once. A Google calendar that is under several accounts has one row per account, all
+ * with the same owner. The row that stays is a synced one, then the one in its owner's own account, then the
+ * one with the highest access level, then the lowest ID. In other account types every row stays: there the
+ * owner can be the account itself, for each of its calendars. So does the calendar of the contacts'
+ * birthdays: it has one owner name in every account, with other contacts in each.
+ */
+fun joinCopies(rows: List<CalendarRow>): List<PhoneCalendar> =
+    rows.groupBy { row ->
+        val shared = row.accountType == GOOGLE_ACCOUNT && row.owner.isNotEmpty() &&
+            !row.owner.startsWith(CONTACTS_OWNER)
+        if (shared) row.owner else row.calendar.id
+    }.values.map { same ->
+        val kept = same.minWith(
+            compareByDescending<CalendarRow> { it.calendar.synced }
+                .thenByDescending { it.calendar.account == it.owner }
+                .thenByDescending { it.accessLevel }
+                .thenBy { it.calendar.id },
+        ).calendar
+        kept.copy(
+            owned = same.any { it.calendar.owned },
+            copies = same.map { it.calendar.id }.toSet() - kept.id,
+        )
+    }
+
+private const val GOOGLE_ACCOUNT = "com.google"
+
+private const val CONTACTS_OWNER = "addressbook#contacts@"
 
 fun hasCalendarAccess(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
@@ -30,8 +71,8 @@ fun hasCalendarAccess(context: Context): Boolean =
 fun preferences(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
 /**
- * Returns every calendar on the phone, also hidden and unsynced ones, by account and name, or null
- * when the calendar storage does not answer.
+ * Returns every calendar on the phone, also hidden and unsynced ones, each once ([joinCopies]), by account
+ * and name, or null when the calendar storage does not answer.
  */
 fun readCalendars(context: Context): List<PhoneCalendar>? {
     val projection = arrayOf(
@@ -41,9 +82,11 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
         Calendars.SYNC_EVENTS,
         Calendars.CALENDAR_ACCESS_LEVEL,
         Calendars.CALENDAR_COLOR,
+        Calendars.ACCOUNT_TYPE,
+        Calendars.OWNER_ACCOUNT,
     )
-    return context.query(Calendars.CONTENT_URI, projection) {
-        PhoneCalendar(
+    val rows = context.query(Calendars.CONTENT_URI, projection) {
+        val calendar = PhoneCalendar(
             it.getLong(0),
             cutText(it.getString(1).orEmpty()),
             it.getString(2).orEmpty(),
@@ -51,8 +94,12 @@ fun readCalendars(context: Context): List<PhoneCalendar>? {
             owned = it.getInt(4) == Calendars.CAL_ACCESS_OWNER,
             color = it.getInt(5),
         )
-    }?.sortedWith(compareBy<PhoneCalendar, String>(String.CASE_INSENSITIVE_ORDER) { it.account }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+        CalendarRow(calendar, it.getString(6).orEmpty(), it.getString(7).orEmpty(), accessLevel = it.getInt(4))
+    } ?: return null
+    return joinCopies(rows).sortedWith(
+        compareBy<PhoneCalendar, String>(String.CASE_INSENSITIVE_ORDER) { it.account }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name },
+    )
 }
 
 /**

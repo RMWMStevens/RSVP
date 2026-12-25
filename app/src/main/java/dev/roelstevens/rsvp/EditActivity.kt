@@ -339,7 +339,7 @@ class EditActivity : Activity() {
                 isAccessibilityHeading = true
                 setPadding(0, dp(12), 0, 0)
             })
-            ofAccount.forEach { body.addView(calendarRow(it, it.id in ticked, labelsOf(it, labels))) }
+            ofAccount.forEach { body.addView(calendarRow(it, it.tickedIn(ticked), labelsOf(it, labels))) }
         }
     }
 
@@ -354,7 +354,7 @@ class EditActivity : Activity() {
             setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
             compoundDrawablePadding = dp(8)
             setOnCheckedChangeListener { _, checked ->
-                save { copy(calendars = if (checked) calendars + calendar.id else calendars - calendar.id) }
+                save { copy(calendars = if (checked) calendars + calendar.ids else calendars - calendar.ids) }
                 val message = if (checked) R.plurals.calendar_on else R.plurals.calendar_off
                 val events = count()
                 say(resources.getQuantityString(message, events, calendar.name, events))
@@ -405,7 +405,8 @@ class EditActivity : Activity() {
         fun current() = labelsOf(calendar, store.labels(widgetId))
 
         fun saveLabels(labels: Set<String>) {
-            store.setLabels(widgetId, calendar.id, labels)
+            // Under every ID, so that a label taken off does not come back through a copy
+            calendar.ids.forEach { store.setLabels(widgetId, it, labels) }
             body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
             val names = sortedLabels(labels)
             val message = if (names.isEmpty()) {

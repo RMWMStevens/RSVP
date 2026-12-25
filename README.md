@@ -9,7 +9,7 @@ A home screen calendar widget for Android 12 and newer. It shows today's date an
 Each widget has its own settings. Press and hold it, then tap the pencil or gear: a see-through screen opens over the home screen, and each change shows in the widget behind it at once. A new widget is placed without it, and starts with the calendars, look and event settings changed last.
 
 - **Show:** all events, or one label. Every label a calendar on the phone has is listed, also of calendars that are not ticked; one that no ticked calendar has shows "No events for …".
-- **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's.
+- **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's. A Google calendar that several of your accounts have is listed once, with its events once.
 - **Look:** the style and the background.
 - **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
 
