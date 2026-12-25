@@ -68,13 +68,13 @@
         <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Logoed.Dialog</item>
     </style>
 
-    <!-- The dialogs of the Edit screen in the logo's colours -->
+    <!-- The dialogs of the Edit screen in the logo's colours. No windowBackground: the standard rounded
+         dialog shape takes colorBackground, which is the navy here -->
     <style name="Theme.Rsvp.Edit.Logoed.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
         <item name="android:colorAccent">@color/logo_orange</item>
         <item name="android:colorBackground">@color/logo_navy</item>
         <item name="android:textColorPrimary">@color/logo_white</item>
         <item name="android:textColorSecondary">@color/logo_soft_white</item>
-        <item name="android:windowBackground">@color/logo_navy</item>
     </style>
 
     <!-- The widget's list. No scrollbar; the fading edges show that there is more. No taller than its
