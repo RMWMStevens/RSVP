@@ -81,7 +81,8 @@ def pill():
 
 
 def soft_background():
-    inset, radius, blur = 6, 28, 6
+    # Soft over the last 4 dp of the widget: the blur reaches 2 dp to each side of the box, 2 dp in
+    inset, radius, blur = 2, 24, 2
     side = 2 * (inset + radius + blur) + 8
     size = (side * S, side * S)
     box = (inset * S, inset * S, size[0] - inset * S, size[1] - inset * S)

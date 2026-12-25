@@ -37,6 +37,20 @@ const val DATE_SPACING = 0.01f
 /** The label button's text. */
 private const val LABEL_SIZE = 13f
 
+/** An event's texts in sp at 100%, as the row layouts have them. */
+private const val TITLE_SP = 16f
+private const val DETAIL_SP = 13f
+
+/** The room in dp that `widget_event_body.xml` has around a card's content, and `widget_event_short_body.xml`. */
+private const val CARD_GAP = 5f
+private const val CARD_START = 6f
+private const val CARD_END = 14f
+private const val CARD_ENDS = 8f
+private const val CARD_HEIGHT = 56
+private const val SHORT_END = 12f
+private const val SHORT_ENDS = 4f
+private const val SHORT_HEIGHT = 38
+
 /** A row's event. A row without one opens a day. */
 const val EXTRA_EVENT_ID = "eventId"
 
@@ -128,8 +142,11 @@ private class WidgetPainter(
     private val filter = widget.filter
     private val style = look.style
 
+    /** How large an event's texts are, with the phone's text size. */
+    private val textScale = look.textScale(context.resources.configuration.fontScale)
+
     /** Draws what differs in a style with plates, which has no text shadow. */
-    private val plated = style.plates?.let { PlatedViews(context, it, size, images) }
+    private val plated = style.plates?.let { PlatedViews(context, it, size, images, look) }
     private val shadow = plated == null && hasShadow(look.background)
     private val locale = context.resources.configuration.locales[0]
     private val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
@@ -300,7 +317,7 @@ private class WidgetPainter(
     private fun fittingDate(
         today: LocalDate,
         room: Int,
-        sizeSp: Float = DATE_SP,
+        sizeSp: Float = DATE_SP * look.dateText / 100,
         written: (String) -> String = { it },
         width: (String, Float) -> Int,
     ): Triple<Boolean, String, Float> {
@@ -321,7 +338,7 @@ private class WidgetPainter(
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = context.resources.getFont(R.font.chakra_petch)
         val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
-        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, DATE_HALO))
+        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, dateHalo(look.background)))
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
@@ -379,7 +396,7 @@ private class WidgetPainter(
     private fun todayList(views: RemoteViews, today: List<AgendaEvent>) {
         // Seven: more than the rows of one line, of two, narrow ones and the space after the last, as above
         val items = items(viewTypes = 7)
-        val oneLine = !twoLines(size.widthDp, context.resources.configuration.fontScale)
+        val oneLine = !twoLines(size.widthDp, textScale)
         for ((place, item) in today.withIndex()) {
             events++
             val row = row(
@@ -519,14 +536,14 @@ private class WidgetPainter(
         val views = plated?.let {
             val lastDay = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
             val column = timeColumn(event, settings.time, allDay, start, end, endOnly, lastDay)
-            val beside = timeBeside(size.widthDp, context.resources.configuration.fontScale)
+            val beside = timeBeside(size.widthDp, textScale)
             val row = it.row(
                 PlatedEvent(title, shown, column, location, color, today, first, last),
                 oneLine,
                 beside,
                 widthDp,
             )
-            row.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
+            row.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
             row
         } ?: plainRow(title, shown, location, color, today, oneLine)
         // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
@@ -563,7 +580,7 @@ private class WidgetPainter(
                 else -> if (shadow) R.layout.widget_event else R.layout.widget_event_plain
             },
         )
-        if (narrow) padNarrow(views)
+        sizeCard(views, oneLine)
         val card = white(if (today) style.cardToday(look.background) else style.cardOther)
         views.setColorStateList(R.id.card, "setBackgroundTintList", ColorStateList.valueOf(card))
         views.show(R.id.glow, style.glow)
@@ -591,18 +608,49 @@ private class WidgetPainter(
         views.show(R.id.location, location != null)
         views.setTextViewText(R.id.location, location.orEmpty())
         views.setTextColor(R.id.location, detailColor(today))
-        views.setInt(R.id.location, "setMaxLines", locationLines(context.resources.configuration.fontScale, narrow))
+        views.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
         return views
     }
 
     /**
-     * Gives the text of a narrow row 14 dp more room than `widget_event_body.xml` does: 8 at the start and 6
-     * at the end. Without a pill the text keeps 10 dp from the card's edge, and gets 8 dp more.
+     * Gives a plain row's card the space that is set, and its texts their size. A narrow row's text gets 14 dp
+     * more room than `widget_event_body.xml` gives: 8 at the start and 6 at the end. Without a pill the text
+     * keeps 10 dp from the card's edge, and gets 8 dp more.
      */
-    private fun padNarrow(views: RemoteViews) {
-        val start = px(if (style.pill == Pill.NONE) 8 else 2)
-        views.setViewPadding(R.id.card, start, px(8), px(8), px(8))
-        views.setViewLayoutMargin(R.id.texts, RemoteViews.MARGIN_START, 2f, TypedValue.COMPLEX_UNIT_DIP)
+    private fun sizeCard(views: RemoteViews, oneLine: Boolean) {
+        val narrow = size.narrow
+        val start = when {
+            !narrow -> CARD_START
+            style.pill == Pill.NONE -> 8f
+            else -> 2f
+        }
+        val end = when {
+            oneLine -> SHORT_END
+            narrow -> 8f
+            else -> CARD_END
+        }
+        val ends = context.px(paddingDp(if (oneLine) SHORT_ENDS else CARD_ENDS, look.space))
+        // RemoteViews sets a padding by left and right, not by start and end
+        val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val left = context.px(if (rtl) end else start)
+        val right = context.px(if (rtl) start else end)
+        views.setViewPadding(R.id.card, left, ends, right, ends)
+        if (narrow) views.setViewLayoutMargin(R.id.texts, RemoteViews.MARGIN_START, 2f, TypedValue.COMPLEX_UNIT_DIP)
+
+        val gap = gapDp(CARD_GAP, look.space)
+        for (side in listOf(RemoteViews.MARGIN_TOP, RemoteViews.MARGIN_BOTTOM)) {
+            views.setViewLayoutMargin(R.id.card, side, gap, TypedValue.COMPLEX_UNIT_DIP)
+            // The glow's border stands 5 dp inside its image, so the image keeps that far around the card
+            views.setViewLayoutMargin(R.id.glow, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
+        }
+        val height = cardHeightDp(if (oneLine) SHORT_HEIGHT else CARD_HEIGHT, look.space, 2 * gap)
+        views.setInt(R.id.card, "setMinimumHeight", context.px(height))
+
+        val scale = look.eventText / 100f
+        views.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
+        views.setTextViewTextSize(R.id.time, TypedValue.COMPLEX_UNIT_SP, DETAIL_SP * scale)
+        // The one-line row has no location: Android skips it there
+        views.setTextViewTextSize(R.id.location, TypedValue.COMPLEX_UNIT_SP, DETAIL_SP * scale)
     }
 
     /**

@@ -12,7 +12,8 @@ import java.time.ZoneId
 /**
  * Debug builds only: draws the widgets for checks on a phone, so that a screenshot needs no wallpaper and
  * no calendar of the phone's owner. All extras are optional:
- * - `style` (a name of [WidgetStyle], such as metro) and `background` (0 to 95) are saved for every widget;
+ * - `style` (a name of [WidgetStyle], such as metro), `background` (0 to 95), `space` (20 to 140), `text` (80 to
+ *   130) and `date` (60 to 130), the sliders of the look, are saved for every widget;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
  *   event colours that are hard to see on a card, ranges: events of several days that start later, or long:
@@ -61,7 +62,13 @@ class TestWidgetReceiver : BroadcastReceiver() {
             val drawStarted = SystemClock.elapsedRealtime()
             val saved = store.settings(id)
             val style = intent.getStringExtra("style")?.let { WidgetStyle.valueOf(it.uppercase()) } ?: saved.look.style
-            val look = Look(style, intent.getIntExtra("background", saved.look.background))
+            val look = Look(
+                style,
+                intent.getIntExtra("background", saved.look.background),
+                intent.getIntExtra("space", saved.look.space),
+                intent.getIntExtra("text", saved.look.eventText),
+                intent.getIntExtra("date", saved.look.dateText),
+            )
             store.save(id, saved.copy(look = look))
             val (widget, loaded) = if (events == null) {
                 loadWidget(store, data, id, now, zone)

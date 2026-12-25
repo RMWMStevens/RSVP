@@ -10,7 +10,7 @@ Each widget has its own settings. Press and hold it, then tap the pencil or gear
 
 - **Show:** all events, or one label. Every label a calendar on the phone has is listed, also of calendars that are not ticked; one that no ticked calendar has shows "No events for …".
 - **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's. A Google calendar that several of your accounts have is listed once, with its events once.
-- **Look:** the style and the background.
+- **Look:** the style, the background, and three sliders (the today widget has no date): the space around events (20 to 140%, a new widget starts at 60%), the text size of events (80 to 130%, 100%) and of the date (60 to 130%, 80%). 100% is the style's own size. A row keeps a height of 44 dp at any space.
 - **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
 
 When a ticked calendar has a label, or a label is on, the top bar has a button with the filter that is on; a tap shows the next label. The button steps through the labels of ticked calendars only, but shows a picked label that only other calendars have.
@@ -26,7 +26,7 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, label button or location; the first day heading names the filter |
 
-From 130% text size a location gets two lines at any width.
+The text scale, and the text size in this file's 130%, is the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
 
 In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 
@@ -40,7 +40,7 @@ A new one is 4 x 2 cells. It can be resized down to one row and two columns, and
 
 ## Look
 
-Eight styles, picked per widget with a background from 0 to 95%.
+Eight styles, picked per widget with a background from 0 to 95%. The background fades out over the widget's last 4 dp; Metro's stays a sharp rectangle.
 
 | Style | Look |
 |---|---|

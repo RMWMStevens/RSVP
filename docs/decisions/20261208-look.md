@@ -122,3 +122,13 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 - **Design it first:** a highlight colour per style, picked from a mockup.
 
 **Why:** the white highlight did not show on an almost white card. **Undo:** easy.
+
+## 12. Where does the background end?
+
+**Decision:** at the widget's edge, fading out over the last 4 dp; Metro keeps its rectangle (Roel, 2026-12-25, from the autopilot question). Adds to [record 3](#3-hard-or-soft-edges).
+
+**Alternatives**
+- **Soft over 4 dp at the edge (chosen).**
+- **Sharp at the edge.**
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy: one image.

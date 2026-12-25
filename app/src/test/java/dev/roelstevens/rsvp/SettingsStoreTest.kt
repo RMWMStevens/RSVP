@@ -30,6 +30,28 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun settings_aWidgetSavedWithoutTheSliders_startsAt60And100And80() {
+        preferences.edit().putInt("widget.1.labelSet", 1).putString("widget.1.style", "CLEAN").apply()
+
+        val look = store.settings(1).look
+
+        assertEquals(Look(WidgetStyle.CLEAN, 0, space = 60, eventText = 100, dateText = 80), look)
+    }
+
+    @Test
+    fun save_theSliders_comeBackForThatWidgetAndStartANewOne() {
+        val sliders = Look(WidgetStyle.SYNTH, 0, space = 140, eventText = 80, dateText = 130)
+        store.settings(1)
+        store.settings(2)
+
+        change(1) { copy(look = sliders) }
+
+        assertEquals(sliders, store.settings(1).look)
+        assertEquals(Look(WidgetStyle.SYNTH, 0), store.settings(2).look)
+        assertEquals(sliders, store.settings(3).look)
+    }
+
+    @Test
     fun save_oneWidget_leavesTheOtherAsItIs() {
         store.settings(1)
         store.settings(2)

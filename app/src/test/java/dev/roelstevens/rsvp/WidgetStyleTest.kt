@@ -86,8 +86,8 @@ class WidgetStyleTest {
                         assertTrue("$style at $background%: $what has $found", found >= needed)
                     }
 
-                    // Large text needs 3:1. The halo lightens what is behind the date
-                    check("date", 3.0, TEXT, if (style.drawnText) over(DATE_HALO, base) else base)
+                    // The smallest date is not large text. The halo lightens what is behind the date
+                    check("date", 4.5, TEXT, if (style.drawnText) over(dateHalo(background), base) else base)
                     check("refresh icon", 3.0, white(100), base)
                     // The colours of `widget_body.xml` and `label_outline.xml`
                     check("label button text", 4.5, 0xD9FFFFFF.toInt(), base)
@@ -202,12 +202,11 @@ class WidgetStyleTest {
                             }
                         }
 
-                        // Metro's thin letters get the limit of normal text
-                        val dateNeeds = if (style == WidgetStyle.METRO) 4.5 else 3.0
+                        // The smallest date is not large text
                         if (style == WidgetStyle.SUNSET) {
-                            for (stop in SUNSET_DATE) check("date", 3.0, stop, listOf(one.datePlate))
+                            for (stop in SUNSET_DATE) check("date", 4.5, stop, listOf(one.datePlate))
                         } else {
-                            check("date", dateNeeds, of(colors.date), listOf(one.datePlate))
+                            check("date", 4.5, of(colors.date), listOf(one.datePlate))
                         }
                         check("refresh icon", 3.0, of(colors.icon), one.refreshPlate)
                         check("label button text", 4.5, of(colors.buttonText), listOf(button))

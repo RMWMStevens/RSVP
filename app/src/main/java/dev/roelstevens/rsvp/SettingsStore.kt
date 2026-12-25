@@ -8,6 +8,9 @@ import android.content.SharedPreferences
 private const val CALENDARS = "calendars"
 private const val STYLE = "style"
 private const val BACKGROUND = "background"
+private const val SPACE_PERCENT = "space"
+private const val EVENT_TEXT_PERCENT = "eventText"
+private const val DATE_TEXT_PERCENT = "dateText"
 private const val DAYS = "days"
 private const val TIME_AUTOMATIC = "timeAutomatic"
 private const val TIME_START = "timeStart"
@@ -162,6 +165,9 @@ class SettingsStore(private val preferences: SharedPreferences) {
             WidgetStyle.entries.firstOrNull { it.name == preferences.getString(prefix + STYLE, null) }
                 ?: WidgetStyle.SYNTH,
             preferences.getInt(prefix + BACKGROUND, 0),
+            preferences.getInt(prefix + SPACE_PERCENT, SPACE.start),
+            preferences.getInt(prefix + EVENT_TEXT_PERCENT, EVENT_TEXT.start),
+            preferences.getInt(prefix + DATE_TEXT_PERCENT, DATE_TEXT.start),
         ),
         days = preferences.getInt(prefix + DAYS, DAYS_AHEAD),
         time = TimeSetting(
@@ -190,6 +196,9 @@ class SettingsStore(private val preferences: SharedPreferences) {
         }
         if (changed { it.look.style }) editor.putString(prefix + STYLE, settings.look.style.name)
         if (changed { it.look.background }) editor.putInt(prefix + BACKGROUND, settings.look.background)
+        if (changed { it.look.space }) editor.putInt(prefix + SPACE_PERCENT, settings.look.space)
+        if (changed { it.look.eventText }) editor.putInt(prefix + EVENT_TEXT_PERCENT, settings.look.eventText)
+        if (changed { it.look.dateText }) editor.putInt(prefix + DATE_TEXT_PERCENT, settings.look.dateText)
         if (changed { it.days }) editor.putInt(prefix + DAYS, settings.days)
         if (changed { it.time.automatic }) editor.putBoolean(prefix + TIME_AUTOMATIC, settings.time.automatic)
         if (changed { it.time.start }) editor.putBoolean(prefix + TIME_START, settings.time.start)

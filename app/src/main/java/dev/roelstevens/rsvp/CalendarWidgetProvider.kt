@@ -257,19 +257,20 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 return drawing
             }
             val options = manager.getAppWidgetOptions(id)
-            val sizes = if (changesSize(context)) launcherSizes(context, options) else emptyMap()
+            val textScale = widget.settings.look.textScale(context.resources.configuration.fontScale)
+            val sizes = if (changesSize(context)) launcherSizes(options, textScale) else emptyMap()
             return if (needDrawingEach(sizes.values, todayWidget)) {
                 drawEach(sizes, ::draw)
             } else {
-                draw(uprightSize(context, options), HashMap())
+                draw(uprightSize(options, textScale), HashMap())
             }
         }
 
         /** The size of a placed widget with the screen upright: the narrowest width and the tallest height. */
-        private fun uprightSize(context: Context, options: Bundle): WidgetSize = widgetSize(
+        private fun uprightSize(options: Bundle, textScale: Float): WidgetSize = widgetSize(
             options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
             options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-            context.resources.configuration.fontScale,
+            textScale,
         )
 
         /**
@@ -281,12 +282,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
 
         /** Returns the sizes, in dp, that the home screen can give the widget: one per screen and rotation. */
-        private fun launcherSizes(context: Context, options: Bundle): Map<SizeF, WidgetSize> {
+        private fun launcherSizes(options: Bundle, textScale: Float): Map<SizeF, WidgetSize> {
             // The typed variant came with Android 13, and RSVP runs on 12
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
-            val scale = context.resources.configuration.fontScale
-            return sizes.take(MAX_SIZES).associateWith { widgetSize(it.width.toInt(), it.height.toInt(), scale) }
+            return sizes.take(MAX_SIZES).associateWith { widgetSize(it.width.toInt(), it.height.toInt(), textScale) }
         }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {
