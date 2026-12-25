@@ -122,7 +122,7 @@ class SettingsStoreTest {
 
     @Test
     fun settings_eachStyle_comesBackByItsSavedName() {
-        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO")
+        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO", "RSVP")
 
         // A widget takes over the style saved before it had its own, so each name gets a widget of its own
         val found = saved.mapIndexed { widget, name ->
@@ -169,5 +169,19 @@ class SettingsStoreTest {
             TimeSetting(automatic = false, start = true, end = false, left = false, length = true),
             store.settings(1).time,
         )
+    }
+
+    @Test
+    fun rsvpColours_notSaved_startsOnThePhonesColours() {
+        assertFalse(store.rsvpColours)
+    }
+
+    @Test
+    fun rsvpColours_saved_isKeptForTheWholeApp() {
+        store.rsvpColours = true
+
+        assertTrue(store.rsvpColours)
+        // One choice for the app, not per widget: a new store over the same preferences reads it
+        assertTrue(SettingsStore(preferences).rsvpColours)
     }
 }

@@ -73,6 +73,9 @@ class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int
 /** Returns [dp] in pixels. */
 internal fun Context.px(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
 
+/** Returns [value] dp in pixels. */
+internal fun Context.dp(value: Int): Int = px(value.toFloat())
+
 /** Returns the width in dp of [text] at [textSize] in [unit]. */
 internal fun Context.textWidthDp(
     text: String,
@@ -205,10 +208,13 @@ private class WidgetPainter(
     /** Returns the widget's layout with its background, before the list or a message is in it. */
     private fun frame(header: Boolean): RemoteViews {
         val views = layout(widgetLayout(look, header))
-        // A widget can be drawn over the one before it: every part is set, also the hidden ones
+        // A widget can be drawn over the one before it: every part is set, also the hidden ones, so an
+        // earlier tint must not stay. setInt, not setColor: the colour is a value here, not a resource ID
+        // as the plated styles have
         views.show(R.id.background_image, look.background > 0)
         views.setInt(R.id.background_image, "setImageAlpha", alphaOf(look.background))
-        plated?.background(views)
+        if (plated != null) plated.background(views)
+        else views.setInt(R.id.background_image, "setColorFilter", style.backgroundColor)
         // The free space
         views.setOnClickPendingIntent(R.id.widget, activity(OpenCalendarActivity::class.java))
         return views
@@ -249,6 +255,7 @@ private class WidgetPainter(
 
     private fun header(views: RemoteViews, today: LocalDate, ring: Boolean) {
         views.show(R.id.header_line, style.headerLine)
+        if (style.headerLine) views.setImageViewResource(R.id.header_line, style.headerLineImage)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         plated?.header(views)
         // Set in both cases: a widget can be drawn over the one before it
@@ -345,7 +352,7 @@ private class WidgetPainter(
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = context.resources.getFont(R.font.chakra_petch)
         val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
-        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, dateHalo(look.background)))
+        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, style.dateHalo(look.background)))
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
@@ -718,7 +725,7 @@ private class WidgetPainter(
         // too short for one piece, so there it breaks between its words, not inside one
         val inside = if (size.narrow) ' ' else '\u00A0'
         val text = SpannableStringBuilder().append('\u00A0').append(label.replace(' ', inside)).append('\u00A0')
-        listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(NOW_TEXT), RelativeSizeSpan(0.9f))
+        listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(style.nowText), RelativeSizeSpan(0.9f))
             .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
     }

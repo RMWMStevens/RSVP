@@ -42,7 +42,7 @@ A new one is 4 x 2 cells. It can be resized down to one row and two columns, and
 
 ## Look
 
-Eight styles, picked per widget with a background from 0 to 95%. The background fades out over the widget's last 4 dp; Metro's stays a sharp rectangle.
+Nine styles, picked per widget with a background from 0 to 95%. The background fades out over the widget's last 4 dp; Metro's stays a sharp rectangle.
 
 | Style | Look |
 |---|---|
@@ -54,10 +54,13 @@ Eight styles, picked per widget with a background from 0 to 95%. The background 
 | **Board** | a departures board: a flap per word of the date, times in their own column, a lamp in the event's colour |
 | **Material** | colours from the wallpaper, light or dark with the phone's theme; a day's events join into a group |
 | **Metro** | flat square tiles, today's in cobalt blue, light or dark with the phone's theme |
+| **RSVP** | Synth in the logo's colours: an orange-to-red line, the date's glow, the day lines and the time-left label in orange, a dark navy background |
 
-In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. The refresh button's code stays behind one constant (`SHOW_REFRESH` in `WidgetSize.kt`); the widget list's picture (`calendar_widget_preview.xml`) has none whatever it says, and three `dateRoom` tests in `WidgetSizeTest.kt` expect it hidden. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. With the place of the time on Right their time column goes: Ticket keeps a narrow band in the event's colour, Board its lamp. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
+In Synth, Clean, Classic and RSVP the text stands on the wallpaper: below 65% background it has a dark shadow. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. The refresh button's code stays behind one constant (`SHOW_REFRESH` in `WidgetSize.kt`); the widget list's picture (`calendar_widget_preview.xml`) has none whatever it says, and three `dateRoom` tests in `WidgetSizeTest.kt` expect it hidden. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. With the place of the time on Right their time column goes: Ticket keeps a narrow band in the event's colour, Board its lamp. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
 
-Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
+Synth, Clean, RSVP and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
+
+The app screen has a choice **Colours of the app**, below the steps: the phone's own colours (the start) or RSVP's, Synth in the logo's colours, dark in both phone themes. The choice colours the app screen, every widget's settings panel and their dialogs, and works at once.
 
 ## Build
 
