@@ -85,7 +85,6 @@ class EditActivity : Activity() {
     private var dragHeight: Int? = null
     private var dragFrom = 0f
     private var dragStartHeight = 0
-    private var dragging = false
 
     private lateinit var panel: LinearLayout
     private lateinit var handle: ImageButton
@@ -275,7 +274,7 @@ class EditActivity : Activity() {
             }
             setOnTouchListener { view, event ->
                 // A tap goes through performClick, so that TalkBack's tap does the same; a drag does not
-                if (event.actionMasked == MotionEvent.ACTION_UP && !dragging) view.performClick()
+                if (event.actionMasked == MotionEvent.ACTION_UP && dragHeight == null) view.performClick()
                 else dragHandle(event)
                 true
             }
@@ -298,35 +297,25 @@ class EditActivity : Activity() {
         }
     }
 
-    /** Lets the handle follow the finger while it is dragged, and snaps when it is let go. */
+    /** Lets the handle follow the finger while it is dragged, and snaps to the nearer height when it is let go. */
     private fun dragHandle(event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 dragFrom = event.rawY
                 dragStartHeight = panel.height
-                dragging = false
             }
             MotionEvent.ACTION_MOVE -> {
                 val moved = event.rawY - dragFrom
-                if (!dragging && abs(moved) < dp(8).toFloat()) return
-                dragging = true
+                if (dragHeight == null && abs(moved) < dp(8).toFloat()) return
                 // At the bottom the panel grows when the finger goes up, at the top when it goes down
                 val grown = if (atTop) moved else -moved
                 dragHeight = (dragStartHeight + grown).toInt()
                     .coerceIn(panelHeight(false), panelHeight(true))
                 placePanel()
             }
-            MotionEvent.ACTION_UP -> {
-                dragHeight?.let { height ->
-                    tall = height > (panelHeight(false) + panelHeight(true)) / 2
-                }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragHeight?.let { tall = it > (panelHeight(false) + panelHeight(true)) / 2 }
                 dragHeight = null
-                dragging = false
-                placePanel()
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                dragHeight = null
-                dragging = false
                 placePanel()
             }
         }
