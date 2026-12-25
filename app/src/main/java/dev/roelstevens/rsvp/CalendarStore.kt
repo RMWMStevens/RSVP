@@ -38,9 +38,9 @@ data class CalendarRow(val calendar: PhoneCalendar, val accountType: String, val
  * with the same owner. The row that stays is a synced one, then the one in its owner's own account, then the
  * one with the highest access level, then the lowest ID.
  *
- * Two kinds of row are never joined. Other account types: there the owner can be the account itself, for
- * each of its calendars. The contacts' birthdays: that calendar has the same owner name in every account,
- * but other contacts in each.
+ * Three kinds of row are never joined. Rows without an owner. Rows of other account types: there the owner
+ * can be the account itself, for each of its calendars. The contacts' birthdays: that calendar has the same
+ * owner name in every account, but other contacts in each.
  */
 fun joinCopies(rows: List<CalendarRow>): List<PhoneCalendar> =
     rows.groupBy { row ->
