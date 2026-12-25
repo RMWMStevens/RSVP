@@ -47,15 +47,15 @@ class PlatedViews(
     private val barStart = if (tight) 10 else 20
     private val barEnd = if (tight) 4 else 6
     private val gap = if (tight) 2 else 8
+    private val refreshDp = if (SHOW_REFRESH) 48 else 0
 
     /** The width in dp that the top bar holds besides the date and the label button. */
     val besideDateDp: Int = when (plates.dateKind) {
         // The bar's margins, the space before the date and after it, the image after it and the refresh button
-        DateKind.BAR -> 2 * barMargin + barStart + barEnd + 1 + if (SHOW_REFRESH) 48 else 0
-        // The space around the date's plate and the refresh button, the image after the date and a gap.
-        // Without the refresh button the label button keeps the end margin instead
-        DateKind.FLAPS -> edge + 1 + (if (SHOW_REFRESH) 48 + edge + gap else edge)
-        DateKind.GRADIENT, DateKind.TEXT -> edge + 2 * datePadding + 1 + (if (SHOW_REFRESH) 48 + edge + gap else edge)
+        DateKind.BAR -> 2 * barMargin + barStart + barEnd + 1 + refreshDp
+        // The space around the date, the image after it, the refresh button, the end margin and a gap
+        DateKind.FLAPS -> edge + 1 + refreshDp + edge + gap
+        DateKind.GRADIENT, DateKind.TEXT -> edge + 2 * datePadding + 1 + refreshDp + edge + gap
     }
 
     /** The margin the label button keeps at the end of the bar when the refresh button is hidden. */
