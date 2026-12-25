@@ -223,9 +223,9 @@ class PlatedViews(
 
     /**
      * Returns an event's row. With [oneLine] it is the today widget's short row. [right] says the time stands
-     * on the right of the title: at the end of its first line when [timeAtRight], else above the title; the
-     * time column then holds no time. Without [right], [roomy] says there is room for the time column beside
-     * the title, when the style has one. [widthDp] is the width of the row's list.
+     * on the right of the title and the time column holds no time; [timeAtRight] says it stands at the end of
+     * the title's first line, else above the title. Without [right], [roomy] says there is room for the time
+     * column beside the title, when the style has one. [widthDp] is the width of the row's list.
      */
     fun row(
         event: PlatedEvent,
@@ -243,7 +243,7 @@ class PlatedViews(
         val views = RemoteViews(context.packageName, layout)
         card(views, event, oneLine, right)
         bar(views, event, oneLine)
-        if (oneLine) shortTexts(views, event, right) else texts(views, event, right, timeAtRight, roomy, widthDp)
+        if (oneLine) shortTexts(views, event, timeAtRight) else texts(views, event, timeAtRight, roomy, widthDp)
         views.show(R.id.edge, event.today && plates.todayEdge != 0)
         if (plates.todayEdge != 0) views.setImageViewResource(R.id.edge, plates.todayEdge)
         return views
@@ -300,11 +300,11 @@ class PlatedViews(
     }
 
     /**
-     * [right] says the time stands on the right of the title: at the end of its first line when [timeAtRight],
-     * else above the title. Without [right], [roomy] says there is room for the time beside the title; without
-     * it, or when the two don't fit, the label goes under the time.
+     * [timeAtRight] says the time stands at the end of the title's first line, else above the title. [roomy]
+     * says there is room for the time beside the title; without it, or when the two don't fit, the label goes
+     * under the time.
      */
-    private fun texts(views: RemoteViews, event: PlatedEvent, right: Boolean, timeAtRight: Boolean, roomy: Boolean, widthDp: Int) {
+    private fun texts(views: RemoteViews, event: PlatedEvent, timeAtRight: Boolean, roomy: Boolean, widthDp: Int) {
         val padding = cardPadding
         val detail = if (event.today) colors.detail else colors.detailLater
         val column = roomy && plates.beside && event.column.isNotEmpty()
@@ -339,37 +339,25 @@ class PlatedViews(
             }
         }
 
-        val shown = event.shown
-        if (right) {
-            // The time or the label stands at the end of the title's first line, or above the title without
-            // room; with the time on the right they are never both there. Both places are set, as a row is
-            // drawn over an earlier one
-            views.show(R.id.time_line, !timeAtRight && (shown.time != null || shown.label != null))
-            views.show(R.id.time, !timeAtRight && shown.time != null)
-            views.setTextViewText(R.id.time, styled(if (timeAtRight) "" else shown.time.orEmpty(), plates.textFont))
-            views.setColor(R.id.time, "setTextColor", detail)
-            label(views, R.id.label, if (timeAtRight) null else shown.label, event.today, after = false)
-            label(views, R.id.label_below, null, event.today, after = false)
-            views.show(R.id.time_right, timeAtRight && shown.time != null)
-            views.setTextViewText(R.id.time_right, styled(if (timeAtRight) shown.time.orEmpty() else "", plates.textFont))
-            views.setColor(R.id.time_right, "setTextColor", detail)
-            label(views, R.id.label_right, if (timeAtRight) shown.label else null, event.today, after = true)
-        } else {
-            // The column has the time already: the line above the title then only has the label
-            val time = shown.time.takeIf { !column }
-            // Without room for both on one line, the label goes under the time
-            val label = shown.label
-            val below = time != null && (!roomy || label != null && !fitBeside(time, label, widthDp))
-            views.show(R.id.time_line, time != null || label != null)
-            views.show(R.id.time, time != null)
-            views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
-            views.setColor(R.id.time, "setTextColor", detail)
-            label(views, R.id.label, label.takeIf { !below }, event.today, after = time != null)
-            label(views, R.id.label_below, label.takeIf { below }, event.today, after = false)
-            views.show(R.id.time_right, false)
-            views.setTextViewText(R.id.time_right, "")
-            label(views, R.id.label_right, null, event.today, after = false)
-        }
+        // What stands before the title, and what at the end of its first line. Both places are set, as a row
+        // is drawn over an earlier one
+        val none = RowTime(null, null)
+        val before = if (timeAtRight) none else event.shown
+        val atEnd = if (timeAtRight) event.shown else none
+        // The column has the time already: the line above the title then only has the label
+        val time = before.time.takeIf { !column }
+        // Without room for both on one line, the label goes under the time
+        val below = time != null && (!roomy || before.label != null && !fitBeside(time, before.label, widthDp))
+        views.show(R.id.time_line, time != null || before.label != null)
+        views.show(R.id.time, time != null)
+        views.setTextViewText(R.id.time, styled(time.orEmpty(), plates.textFont))
+        views.setColor(R.id.time, "setTextColor", detail)
+        label(views, R.id.label, before.label.takeIf { !below }, event.today, after = time != null)
+        label(views, R.id.label_below, before.label.takeIf { below }, event.today, after = false)
+        views.show(R.id.time_right, atEnd.time != null)
+        views.setTextViewText(R.id.time_right, styled(atEnd.time.orEmpty(), plates.textFont))
+        views.setColor(R.id.time_right, "setTextColor", detail)
+        label(views, R.id.label_right, atEnd.label, event.today, after = true)
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
         views.show(R.id.location, event.location != null)
@@ -398,66 +386,48 @@ class PlatedViews(
             context.textWidthDp(label, NOW_LABEL_SP * scale, 0f, face) <= room
     }
 
-    private fun shortTexts(views: RemoteViews, event: PlatedEvent, right: Boolean) {
+    private fun shortTexts(views: RemoteViews, event: PlatedEvent, timeAtRight: Boolean) {
         val padding = shortPadding
         textSize(views, R.id.time, DETAIL_SP)
         textSize(views, R.id.time_right, DETAIL_SP)
         textSize(views, R.id.title, TITLE_SP)
-        val shown = event.shown
-        if (right) {
-            // The time or the label at the end of the line; on a ticket the stub stays as a plain band.
-            // Both places are set, as a row is drawn over an earlier one
-            views.show(R.id.time_line, plates.stub)
-            views.show(R.id.time, plates.stub)
-            views.setTextViewText(R.id.time, styled("", plates.textFont))
-            views.setInt(R.id.time, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
-            if (plates.stub) {
-                views.setColorStateList(R.id.time, "setBackgroundTintList", ColorStateList.valueOf(event.color))
-                views.setTextColor(R.id.time, onColor(event.color))
-            } else {
-                views.setColor(R.id.time, "setTextColor", if (event.today) colors.detail else colors.detailLater)
-            }
-            views.setViewPadding(R.id.time, 0, px(padding.top), 0, px(padding.bottom))
-            views.setInt(R.id.time, "setMinimumWidth", px(if (plates.stub) BARE_STUB_WIDTH else 0f))
-            views.setInt(R.id.time_line, "setMinimumWidth", 0)
-            label(views, R.id.label, null, event.today, after = false)
-            views.show(R.id.time_line_right, true)
-            views.show(R.id.time_right, shown.time != null)
-            views.setTextViewText(R.id.time_right, styled(shown.time.orEmpty(), plates.textFont))
-            views.setInt(R.id.time_right, "setBackgroundResource", 0)
-            views.setColor(R.id.time_right, "setTextColor", if (event.today) colors.detail else colors.detailLater)
-            views.setViewPadding(R.id.time_right, 0, px(padding.top), 0, px(padding.bottom))
-            label(views, R.id.label_right, shown.label, event.today, after = true)
+        // What stands before the title, and what at the end of the line. Both places are set, as a row is
+        // drawn over an earlier one
+        val none = RowTime(null, null)
+        val before = if (timeAtRight) none else event.shown
+        val atEnd = if (timeAtRight) event.shown else none
+        views.show(R.id.time_line, true)
+        // On a stub the label is plain text in the stub's colour
+        val time = if (plates.stub) listOfNotNull(before.time, before.label).joinToString("  ") else before.time.orEmpty()
+        label(views, R.id.label, before.label.takeIf { !plates.stub }, event.today, after = time.isNotEmpty())
+        views.show(R.id.time, plates.stub || time.isNotEmpty())
+        views.setTextViewText(R.id.time, styled(time, plates.textFont))
+        views.setInt(R.id.time, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
+        if (plates.stub) {
+            views.setColorStateList(R.id.time, "setBackgroundTintList", ColorStateList.valueOf(event.color))
+            views.setTextColor(R.id.time, onColor(event.color))
         } else {
-            views.show(R.id.time_line, true)
-            // On a stub the label is plain text in the stub's colour
-            val time = if (plates.stub) listOfNotNull(shown.time, shown.label).joinToString("  ") else shown.time.orEmpty()
-            label(views, R.id.label, shown.label.takeIf { !plates.stub }, event.today, after = time.isNotEmpty())
-            views.show(R.id.time, plates.stub || time.isNotEmpty())
-            views.setTextViewText(R.id.time, styled(time, plates.textFont))
-            views.setInt(R.id.time, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
-            if (plates.stub) {
-                views.setColorStateList(R.id.time, "setBackgroundTintList", ColorStateList.valueOf(event.color))
-                views.setTextColor(R.id.time, onColor(event.color))
-            } else {
-                views.setColor(R.id.time, "setTextColor", if (event.today) colors.detail else colors.detailLater)
-            }
-            val side = if (plates.stub && time.isNotEmpty()) STUB_SIDE else 0f
-            views.setViewPadding(R.id.time, px(side), px(padding.top), px(side), px(padding.bottom))
-            val stubWidth = when {
-                !plates.stub -> 0f
-                time.isNotEmpty() -> STUB_WIDTH
-                else -> BARE_STUB_WIDTH
-            }
-            views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
-            // Without a stub, a width that grows with the text, so that titles line up
-            val empty = time.isEmpty() && shown.label == null
-            val lineWidth = if (plates.stub || empty) 0f else TIME_WIDTH_SP * textScale
-            views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
-            views.show(R.id.time_line_right, false)
-            views.setTextViewText(R.id.time_right, "")
-            label(views, R.id.label_right, null, event.today, after = false)
+            views.setColor(R.id.time, "setTextColor", if (event.today) colors.detail else colors.detailLater)
         }
+        val side = if (plates.stub && time.isNotEmpty()) STUB_SIDE else 0f
+        views.setViewPadding(R.id.time, px(side), px(padding.top), px(side), px(padding.bottom))
+        val stubWidth = when {
+            !plates.stub -> 0f
+            time.isNotEmpty() -> STUB_WIDTH
+            else -> BARE_STUB_WIDTH
+        }
+        views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
+        // Without a stub, a width that grows with the text, so that titles line up
+        val empty = time.isEmpty() && before.label == null
+        val lineWidth = if (plates.stub || empty) 0f else TIME_WIDTH_SP * textScale
+        views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
+        views.show(R.id.time_line_right, timeAtRight)
+        views.show(R.id.time_right, atEnd.time != null)
+        views.setTextViewText(R.id.time_right, styled(atEnd.time.orEmpty(), plates.textFont))
+        views.setInt(R.id.time_right, "setBackgroundResource", 0)
+        views.setColor(R.id.time_right, "setTextColor", if (event.today) colors.detail else colors.detailLater)
+        views.setViewPadding(R.id.time_right, 0, px(padding.top), 0, px(padding.bottom))
+        label(views, R.id.label_right, atEnd.label, event.today, after = atEnd.time != null)
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
         val paper = if (plates.stub) 12f else 0f
