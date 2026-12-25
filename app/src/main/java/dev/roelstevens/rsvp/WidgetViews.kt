@@ -79,8 +79,8 @@ private fun widgetLayout(look: Look, header: Boolean): Int = when {
 
 /**
  * Draws [widget] at [size]: [content], under the date of [today] when it has a header, there with the label
- * button and the refresh button, turning when [ring]. Its images go in [images]. It reads no settings or
- * calendars, so the debug build can draw made-up events.
+ * button and, when `SHOW_REFRESH`, the refresh button, turning when [ring]. Its images go in [images]. It
+ * reads no settings or calendars, so the debug build can draw made-up events.
  */
 fun drawWidget(
     context: Context,

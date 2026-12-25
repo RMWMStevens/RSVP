@@ -55,8 +55,8 @@ private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.s
 
 /**
  * The Edit screen of one widget: a panel over the home screen, so that the widget itself shows what each
- * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu, and
- * the widget's "Pick your calendars" opens it too.
+ * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu; the
+ * widget's "Tap to pick your calendars" and the app screen's step 4 open it too.
  */
 class EditActivity : Activity() {
 
@@ -267,7 +267,7 @@ class EditActivity : Activity() {
         return bar
     }
 
-    /** The filter: all, and each label in use. */
+    /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
         val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
         val all = getString(R.string.all)

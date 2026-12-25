@@ -88,7 +88,8 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <!-- The filter that is on; a tap goes to the next one. Only there when a label is in use -->
+            <!-- The filter that is on; a tap goes to the next one. Only there when a ticked calendar has a
+                 label, or a label is on -->
             <FrameLayout
                 android:id="@+id/label"
                 android:layout_width="wrap_content"

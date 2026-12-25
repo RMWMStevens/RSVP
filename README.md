@@ -13,7 +13,7 @@ Each widget has its own settings. Press and hold it, then tap the pencil or gear
 - **Look:** the style and the background.
 - **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
 
-With a label in use, the top bar has a button with the filter that is on; a tap shows the next label. The button steps through the labels of ticked calendars only, but shows a picked label that only other calendars have.
+When a ticked calendar has a label, or a label is on, the top bar has a button with the filter that is on; a tap shows the next label. The button steps through the labels of ticked calendars only, but shows a picked label that only other calendars have.
 
 ## Size
 
