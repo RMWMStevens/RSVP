@@ -43,14 +43,10 @@ fun normalizeLabel(input: String, known: Collection<String>): String? {
  */
 data class Filter(val choices: List<String>, val shown: String?, val stepped: List<String> = choices) {
     /**
-     * The choice after the one that is on: all, then each stepped label, then all again. A shown label that
-     * no ticked calendar has counts as before the first.
+     * The choice after the one that is on: all, then each stepped label, then all again.
+     * A shown label that is not in the list, or none, goes to the first.
      */
-    val next: String? get() = when {
-        shown == null -> stepped.firstOrNull()
-        shown in stepped -> stepped.getOrNull(stepped.indexOf(shown) + 1)
-        else -> stepped.firstOrNull()
-    }
+    val next: String? get() = stepped.getOrNull(stepped.indexOf(shown) + 1)
 }
 
 /**
