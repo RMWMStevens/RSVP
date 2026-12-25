@@ -7,8 +7,8 @@ import kotlin.math.pow
 // Plates.kt.
 
 /**
- * The background colour of the styles without plates, at the opacity of the background setting. The soft
- * image and both widgets' previews in res have it too.
+ * The default background colour of the styles without plates, at the opacity of the background setting.
+ * RSVP has its own; the soft image and both widgets' previews in res have this one too.
  */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 
@@ -24,7 +24,7 @@ const val TEXT = 0xFFFFFFFF.toInt()
 const val TEXT_SOFT = 0xD9FFFFFF.toInt()
 const val HEADING_TEXT = 0xDBFFFFFF.toInt()
 
-/** The text of the "Now" label, on the fill of the styles without plates. */
+/** The default text of the "Now" label, on the fill of a style without plates; RSVP has its own. */
 const val NOW_TEXT = BACKGROUND_COLOR
 
 /** The cyan light around a drawn date. */
