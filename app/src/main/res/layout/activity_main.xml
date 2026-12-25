@@ -311,7 +311,8 @@
             android:text="@string/hold_widget"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 
-        <!-- The choice of the app's colours, below the steps. The buttons are added in code -->
+        <!-- The choice of the app's colours, below the steps. The buttons are added in code; FlowLayout
+             wraps them to a next line when they do not fit, its gap set in code -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -322,12 +323,11 @@
             android:textColor="?android:attr/textColorPrimary"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <dev.roelstevens.rsvp.FlowLayout
             android:id="@+id/colours_choice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal" />
+            android:layout_marginTop="8dp" />
 
         <!-- The credits. The body keeps the primary text colour: the small appearance's own dimmer
              colour measures under 4.5:1 on the light theme -->

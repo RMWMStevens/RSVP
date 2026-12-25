@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -15,7 +14,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 
@@ -180,41 +178,12 @@ class MainActivity : Activity() {
      * choice for this screen, every widget's settings panel and their dialogs; a tap applies it at once.
      */
     private fun showColoursChoice() {
-        val row = findViewById<LinearLayout>(R.id.colours_choice)
+        val row = findViewById<FlowLayout>(R.id.colours_choice)
+        row.gap = dp(8)
         val names = listOf(getString(R.string.colours_phone), getString(R.string.colours_rsvp))
-        val buttons = names.map { RadioButton(this) }
-        val accent = themeColour(android.R.attr.colorAccent)
-        val soft = themeColour(android.R.attr.textColorSecondary)
-        buttons.forEachIndexed { index, button ->
-            val name = names[index]
-            button.apply {
-                buttonDrawable = null
-                setBackgroundResource(R.drawable.app_choice)
-                setTextColor(
-                    ColorStateList(
-                        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                        intArrayOf(accent, soft),
-                    ),
-                )
-                textSize = 14f
-                gravity = Gravity.CENTER
-                setPadding(dp(14), dp(4), dp(14), dp(4))
-                minHeight = dp(48)
-                minWidth = dp(64)
-                // The tick says without colour which one is chosen. TalkBack reads "checked" instead
-                contentDescription = name
-                text = name
-                setOnCheckedChangeListener { _, checked ->
-                    text = if (checked) getString(R.string.chosen, name) else name
-                }
-                isChecked = (index == 1) == logoed
-                setOnClickListener {
-                    buttons.forEach { it.isChecked = it === button }
-                    store.rsvpColours = index == 1
-                    recreate()
-                }
-            }
-            row.addView(button)
+        addChoices(row, names, if (logoed) 1 else 0) { index ->
+            store.rsvpColours = index == 1
+            recreate()
         }
     }
 
@@ -245,15 +214,6 @@ class MainActivity : Activity() {
             }
         }
     }
-
-    /** Returns the colour of a theme attribute. */
-    private fun themeColour(attribute: Int) = obtainStyledAttributes(intArrayOf(attribute)).let {
-        val color = it.getColor(0, 0)
-        it.recycle()
-        color
-    }
-
-    private fun dp(value: Int): Int = px(value.toFloat())
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         access.answered(requestCode, grantResults)

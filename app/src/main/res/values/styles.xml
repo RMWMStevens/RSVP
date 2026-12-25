@@ -7,6 +7,11 @@
         <!-- Dark system bar icons on the light theme: from Android 15 the bars are see-through -->
         <item name="android:windowLightStatusBar">?android:attr/isLightTheme</item>
         <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
+        <!-- The choice buttons read the edit… colours; in the phone's look they are the phone's own -->
+        <item name="editText">?android:attr/textColorPrimary</item>
+        <item name="editTextSoft">?android:attr/textColorSecondary</item>
+        <item name="editAccent">?android:attr/colorAccent</item>
+        <item name="editOutline">?android:attr/textColorSecondary</item>
     </style>
 
     <!-- The app screen in the logo's colours: Synth, always dark, whatever the phone's theme -->
@@ -22,6 +27,11 @@
         <item name="android:textColorPrimary">@color/logo_white</item>
         <item name="android:textColorSecondary">@color/logo_soft_white</item>
         <item name="android:buttonStyle">@style/Widget.Rsvp.Button.Logoed</item>
+        <!-- The choice buttons read the edit… colours: the logo's, as on the settings panel -->
+        <item name="editText">@color/logo_white</item>
+        <item name="editTextSoft">@color/logo_soft_white</item>
+        <item name="editAccent">@color/logo_orange</item>
+        <item name="editOutline">@color/logo_outline</item>
     </style>
 
     <!-- A button on the app screen in the logo's colours: orange with navy text -->

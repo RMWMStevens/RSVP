@@ -70,6 +70,9 @@ class WidgetDrawing(val views: RemoteViews, val imageBytes: Int, val events: Int
 /** Returns [dp] in pixels. */
 internal fun Context.px(dp: Float): Int = (dp * resources.displayMetrics.density).roundToInt()
 
+/** Returns [value] dp in pixels. */
+internal fun Context.dp(value: Int): Int = px(value.toFloat())
+
 /** Returns the width in dp of [text] at [textSize] in [unit]. */
 internal fun Context.textWidthDp(
     text: String,

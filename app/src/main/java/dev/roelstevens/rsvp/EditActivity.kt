@@ -840,36 +840,6 @@ class EditActivity : Activity() {
 
     private fun choiceRow() = FlowLayout(this).also { it.gap = dp(8) }
 
-    /** Adds one button per name to [flow], of which [chosen] is checked. A tap checks another. */
-    private fun addChoices(flow: FlowLayout, names: List<String>, chosen: Int, pick: (Int) -> Unit) {
-        val buttons = names.map { RadioButton(this) }
-        buttons.forEachIndexed { index, button ->
-            val name = names[index]
-            button.apply {
-                buttonDrawable = null
-                setBackgroundResource(R.drawable.edit_choice)
-                setTextColor(stateColours(android.R.attr.state_checked, colour(R.attr.editAccent), colour(R.attr.editTextSoft)))
-                textSize = 14f
-                gravity = Gravity.CENTER
-                setPadding(dp(14), dp(4), dp(14), dp(4))
-                minHeight = dp(48)
-                minWidth = dp(64)
-                // The tick says without colour which one is chosen. TalkBack reads "checked" instead
-                contentDescription = name
-                text = name
-                setOnCheckedChangeListener { _, checked ->
-                    text = if (checked) getString(R.string.chosen, name) else name
-                }
-                isChecked = index == chosen
-                setOnClickListener {
-                    buttons.forEach { it.isChecked = it === button }
-                    pick(index)
-                }
-            }
-            flow.addView(button)
-        }
-    }
-
     private fun switch(title: Int, on: Boolean, change: (Boolean) -> Unit) = Switch(this).apply {
         setText(title)
         textSize = 16f
@@ -930,18 +900,4 @@ class EditActivity : Activity() {
         it.recycle()
         drawable
     }
-
-    /** Returns the colour of one of the screen's colour attributes, which the theme sets. */
-    private fun colour(attribute: Int) = obtainStyledAttributes(intArrayOf(attribute)).let {
-        val color = it.getColor(0, 0)
-        it.recycle()
-        color
-    }
-
-    private fun stateColours(state: Int, on: Int, off: Int) = ColorStateList(
-        arrayOf(intArrayOf(state), intArrayOf()),
-        intArrayOf(on, off),
-    )
-
-    private fun dp(value: Int): Int = px(value.toFloat())
 }
