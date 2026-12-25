@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A button on the app screen in the logo's colours: orange, with the press highlight of the theme -->
+<!-- A button on the app screen in the logo's colours: orange, with the press highlight of the theme.
+     The padding gives the text room at the sides, the inset keeps two wrapped buttons apart, and a
+     keyboard focus shows as a white outline -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="?android:attr/colorControlHighlight">
     <item android:id="@android:id/mask">
@@ -9,9 +11,32 @@
         </shape>
     </item>
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/logo_orange" />
-            <corners android:radius="14dp" />
-        </shape>
+        <inset
+            android:insetBottom="6dp"
+            android:insetTop="6dp">
+            <selector>
+                <item android:state_focused="true">
+                    <shape android:shape="rectangle">
+                        <solid android:color="@color/logo_orange" />
+                        <stroke
+                            android:width="3dp"
+                            android:color="@color/logo_white" />
+                        <corners android:radius="14dp" />
+                        <padding
+                            android:left="16dp"
+                            android:right="16dp" />
+                    </shape>
+                </item>
+                <item>
+                    <shape android:shape="rectangle">
+                        <solid android:color="@color/logo_orange" />
+                        <corners android:radius="14dp" />
+                        <padding
+                            android:left="16dp"
+                            android:right="16dp" />
+                    </shape>
+                </item>
+            </selector>
+        </inset>
     </item>
 </ripple>
