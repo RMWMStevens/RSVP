@@ -164,7 +164,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
         look = Look(
             WidgetStyle.entries.firstOrNull { it.name == preferences.getString(prefix + STYLE, null) }
                 ?: WidgetStyle.SYNTH,
-            preferences.getInt(prefix + BACKGROUND, 0),
+            preferences.getInt(prefix + BACKGROUND, BACKGROUND_RANGE.start),
             preferences.getInt(prefix + SPACE_PERCENT, SPACE.start),
             preferences.getInt(prefix + EVENT_TEXT_PERCENT, EVENT_TEXT.start),
             preferences.getInt(prefix + DATE_TEXT_PERCENT, DATE_TEXT.start),

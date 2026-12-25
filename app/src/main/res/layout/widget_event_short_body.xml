@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An event on one line, for the today widget: the card of widget_event_body.xml with the label beside the
-     title, under the same view IDs. The row is 48 dp tall and takes the tap, as the card is shorter -->
+     title, under the same view IDs. The row takes the tap, as the card is shorter. The app sets the card's
+     margins, padding and minimum height from the space setting: the values here are those at 100%, and a row
+     stays 44 dp or more -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <FrameLayout
@@ -46,14 +48,13 @@
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY" />
 
-            <!-- A minimum width, so that titles line up, except after a time left. The app also gives it a
-                 maximum, so that a long time takes more lines and leaves the title its room -->
+            <!-- The app gives it a minimum width that grows with the text, so that titles line up, except after a
+                 time left. And a maximum, so that a long time takes more lines and leaves the title its room -->
             <TextView
                 android:id="@+id/time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:minWidth="46sp"
                 android:shadowColor="?attr/widgetShadow"
                 android:shadowDy="3"
                 android:shadowRadius="8"

@@ -318,8 +318,8 @@ class PlatedViews(
             val start = event.column.first()
             views.setTextViewText(R.id.column_start, styled(start, plates.headFont))
             views.setTextViewText(R.id.column_end, styled(event.column.drop(1).joinToString("\n"), plates.textFont))
-            textSize(views, R.id.column_start, 16f)
-            textSize(views, R.id.column_end, 13f)
+            textSize(views, R.id.column_start, TITLE_SP)
+            textSize(views, R.id.column_end, DETAIL_SP)
             for (id in listOf(R.id.column_start, R.id.column_end)) {
                 if (plates.stub) views.setTextColor(id, onColor(event.color)) else views.setColor(id, "setTextColor", detail)
                 // A maximum width, so that a last day ("Until …") wraps and leaves the title its room
@@ -343,9 +343,9 @@ class PlatedViews(
         views.show(R.id.location, event.location != null)
         views.setTextViewText(R.id.location, styled(event.location.orEmpty(), plates.textFont))
         views.setColor(R.id.location, "setTextColor", detail)
-        textSize(views, R.id.time, 13f)
-        textSize(views, R.id.title, 16f)
-        textSize(views, R.id.location, 13f)
+        textSize(views, R.id.time, DETAIL_SP)
+        textSize(views, R.id.title, TITLE_SP)
+        textSize(views, R.id.location, DETAIL_SP)
         val paper = if (plates.stub) (if (size.narrow) 8f else 12f) else 0f
         views.setViewPadding(R.id.texts, px(paper), px(padding.top), px(paper), px(padding.bottom))
     }
@@ -361,14 +361,14 @@ class PlatedViews(
         // room to spare, as a text view can measure a little wider
         val room = widthDp - 24 - plates.cardPadding.start - plates.cardPadding.end - bar - 16
         val scale = look.eventText / 100f
-        return context.textWidthDp(time, 13f * scale, 0f, face) +
-            context.textWidthDp(label, 12f * scale, 0f, face) <= room
+        return context.textWidthDp(time, DETAIL_SP * scale, 0f, face) +
+            context.textWidthDp(label, NOW_LABEL_SP * scale, 0f, face) <= room
     }
 
     private fun shortTexts(views: RemoteViews, event: PlatedEvent) {
         val padding = shortPadding
-        textSize(views, R.id.time, 13f)
-        textSize(views, R.id.title, 16f)
+        textSize(views, R.id.time, DETAIL_SP)
+        textSize(views, R.id.title, TITLE_SP)
         val shown = event.shown
         // On a stub the label is plain text in the stub's colour
         val time = if (plates.stub) listOfNotNull(shown.time, shown.label).joinToString("  ") else shown.time.orEmpty()
@@ -392,7 +392,7 @@ class PlatedViews(
         views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
         // Without a stub, a width that grows with the text, so that titles line up
         val empty = time.isEmpty() && shown.label == null
-        val lineWidth = if (plates.stub || empty) 0f else 46f * context.resources.configuration.fontScale
+        val lineWidth = if (plates.stub || empty) 0f else TIME_WIDTH_SP * textScale
         views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
@@ -410,7 +410,7 @@ class PlatedViews(
         views.show(id, label != null)
         if (label == null) return
         views.setTextViewText(id, styled(label, plates.textFont))
-        textSize(views, id, 12f)
+        textSize(views, id, NOW_LABEL_SP)
         views.setColor(id, "setTextColor", if (today) colors.nowText else colors.nowTextLater)
         views.setColorStateList(id, "setBackgroundTintList", if (today) colors.nowFill else colors.nowFillLater)
         views.setViewLayoutMargin(id, RemoteViews.MARGIN_START, if (after) 6f else 0f, DIP)

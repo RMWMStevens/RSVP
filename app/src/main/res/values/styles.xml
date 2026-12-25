@@ -41,7 +41,7 @@
     <!-- The rows of the widgets' previews in the widget list -->
     <style name="PreviewCard">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">33dp</item>
+        <item name="android:layout_height">39dp</item>
         <item name="android:layout_marginTop">3dp</item>
         <item name="android:layout_marginBottom">3dp</item>
         <item name="android:background">@drawable/card</item>
@@ -52,7 +52,7 @@
     </style>
     <style name="PreviewPill">
         <item name="android:layout_width">16dp</item>
-        <item name="android:layout_height">30dp</item>
+        <item name="android:layout_height">37dp</item>
         <item name="android:scaleType">fitXY</item>
         <item name="android:src">@drawable/pill_glow</item>
     </style>

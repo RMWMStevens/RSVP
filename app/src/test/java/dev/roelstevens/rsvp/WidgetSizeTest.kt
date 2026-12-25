@@ -41,6 +41,14 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun gapDp_atTheLeastSpace_keepsAStylesGapAPixel() {
+        // Material's cards of a day are 1.5 dp apart
+        assertEquals(0.5f, gapDp(1.5f, SPACE.min))
+        assertEquals(1f, gapDp(5f, SPACE.min))
+        assertEquals(0f, gapDp(0f, SPACE.min))
+    }
+
+    @Test
     fun textScale_isThePhonesTimesTheSliders() {
         assertTrue(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 130).textScale(1f)))
         assertFalse(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 80).textScale(1.3f)))

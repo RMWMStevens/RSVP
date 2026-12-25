@@ -36,8 +36,11 @@ fun dateRoom(
 /** The height a row needs to be tapped is 44 dp. Android cuts margins down to whole pixels, so keep 1 dp spare. */
 private const val TARGET_DP = 45
 
+/** A gap under half a dp is cut to no pixel at all, and two cards run into each other. */
+private const val MIN_GAP_DP = 0.5f
+
 /** Returns a style's gap of [base] dp above or below a card at [space] percent. */
-fun gapDp(base: Float, space: Int): Float = base * space / 100
+fun gapDp(base: Float, space: Int): Float = maxOf(base * space / 100, minOf(base, MIN_GAP_DP))
 
 /** Returns a card's room of [base] dp above or below its texts at [space] percent. Half of it always stays. */
 fun paddingDp(base: Float, space: Int): Float = base * (100 + space) / 200

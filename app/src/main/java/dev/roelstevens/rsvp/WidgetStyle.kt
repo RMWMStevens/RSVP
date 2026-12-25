@@ -112,7 +112,7 @@ enum class WidgetStyle(
         if (this == CLASSIC && background >= SHADOW_BELOW) minOf(todayWhite, background - 51) else todayWhite
 }
 
-/** A setting in percent of the style's own size: its least, its most, its step and where a widget starts. */
+/** A slider's range in percent: its least, its most, its step and where a widget starts. */
 class Percent(val min: Int, val max: Int, val step: Int, val start: Int)
 
 val BACKGROUND_RANGE = Percent(min = 0, max = MAX_BACKGROUND, step = 5, start = 0)

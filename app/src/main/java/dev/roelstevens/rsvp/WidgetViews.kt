@@ -38,8 +38,12 @@ const val DATE_SPACING = 0.01f
 private const val LABEL_SIZE = 13f
 
 /** An event's texts in sp at 100%, as the row layouts have them. */
-private const val TITLE_SP = 16f
-private const val DETAIL_SP = 13f
+const val TITLE_SP = 16f
+const val DETAIL_SP = 13f
+const val NOW_LABEL_SP = 12f
+
+/** A one-line row's time is this wide or more at 100%, so that titles line up. */
+const val TIME_WIDTH_SP = 46f
 
 /** The room in dp that `widget_event_body.xml` has around a card's content, and `widget_event_short_body.xml`. */
 private const val CARD_GAP = 5f
@@ -645,6 +649,7 @@ private class WidgetPainter(
         }
         val height = cardHeightDp(if (oneLine) SHORT_HEIGHT else CARD_HEIGHT, look.space, 2 * gap)
         views.setInt(R.id.card, "setMinimumHeight", context.px(height))
+        if (oneLine) views.setInt(R.id.time, "setMinimumWidth", context.px(TIME_WIDTH_SP * textScale))
 
         val scale = look.eventText / 100f
         views.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
