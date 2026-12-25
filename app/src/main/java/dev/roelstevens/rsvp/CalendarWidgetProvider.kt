@@ -259,7 +259,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val options = manager.getAppWidgetOptions(id)
             val textScale = widget.settings.look.textScale(context.resources.configuration.fontScale)
             val sizes = if (changesSize(context)) launcherSizes(options, textScale) else emptyMap()
-            return if (needDrawingEach(sizes.values, todayWidget)) {
+            return if (needDrawingEach(sizes.values, todayWidget, textScale, widget.settings.time)) {
                 drawEach(sizes, ::draw)
             } else {
                 draw(uprightSize(options, textScale), HashMap())

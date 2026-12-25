@@ -750,29 +750,88 @@ class EditActivity : Activity() {
 
     private fun eventsTab() {
         if (!isToday) daysAhead()
-        body.addView(heading(getString(R.string.time_of_event), 16f))
-        val switches = column()
         val time = settings.time
-        val flow = choiceRow()
-        val names = listOf(getString(R.string.automatic), getString(R.string.choose))
-        addChoices(flow, names, if (time.automatic) 0 else 1) { index ->
-            save { copy(time = this.time.copy(automatic = index == 0)) }
-            switches.visibility = if (index == 0) View.GONE else View.VISIBLE
-            say(getString(if (index == 0) R.string.time_automatic else R.string.time_choose))
-        }
-        body.addView(flow)
+        body.addView(heading(getString(R.string.place_of_time), 16f))
+        // Both parts of "Time of an event" stay in the tab and only their visibility changes, so that a tap
+        // on Left or Right keeps the button that was tapped, for TalkBack and keyboard users
+        val leftPart = column()
+        val rightPart = column()
+        lateinit var leftTimeLeft: Switch
+        lateinit var rightTimeLeft: Switch
+        var syncingTimeLeft = false
 
-        fun part(title: Int, on: Boolean, change: TimeSetting.(Boolean) -> TimeSetting) =
-            switches.addView(switch(title, on) { checked ->
-                save { copy(time = this.time.change(checked)) }
-                val now = settings.time
-                say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
-            })
-        part(R.string.start_time, time.start) { copy(start = it) }
-        part(R.string.end_time, time.end) { copy(end = it) }
-        part(R.string.time_left, time.left) { copy(left = it) }
-        switches.visibility = if (time.automatic) View.GONE else View.VISIBLE
-        body.addView(switches)
+        /** Saves the shared "Time left" value, sets the other part's switch, and lets [announce] say it. */
+        fun timeLeftChanged(source: Switch, checked: Boolean, announce: () -> Unit) {
+            if (syncingTimeLeft) return
+            save { copy(time = this.time.copy(left = checked)) }
+            syncingTimeLeft = true
+            (if (source === leftTimeLeft) rightTimeLeft else leftTimeLeft).isChecked = checked
+            syncingTimeLeft = false
+            announce()
+        }
+
+        val places = choiceRow()
+        val placeNames = listOf(getString(R.string.left), getString(R.string.right))
+        addChoices(places, placeNames, if (time.right) 1 else 0) { index ->
+            save { copy(time = this.time.copy(right = index == 1)) }
+            say(getString(if (index == 1) R.string.time_place_right else R.string.time_place_left))
+            // The choices under "Time of an event" follow the place
+            leftPart.visibility = if (index == 1) View.GONE else View.VISIBLE
+            rightPart.visibility = if (index == 1) View.VISIBLE else View.GONE
+        }
+        body.addView(places)
+
+        body.addView(heading(getString(R.string.time_of_event), 16f))
+        run {
+            // The Left part: Automatic or Choose, and the switches that Choose shows
+            val switches = column()
+            val flow = choiceRow()
+            val names = listOf(getString(R.string.automatic), getString(R.string.choose))
+            addChoices(flow, names, if (time.automatic) 0 else 1) { index ->
+                save { copy(time = this.time.copy(automatic = index == 0)) }
+                switches.visibility = if (index == 0) View.GONE else View.VISIBLE
+                say(getString(if (index == 0) R.string.time_automatic else R.string.time_choose))
+            }
+            leftPart.addView(flow)
+
+            fun part(title: Int, on: Boolean, change: TimeSetting.(Boolean) -> TimeSetting) =
+                switches.addView(switch(title, on) { checked ->
+                    save { copy(time = this.time.change(checked)) }
+                    val now = settings.time
+                    say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
+                })
+            part(R.string.start_time, time.start) { copy(start = it) }
+            part(R.string.end_time, time.end) { copy(end = it) }
+            leftTimeLeft = switch(R.string.time_left, time.left) { checked ->
+                timeLeftChanged(leftTimeLeft, checked) {
+                    val now = settings.time
+                    say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
+                }
+            }
+            switches.addView(leftTimeLeft)
+            switches.visibility = if (time.automatic) View.GONE else View.VISIBLE
+            leftPart.addView(switches)
+        }
+        run {
+            // The Right part: the start, with or without the length, and the time left of an event that is on
+            val flow = choiceRow()
+            val names = listOf(getString(R.string.start), getString(R.string.start_length))
+            addChoices(flow, names, if (time.length) 1 else 0) { index ->
+                save { copy(time = this.time.copy(length = index == 1)) }
+                say(getString(if (index == 1) R.string.time_shows_length else R.string.time_shows_start))
+            }
+            rightPart.addView(flow)
+            rightTimeLeft = switch(R.string.time_left, time.left) { checked ->
+                timeLeftChanged(rightTimeLeft, checked) {
+                    say(getString(if (checked) R.string.time_left_shows else R.string.time_left_keeps))
+                }
+            }
+            rightPart.addView(rightTimeLeft)
+        }
+        leftPart.visibility = if (time.right) View.GONE else View.VISIBLE
+        rightPart.visibility = if (time.right) View.VISIBLE else View.GONE
+        body.addView(leftPart)
+        body.addView(rightPart)
 
         if (!isToday) {
             body.addView(switch(R.string.location_switch, settings.location) { checked ->

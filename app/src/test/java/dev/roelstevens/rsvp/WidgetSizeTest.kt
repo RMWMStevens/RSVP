@@ -108,14 +108,18 @@ class WidgetSizeTest {
 
     @Test
     fun needDrawingEach_sizesThatDrawTheSame_isFalse() {
-        assertFalse(needDrawingEach(emptyList(), todayWidget = false))
+        assertFalse(needDrawingEach(emptyList(), todayWidget = false, textScale = 1f, TimeSetting()))
         val sizes = listOf(widgetSize(364, 558, 1f), widgetSize(560, 300, 1f))
-        assertFalse(needDrawingEach(sizes, todayWidget = false))
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting()))
     }
 
     /** Returns whether the first widget, or with [todayWidget] the today widget, needs both sizes drawn. */
-    private fun differ(one: WidgetSize, other: WidgetSize, todayWidget: Boolean = false): Boolean =
-        needDrawingEach(listOf(one, other), todayWidget)
+    private fun differ(
+        one: WidgetSize,
+        other: WidgetSize,
+        todayWidget: Boolean = false,
+        time: TimeSetting = TimeSetting(),
+    ): Boolean = needDrawingEach(listOf(one, other), todayWidget, textScale = 1f, time)
 
     @Test
     fun needDrawingEach_uprightAndTurnedThatDiffer_isTrue() {
@@ -127,9 +131,23 @@ class WidgetSizeTest {
     }
 
     @Test
-    fun needDrawingEach_todayWidget_looksOnlyAtNarrowRows() {
+    fun needDrawingEach_todayWidget_looksAtNarrowRowsAndTheLength() {
         assertFalse(differ(widgetSize(560, 558, 1f), widgetSize(900, 102, 1f), todayWidget = true))
         assertTrue(differ(widgetSize(210, 558, 1f), widgetSize(364, 558, 1f), todayWidget = true))
+    }
+
+    @Test
+    fun needDrawingEach_sizesAroundTheLengthLimit_differWithTheTimeOnTheRight() {
+        val time = TimeSetting(right = true, length = true)
+        val sizes = listOf(widgetSize(250, 558, 1f), widgetSize(364, 558, 1f))
+        // At 250 dp the time stands above the title, at 364 dp at the right: two drawings
+        assertTrue(needDrawingEach(sizes, todayWidget = false, textScale = 1f, time))
+        // With the time on the left, or without the length, one drawing serves both
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting(right = true)))
+        assertFalse(needDrawingEach(sizes, todayWidget = false, textScale = 1f, TimeSetting()))
+        // The today widget likewise: at 250 dp only the start shows, at 364 dp the length too
+        assertTrue(needDrawingEach(sizes, todayWidget = true, textScale = 1f, time))
+        assertFalse(needDrawingEach(sizes, todayWidget = true, textScale = 1f, TimeSetting(right = true)))
     }
 
     @Test
@@ -157,6 +175,44 @@ class WidgetSizeTest {
         val cases = listOf(219 to 1f, 220 to 1f, 220 to 1.29f, 220 to 1.3f)
 
         assertEquals(listOf(false, true, true, false), cases.map { (width, scale) -> timeBeside(width, scale) })
+    }
+
+    @Test
+    fun timeOnRight_withoutRoom_isFalse() {
+        assertFalse(timeOnRight(219, 1f, length = false))
+        assertFalse(timeOnRight(364, 1.3f, length = false))
+        assertFalse(timeOnRight(279, 1f, length = true))
+    }
+
+    @Test
+    fun timeOnRight_withRoom_isTrue() {
+        assertTrue(timeOnRight(220, 1f, length = false))
+        assertTrue(timeOnRight(279, 1f, length = false))
+        assertTrue(timeOnRight(280, 1f, length = true))
+        assertTrue(timeOnRight(364, 1.29f, length = true))
+    }
+
+    @Test
+    fun showsLength_inAOneLineRow_onlyWhereTheTimeHasRoom() {
+        val time = TimeSetting(right = true, length = true)
+        // A full row always shows it
+        assertTrue(showsLength(oneLine = false, widthDp = 220, textScale = 1f, time))
+        // A one-line row under 280 dp keeps only the start, so that the time stays on one line
+        assertFalse(showsLength(oneLine = true, widthDp = 279, textScale = 1f, time))
+        assertTrue(showsLength(oneLine = true, widthDp = 280, textScale = 1f, time))
+        // Without the length on, or the time on the left, there is nothing to show
+        assertFalse(showsLength(oneLine = true, widthDp = 364, textScale = 1f, TimeSetting(right = true)))
+        assertFalse(showsLength(oneLine = false, widthDp = 364, textScale = 1f, TimeSetting(length = true)))
+    }
+
+    @Test
+    fun rightCardHeightDp_atEverySpace_makesARowOf44Dp() {
+        for (space in SPACE.min..SPACE.max step SPACE.step) {
+            val gaps = 2 * gapDp(5f, space)
+            assertEquals("space $space", 44.0, (rightCardHeightDp(gaps) + gaps).toDouble(), 0.01)
+        }
+        // At the start value of 60% the card itself is 38 dp
+        assertEquals(38.0, rightCardHeightDp(2 * gapDp(5f, 60)).toDouble(), 0.01)
     }
 
     @Test

@@ -11,7 +11,7 @@ Each widget has its own settings. Press and hold it, then tap the pencil or gear
 - **Show:** all events, or one label. Every label a calendar on the phone has is listed, also of calendars that are not ticked; one that no ticked calendar has shows "No events for …".
 - **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's. A Google calendar that several of your accounts have is listed once, with its events once.
 - **Look:** the style, the background, and three sliders (the today widget has no date): the space around events (20 to 140%, 60% until you change it), the text size of events (80 to 130%, 100%) and of the date (60 to 130%, 80%). 100% is the style's own size. A row keeps a height of 44 dp at any space.
-- **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
+- **Events:** how many days ahead (1 to 30), the place of the time, which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The place of the time is Left (above the title, or before it in Ticket, Board and the today widget) or Right (at the end of the title's first line). With Right, "Time of an event" is the start, or the start with the length ("14:00 (1h)"), and a switch "Time left" shows the time left of an event that is on instead of the start. The today widget has no days ahead or location.
 
 When a ticked calendar has a label, or a label is on, the top bar has a button with the filter that is on; a tap shows the next label. The button steps through the labels of ticked calendars only, but shows a picked label that only other calendars have.
 
@@ -28,13 +28,15 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 
 The text scale, and the text size in this file's 130%, is the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
 
+With the place of the time on Right, the time stands above the title instead when there is no room for it at the right: in a list under 220 dp wide, under 280 dp with the length, or from 130% text. The today widget keeps the time at the right end of its one line; under 280 dp wide with the length on, only the start shows there, so that the time stays on one line. With the time at the right, a row with a one-line title and no location is 44 dp tall at the start values, with the space around it. With Right the whole row opens the event.
+
 In the top bar a date that does not fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 
 On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size when those sizes need different layouts, and Android picks one. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 
-A second widget with only today's events, one line per event: the time, then the title. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only today's events, one line per event: the time, then the title. With the place of the time on Right, the title comes first and the time stands at the right end of the line. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that is over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
 A new one is 4 x 2 cells. It can be resized down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
 
@@ -54,7 +56,7 @@ Nine styles, picked per widget with a background from 0 to 95%. The background f
 | **Metro** | flat square tiles, today's in cobalt blue, light or dark with the phone's theme |
 | **RSVP** | Synth in the logo's colours: an orange-to-red line, the date's glow, the day lines and the time-left label in orange, a dark navy background |
 
-In Synth, Clean, Classic and RSVP the text stands on the wallpaper: below 65% background it has a dark shadow. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. The refresh button's code stays behind one constant (`SHOW_REFRESH` in `WidgetSize.kt`); the widget list's picture (`calendar_widget_preview.xml`) has none whatever it says, and three `dateRoom` tests in `WidgetSizeTest.kt` expect it hidden. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
+In Synth, Clean, Classic and RSVP the text stands on the wallpaper: below 65% background it has a dark shadow. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. The refresh button's code stays behind one constant (`SHOW_REFRESH` in `WidgetSize.kt`); the widget list's picture (`calendar_widget_preview.xml`) has none whatever it says, and three `dateRoom` tests in `WidgetSizeTest.kt` expect it hidden. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. With the place of the time on Right their time column goes: Ticket keeps a narrow band in the event's colour, Board its lamp. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
 
 Synth, Clean, RSVP and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 

@@ -146,4 +146,18 @@ class ContentTest {
         assertNull(minutes(TimeSetting(automatic = false, left = false)))
         assertEquals(60, minutes(TimeSetting(automatic = true, left = false)))
     }
+
+    @Test
+    fun loadedContent_timeOnTheRight_followsOnlyTheTimeLeftSwitch() {
+        val on = event(3, 1).copy(begin = at("2026-12-22T11:00"), end = at("2026-12-22T13:00"))
+        val data = CalendarData(true, calendars, listOf(on))
+        fun minutes(time: TimeSetting) =
+            (loaded(settings.copy(time = time), data).content as WidgetContent.Events)
+                .agenda.sections.single().events.single().minutesLeft
+
+        assertEquals(60, minutes(TimeSetting(right = true, left = true)))
+        assertNull(minutes(TimeSetting(right = true, left = false)))
+        // Automatic does not turn the time left on with the time on the right
+        assertNull(minutes(TimeSetting(automatic = true, right = true, left = false)))
+    }
 }

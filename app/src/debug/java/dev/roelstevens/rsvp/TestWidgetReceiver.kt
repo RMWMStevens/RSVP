@@ -14,6 +14,8 @@ import java.time.ZoneId
  * no calendar of the phone's owner. All extras are optional:
  * - `style` (a name of [WidgetStyle], such as metro), `background` (0 to 95), `space` (20 to 140), `text` (80 to
  *   130) and `date` (60 to 130), the sliders of the look, are saved for every widget;
+ * - `place` (left or right) and `length` (0 or 1) are the place of the time and whether its length shows, saved
+ *   for every widget like the sliders; any other value fails, as for `events`;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
  *   event colours that are hard to see on a card, ranges: events of several days that start later, or long:
@@ -58,6 +60,14 @@ class TestWidgetReceiver : BroadcastReceiver() {
             else -> throw IllegalArgumentException("Unknown events: $events. See the list above this class")
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
+        val place = intent.getStringExtra("place")
+        if (place != null && place != "left" && place != "right") {
+            throw IllegalArgumentException("Unknown place: $place. See the list above this class")
+        }
+        val length = intent.getIntExtra("length", -1)
+        if (length != -1 && length != 0 && length != 1) {
+            throw IllegalArgumentException("Unknown length: $length. See the list above this class")
+        }
         for (id in CalendarWidgetProvider.placed(context, manager)) {
             val drawStarted = SystemClock.elapsedRealtime()
             val saved = store.settings(id)
@@ -69,7 +79,11 @@ class TestWidgetReceiver : BroadcastReceiver() {
                 intent.getIntExtra("text", saved.look.eventText),
                 intent.getIntExtra("date", saved.look.dateText),
             )
-            store.save(id, saved.copy(look = look))
+            val time = saved.time.copy(
+                right = if (place == null) saved.time.right else place == "right",
+                length = if (length < 0) saved.time.length else length == 1,
+            )
+            store.save(id, saved.copy(look = look, time = time))
             val (widget, loaded) = if (events == null) {
                 loadWidget(store, data, id, now, zone)
             } else {
@@ -158,6 +172,8 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
         timed("Wandelen", blue, at(3, 8, 30), at(3, 10)),
         timed("Muziekles", lilac, at(3, 19), at(3, 20), calendar = 5),
         timed("Kapper", green, at(4, 11), at(4, 12)),
+        // A long title with a location, for the time on the right
+        timed("Cadeau kopen voor het feestje van zaterdag", red, at(1, 14), at(1, 15), location = "Harbour Street 12"),
     )
 
     /** The design's events of today, one on now for 15 more minutes. */

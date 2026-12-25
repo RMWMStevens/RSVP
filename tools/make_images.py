@@ -179,6 +179,14 @@ def ticket_half(left):
     return nine_patch(white(mask), (18 * S, 22 * S), (18 * S, 22 * S), padding=False)
 
 
+def ticket_stub_bare():
+    """The stub without a time: the same band, narrow, so that it leaves the title its room. Only the flat
+    middle stretches: of the 18 dp the corner takes 8 and the notch 5.5."""
+    w, h, r = 18 * S, 40 * S, 8 * S
+    mask = notched((w, h), (0, 0, w + r, h), r, ((w, 0), (w, h)), 5.5 * S)
+    return nine_patch(white(mask), (9 * S, 11 * S), (18 * S, 22 * S), padding=False)
+
+
 def ticket_date():
     """Ticket's plate behind the date, with a notch in the middle of each side."""
     w, h = 64 * S, 48 * S
@@ -203,6 +211,7 @@ if __name__ == '__main__':
         'soft_background.9': soft_background(), 'header_line': header_line(),
         'header_line_logo': header_line(((255, 162, 74), (255, 112, 64), (255, 77, 66))),
         'sunset_edge.9': sunset_edge(), 'sunset_sun': sunset_sun(), 'ticket_stub.9': ticket_half(True),
+        'ticket_stub_bare.9': ticket_stub_bare(),
         'ticket_paper.9': ticket_half(False), 'ticket_date.9': ticket_date(), 'ticket_dot': ticket_dot(),
     }
     for name, image in images.items():

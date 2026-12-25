@@ -1,6 +1,6 @@
 # Settings and labels
 
-Source: the features "Settings in the widget edit screen", "Maintenance pass 2026-12-22 (2)" and "Pixel findings". Only Roel's decisions are here.
+Source: the features "Settings in the widget edit screen", "Maintenance pass 2026-12-22 (2)", "Pixel findings" and "Start time on the right of the card". Only Roel's decisions are here.
 
 ## 1. Where do the settings live?
 
@@ -219,5 +219,52 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 **Alternatives**
 - **A handle to pull it up (chosen).**
 - **The same handle, and the panel see-through while a slider is held.**
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 23. Can the time stand on the right of the card?
+
+**Decision:** yes, as a setting per widget: "Place of the time", Left or Right (Roel, 2026-12-25, from a note line).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** lower cards, so more events fit in the widget. **Undo:** easy: it is a setting.
+
+## 24. What does the time on the right show?
+
+**Decision:** the start, or the start with the length, such as "14:00 (1h)", as a setting (Roel, 2026-12-25, from a note line).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 25. Where does the location go with the time on the right?
+
+**Decision:** under the title, over the full width of the texts, with its own switch as now (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Under the title (chosen):** a card with a location is one line taller.
+- **Behind the title, on the same line:** every card one line, but title and location are cut sooner.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 26. Does the today widget get the setting too?
+
+**Decision:** yes, with its own values: the title first, the time at the right, still one line per event (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **The same setting (chosen).**
+- **Only the first widget:** less to build and test.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 27. What stands on the right while an event is on?
+
+**Decision:** its time left, such as "15 min left", instead of the start and the length, with a switch "Time left" (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **The time left, with a switch (chosen).**
+- **The start and the time left:** less room for the title.
+- **Always only the start.**
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.

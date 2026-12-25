@@ -55,6 +55,9 @@ private const val SHORT_END = 12f
 private const val SHORT_ENDS = 4f
 private const val SHORT_HEIGHT = 38
 
+/** The pill's minimum height with the time on the left; with the time on the right it holds nothing up. */
+private const val PILL_MIN_HEIGHT = 42f
+
 /** A row's event. A row without one opens a day. */
 const val EXTRA_EVENT_ID = "eventId"
 
@@ -542,35 +545,66 @@ private class WidgetPainter(
         val narrow = size.narrow
         // One "Until" for the last day and the end time
         val endOnly = context.getString(R.string.until_day, item.until?.let { "${date(it)}, $end" } ?: end)
-        val shown = rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
+        val right = settings.time.right
+        // In a one-line row the length stays out where the time has no room for it, so that the time keeps
+        // to one line
+        val length = if (showsLength(oneLine, widthDp, textScale, settings.time)) eventLength(
+            event,
+            context.getString(R.string.length_under_an_hour),
+            context.getString(R.string.length_hours),
+            context.getString(R.string.length_hours_minutes),
+            context.getString(R.string.length_days),
+            context.getString(R.string.length_days_hours),
+        ) else null
+        val shown = if (right) {
+            rowTimeRight(item, start, allDay, label, length, settings.time)
+        } else {
+            rowTime(item, time, start, allDay, label, narrow, oneLine, settings.time, endOnly)
+        }
+        // With the time on the right it stands at the end of the title's first line, or above the title
+        // without room. The today widget keeps one line per event, so there it always stands at the end
+        val timeAtRight = right && (oneLine || timeOnRight(widthDp, textScale, settings.time.length))
         val location = event.location.takeIf { showLocation }
         val views = plated?.let {
             val lastDay = item.until?.let { day -> context.getString(R.string.until_day, date(day)) }
-            val column = timeColumn(event, settings.time, allDay, start, end, endOnly, lastDay)
-            val beside = timeBeside(size.widthDp, textScale)
+            // With the time on the right the column holds no time: Ticket keeps a plain band
+            val column = if (right) emptyList() else timeColumn(event, settings.time, allDay, start, end, endOnly, lastDay)
             val row = it.row(
                 PlatedEvent(title, shown, column, location, color, today, first, last),
                 oneLine,
-                beside,
+                right,
+                timeAtRight,
+                timeBeside(size.widthDp, textScale),
                 widthDp,
             )
             row.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
             row
-        } ?: plainRow(title, shown, location, color, today, oneLine)
+        } ?: plainRow(title, shown, location, color, today, oneLine, timeAtRight)
         // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
-        if (oneLine) views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
+        if (oneLine) {
+            views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
+            views.setInt(R.id.time_right, "setMaxWidth", px(size.widthDp * 2 / 5))
+        }
+
+        fun eventIntent() = Intent()
+            .putExtra(EXTRA_EVENT_ID, event.id)
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end)
+
         // A card of one line is under 48 dp tall, so there the whole row takes the event's tap
         val tapped = if (oneLine) R.id.row else R.id.card
         views.setContentDescription(tapped, description)
-        views.setOnClickFillInIntent(
-            tapped,
-            Intent()
-                .putExtra(EXTRA_EVENT_ID, event.id)
-                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.begin)
-                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end),
-        )
-        // The gap around a card is free space: it opens today
-        if (!oneLine) views.setOnClickFillInIntent(R.id.row, Intent())
+        views.setOnClickFillInIntent(tapped, eventIntent())
+        // The gap around a card opens today, or the event too with the time on the right, whose card can be
+        // under 44 dp: the whole row is the target then. The row also keeps the 44 dp target itself, rounded
+        // up to whole pixels: Android cuts margins down to whole pixels, so the card's minimum alone can
+        // leave the row just under 44 dp
+        if (right && !oneLine) {
+            views.setInt(R.id.row, "setMinimumHeight", ceil(44f * context.resources.displayMetrics.density).toInt())
+        } else {
+            views.setInt(R.id.row, "setMinimumHeight", 0)
+        }
+        if (!oneLine) views.setOnClickFillInIntent(R.id.row, if (right) eventIntent() else Intent())
         return views
     }
 
@@ -582,6 +616,7 @@ private class WidgetPainter(
         color: Int,
         today: Boolean,
         oneLine: Boolean,
+        timeAtRight: Boolean,
     ): RemoteViews {
         val narrow = size.narrow
         val views = layout(
@@ -610,10 +645,15 @@ private class WidgetPainter(
             shown.time == null -> filledLabel(shown.label)
             else -> withLabel(shown.time, shown.label)
         }
-        // With Choose and everything off, a row is its title and location
-        views.show(R.id.time, shownTime.isNotEmpty())
-        views.setTextViewText(R.id.time, shownTime)
+        // With Choose and everything off, a row is its title and location. With the time on the right, the
+        // time or the label stands at the end of the title's first line, in `time_right`; a row is drawn over
+        // an earlier one, so both views are set
+        views.show(R.id.time, !timeAtRight && shownTime.isNotEmpty())
+        views.setTextViewText(R.id.time, if (timeAtRight) "" else shownTime)
         views.setTextColor(R.id.time, detailColor(today))
+        views.show(R.id.time_right, timeAtRight && shownTime.isNotEmpty())
+        views.setTextViewText(R.id.time_right, if (timeAtRight) shownTime else "")
+        views.setTextColor(R.id.time_right, detailColor(today))
         views.setTextViewText(R.id.title, title)
         views.setTextColor(R.id.title, TEXT)
         views.show(R.id.location, location != null)
@@ -654,13 +694,19 @@ private class WidgetPainter(
             // The glow's border stands 5 dp inside its image, so the image keeps that far around the card
             views.setViewLayoutMargin(R.id.glow, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
         }
-        val height = cardHeightDp(if (oneLine) SHORT_HEIGHT else CARD_HEIGHT, look.space, 2 * gap)
+        // With the time on the right a full row's card may be lower: the row with its gaps is 44 dp, and the
+        // pill no longer holds the card up
+        val timeRight = settings.time.right
+        val height = if (timeRight && !oneLine) rightCardHeightDp(2 * gap)
+        else cardHeightDp(if (oneLine) SHORT_HEIGHT else CARD_HEIGHT, look.space, 2 * gap)
         views.setInt(R.id.card, "setMinimumHeight", context.px(height))
-        if (oneLine) views.setInt(R.id.time, "setMinimumWidth", context.px(TIME_WIDTH_SP * textScale))
+        if (!oneLine) views.setInt(R.id.pill, "setMinimumHeight", context.px(if (timeRight) 0f else PILL_MIN_HEIGHT))
+        if (oneLine) views.setInt(R.id.time, "setMinimumWidth", context.px(if (timeRight) 0f else TIME_WIDTH_SP * textScale))
 
         val scale = look.eventText / 100f
         views.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, TITLE_SP * scale)
         views.setTextViewTextSize(R.id.time, TypedValue.COMPLEX_UNIT_SP, DETAIL_SP * scale)
+        views.setTextViewTextSize(R.id.time_right, TypedValue.COMPLEX_UNIT_SP, DETAIL_SP * scale)
         // The one-line row has no location: Android skips it there
         views.setTextViewTextSize(R.id.location, TypedValue.COMPLEX_UNIT_SP, DETAIL_SP * scale)
     }

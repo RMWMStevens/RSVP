@@ -83,11 +83,22 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
     low = heightDp > 0 && heightDp < 155 + 45 * textScale,
 )
 
-/** Returns whether widgets of these [sizes] can't all take the same drawing. */
-fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean): Boolean = sizes
-    // The today widget's drawing differs between narrow rows and others. The maximum width of a one-line row's
-    // time also follows the width, but the narrowest width's value works in all
-    .map { if (todayWidget) listOf(it.narrow) else listOf(it.low, it.header, it.narrow, it.twoLists) }
+/**
+ * Returns whether widgets of these [sizes] can't all take the same drawing, with text at [textScale] and
+ * the time set as [time] says.
+ */
+fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean, textScale: Float, time: TimeSetting): Boolean = sizes
+    .map { size ->
+        if (todayWidget) {
+            // One line per event, and whether its time shows the length, follow the width. The maximum width
+            // of a one-line row's time also follows the width, but the narrowest width's value works in all
+            listOf(size.narrow, showsLength(!twoLines(size.widthDp, textScale), size.widthDp, textScale, time))
+        } else {
+            // The time stands at the right of the title's first line only where the list has room for it
+            val listWidth = if (size.twoLists) size.widthDp / 2 else size.widthDp
+            listOf(size.low, size.header, size.narrow, size.twoLists, time.right && timeOnRight(listWidth, textScale, time.length))
+        }
+    }
     .distinct().size > 1
 
 /** The text scale from which one line shows too little. */
@@ -104,6 +115,31 @@ fun twoLines(widthDp: Int, textScale: Float): Boolean = narrow(widthDp) || textS
 
 /** Returns whether a style that can puts the time beside the title: it needs the room one line needs. */
 fun timeBeside(widthDp: Int, textScale: Float): Boolean = !twoLines(widthDp, textScale)
+
+/** The narrowest list that keeps the time on the right when the length shows too. */
+private const val RIGHT_LENGTH_WIDTH_DP = 280
+
+/**
+ * Returns whether the time stands at the right of the title's first line in a list [widthDp] wide: not in a
+ * narrow list, not from large text, and with the length on only from [RIGHT_LENGTH_WIDTH_DP]. Without room the
+ * same text stands above the title instead.
+ */
+fun timeOnRight(widthDp: Int, textScale: Float, length: Boolean): Boolean =
+    !twoLines(widthDp, textScale) && (!length || widthDp >= RIGHT_LENGTH_WIDTH_DP)
+
+/**
+ * Returns whether a row shows the length with the time on the right, as [time] says. A full row always has
+ * room; a one-line row shows it only where the time at the right has room for it, so that the time stays on
+ * one line.
+ */
+fun showsLength(oneLine: Boolean, widthDp: Int, textScale: Float, time: TimeSetting): Boolean =
+    time.right && time.length && (!oneLine || timeOnRight(widthDp, textScale, length = true))
+
+/**
+ * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
+ * together: the row with its gaps is 44 dp, and the whole row takes the event's tap.
+ */
+fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1

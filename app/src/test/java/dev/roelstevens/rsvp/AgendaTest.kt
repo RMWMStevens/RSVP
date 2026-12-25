@@ -622,4 +622,109 @@ class AgendaTest {
         assertEquals("x".repeat(MAX_TEXT - 1) + "…", cut)
         assertTrue(cut.all { !it.isSurrogate() })
     }
+
+    private fun length(event: CalendarEvent) =
+        eventLength(event, "(%1\$dm)", "(%1\$dh)", "(%1\$dh%2\$02dm)", "(%1\$dd)", "(%1\$dd%2\$dh)")
+
+    @Test
+    fun eventLength_underAnHour_showsTheMinutes() {
+        assertEquals("(45m)", length(timed("Walk", "2026-12-22T08:00", "2026-12-22T08:45")))
+    }
+
+    @Test
+    fun eventLength_underADay_showsHoursAndMinutes() {
+        assertEquals("(1h)", length(timed("Call", "2026-12-22T14:00", "2026-12-22T15:00")))
+        assertEquals("(1h30m)", length(timed("Call", "2026-12-22T14:00", "2026-12-22T15:30")))
+        assertEquals("(1h05m)", length(timed("Call", "2026-12-22T14:00", "2026-12-22T15:05")))
+        assertEquals("(10h)", length(timed("Conf", "2026-12-22T07:00", "2026-12-22T17:00")))
+    }
+
+    @Test
+    fun eventLength_fromADay_showsDaysAndHours() {
+        assertEquals("(1d)", length(timed("Trip", "2026-12-22T14:00", "2026-12-23T14:00")))
+        assertEquals("(1d2h)", length(timed("Trip", "2026-12-22T14:00", "2026-12-23T16:00")))
+    }
+
+    @Test
+    fun eventLength_noMinutes_isNone() {
+        assertNull(length(timed("Zero", "2026-12-22T14:00", "2026-12-22T14:00")))
+    }
+
+    @Test
+    fun eventLength_allDay_countsItsDays() {
+        assertNull(length(allDay("Day", "2026-12-22")))
+        assertEquals("(4d)", length(allDay("Trip", "2026-12-22", "2026-12-25")))
+    }
+
+    @Test
+    fun eventLength_overTheClockChange_countsRealMinutes() {
+        // The night of 28 March 2027 has 23 hours: 01:00 to 04:00 is 2 real hours
+        assertEquals("(2h)", length(timed("Night", "2027-03-28T01:00", "2027-03-28T04:00")))
+    }
+
+    private fun rightTime(
+        item: AgendaEvent,
+        setting: TimeSetting = TimeSetting(right = true),
+        label: String? = null,
+        length: String? = null,
+    ) = rowTimeRight(item, "14:00", "All day", label, length, setting)
+
+    @Test
+    fun rowTimeRight_notOn_showsTheStartWithTheLengthWhenOn() {
+        val item = build(timed("Later", "2026-12-22T14:00", "2026-12-22T15:30")).sections.single().events.single()
+
+        assertEquals(RowTime("14:00", null), rightTime(item))
+        assertEquals(RowTime("14:00 (1h30m)", null), rightTime(item, TimeSetting(right = true, length = true), length = "(1h30m)"))
+        // The length stays away while its choice is off
+        assertEquals(RowTime("14:00", null), rightTime(item, length = "(1h30m)"))
+    }
+
+    @Test
+    fun rowTimeRight_allDay_saysAllDayWithItsDaysWhenTheLengthIsOn() {
+        val item = build(allDay("Trip", "2026-12-22", "2026-12-25")).sections.single().events.single()
+
+        assertEquals(RowTime("All day", null), rightTime(item))
+        assertEquals(RowTime("All day (4d)", null), rightTime(item, TimeSetting(right = true, length = true), length = "(4d)"))
+    }
+
+    @Test
+    fun rowTimeRight_allDayOnNow_keepsItsLength() {
+        val item = build(allDay("Trip", "2026-12-22", "2026-12-25")).sections.single().events.single()
+
+        assertEquals(true, item.onNow)
+        assertEquals(
+            RowTime("All day (4d)", null),
+            rightTime(item, TimeSetting(right = true, length = true), label = "Now", length = "(4d)"),
+        )
+    }
+
+    @Test
+    fun rowTimeRight_onNow_showsTheTimeLeftOnlyWhenTheSwitchIsOn() {
+        val item = build(timed("Call", "2026-12-22T11:00", "2026-12-22T12:15")).sections.single().events.single()
+
+        assertEquals(RowTime(null, "15 min left"), rightTime(item, label = "15 min left"))
+        // With the switch off it keeps the start
+        assertEquals(
+            RowTime("14:00", null),
+            rightTime(item, TimeSetting(right = true, left = false), label = "15 min left"),
+        )
+    }
+
+    @Test
+    fun rowTimeRight_onNowWithADayOrMoreLeft_saysAllDay() {
+        val item = build(timed("Trip", "2026-12-21T09:00", "2026-12-23T18:00")).sections.single().events.single()
+
+        assertEquals(RowTime("All day", null), rightTime(item, label = "Now"))
+    }
+
+    @Test
+    fun rowTimeRight_ended_saysEndedAlsoWithoutTheTimeLeft() {
+        val item = build(AgendaOptions(ended = true), timed("Call", "2026-12-22T09:00", "2026-12-22T10:00"))
+            .sections.single().events.single()
+
+        assertEquals(
+            RowTime(null, "Ended"),
+            rightTime(item, TimeSetting(right = true, left = false), label = "Ended"),
+        )
+    }
 }
