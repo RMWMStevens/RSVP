@@ -2,7 +2,9 @@
 <!-- An event on one line, for the today widget: the card of widget_event_body.xml with the label beside the
      title, under the same view IDs. The row takes the tap, as the card is shorter. The app sets the card's
      margins, padding and minimum height from the space setting: the values here are those at 100%, and a row
-     stays 44 dp or more -->
+     stays 44 dp or more.
+     With the time on the left it stands before the title; on the right it stands after it, at the end of the
+     line. The app shows one of the two and sets both, as rows are reused -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <FrameLayout
@@ -73,6 +75,17 @@
                 android:shadowDy="3"
                 android:shadowRadius="8"
                 android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/time_right"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:shadowColor="?attr/widgetShadow"
+                android:shadowDy="3"
+                android:shadowRadius="8"
+                android:textSize="13sp"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </merge>

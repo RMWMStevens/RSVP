@@ -16,6 +16,8 @@ private const val TIME_AUTOMATIC = "timeAutomatic"
 private const val TIME_START = "timeStart"
 private const val TIME_END = "timeEnd"
 private const val TIME_LEFT = "timeLeft"
+private const val TIME_RIGHT = "timeRight"
+private const val TIME_LENGTH = "timeLength"
 private const val LOCATION = "location"
 private const val ENDED = "ended"
 private const val ALL_DAY = "allDay"
@@ -27,12 +29,18 @@ private const val NEXT_LABEL_SET = "nextLabelSet"
 /** The most days after today that a widget can list. */
 const val MAX_DAYS = 30
 
-/** What an event's row shows for its time: Automatic, or only what is switched on. */
+/**
+ * What an event's row shows for its time: Automatic, or only what is switched on. With [right] the time stands
+ * at the right of the title's first line and shows the start, with [length] its length too; [automatic],
+ * [start] and [end] keep their values for when the time goes back to the left.
+ */
 data class TimeSetting(
     val automatic: Boolean = true,
     val start: Boolean = true,
     val end: Boolean = true,
     val left: Boolean = true,
+    val right: Boolean = false,
+    val length: Boolean = false,
 )
 
 /** What one widget shows, apart from its calendar labels. */
@@ -175,6 +183,8 @@ class SettingsStore(private val preferences: SharedPreferences) {
             preferences.getBoolean(prefix + TIME_START, true),
             preferences.getBoolean(prefix + TIME_END, true),
             preferences.getBoolean(prefix + TIME_LEFT, true),
+            preferences.getBoolean(prefix + TIME_RIGHT, false),
+            preferences.getBoolean(prefix + TIME_LENGTH, false),
         ),
         location = preferences.getBoolean(prefix + LOCATION, true),
         ended = preferences.getBoolean(prefix + ENDED, false),
@@ -204,6 +214,8 @@ class SettingsStore(private val preferences: SharedPreferences) {
         if (changed { it.time.start }) editor.putBoolean(prefix + TIME_START, settings.time.start)
         if (changed { it.time.end }) editor.putBoolean(prefix + TIME_END, settings.time.end)
         if (changed { it.time.left }) editor.putBoolean(prefix + TIME_LEFT, settings.time.left)
+        if (changed { it.time.right }) editor.putBoolean(prefix + TIME_RIGHT, settings.time.right)
+        if (changed { it.time.length }) editor.putBoolean(prefix + TIME_LENGTH, settings.time.length)
         if (changed { it.location }) editor.putBoolean(prefix + LOCATION, settings.location)
         if (changed { it.ended }) editor.putBoolean(prefix + ENDED, settings.ended)
         if (changed { it.allDay }) editor.putBoolean(prefix + ALL_DAY, settings.allDay)

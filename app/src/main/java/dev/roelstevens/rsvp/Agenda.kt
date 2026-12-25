@@ -14,6 +14,10 @@ private const val MAX_EVENTS = 100
 
 private const val MINUTE = 60_000L
 
+private const val DAY_MILLIS = 86_400_000L
+
+private const val DAY_MINUTES = 24 * 60
+
 /** The longest time left that is shown: 23h59m. */
 private const val MAX_MINUTES_LEFT = 24 * 60 - 1
 
@@ -128,6 +132,61 @@ fun rowTime(
     // An event on now with 24 hours or more left counts as all day
     item.event.allDay || item.onNow -> RowTime(allDay, null)
     else -> RowTime(start, null)
+}
+
+/**
+ * Returns how long [event] takes, in the short form the right side shows in brackets: "(45m)", "(1h)",
+ * "(1h30m)", or from a day "(1d2h)". Null when none shows: an event of no minutes, or an all-day event of one
+ * day. An all-day event counts its days; a timed event its real minutes from begin to end. [underAnHour],
+ * [hours], [hoursMinutes], [days] and [daysHours] are the formats, each with the number(s) to fill in.
+ */
+fun eventLength(
+    event: CalendarEvent,
+    underAnHour: String,
+    hours: String,
+    hoursMinutes: String,
+    days: String,
+    daysHours: String,
+): String? {
+    if (event.allDay) {
+        val dayCount = (event.end - event.begin) / DAY_MILLIS
+        return if (dayCount > 1) days.format(dayCount) else null
+    }
+    val minutes = (event.end - event.begin) / MINUTE
+    if (minutes <= 0) return null
+    if (minutes < 60) return underAnHour.format(minutes)
+    if (minutes < DAY_MINUTES) {
+        val h = minutes / 60
+        val m = minutes % 60
+        return if (m == 0L) hours.format(h) else hoursMinutes.format(h, m)
+    }
+    val d = minutes / DAY_MINUTES
+    val h = (minutes % DAY_MINUTES) / 60
+    return if (h == 0L) days.format(d) else daysHours.format(d, h)
+}
+
+/**
+ * Returns what a row shows of its time with the time on the right: the start, with [length] its length when
+ * [setting] has it on, or "All day". An event that is on shows its time left in [label] instead, when the
+ * switch is on; with 24 hours or more left it counts as all day. An event that ended today says so in [label].
+ */
+fun rowTimeRight(
+    item: AgendaEvent,
+    start: String,
+    allDay: String,
+    label: String?,
+    length: String?,
+    setting: TimeSetting,
+): RowTime {
+    val withLength = if (setting.length) length?.let { " $it" }.orEmpty() else ""
+    return when {
+        item.ended -> RowTime(null, label)
+        item.event.allDay -> RowTime(allDay + withLength, null)
+        item.onNow && setting.left && item.minutesLeft != null -> RowTime(null, label)
+        // An event on now with 24 hours or more left counts as all day
+        item.onNow && setting.left -> RowTime(allDay, null)
+        else -> RowTime(start + withLength, null)
+    }
 }
 
 /**

@@ -160,6 +160,31 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun timeOnRight_withoutRoom_isFalse() {
+        assertFalse(timeOnRight(219, 1f, length = false))
+        assertFalse(timeOnRight(364, 1.3f, length = false))
+        assertFalse(timeOnRight(279, 1f, length = true))
+    }
+
+    @Test
+    fun timeOnRight_withRoom_isTrue() {
+        assertTrue(timeOnRight(220, 1f, length = false))
+        assertTrue(timeOnRight(279, 1f, length = false))
+        assertTrue(timeOnRight(280, 1f, length = true))
+        assertTrue(timeOnRight(364, 1.29f, length = true))
+    }
+
+    @Test
+    fun rightCardHeightDp_atEverySpace_makesARowOf44Dp() {
+        for (space in SPACE.min..SPACE.max step SPACE.step) {
+            val gaps = 2 * gapDp(5f, space)
+            assertEquals("space $space", 44.0, (rightCardHeightDp(gaps) + gaps).toDouble(), 0.01)
+        }
+        // At the start value of 60% the card itself is 38 dp
+        assertEquals(38.0, rightCardHeightDp(2 * gapDp(5f, 60)).toDouble(), 0.01)
+    }
+
+    @Test
     fun dateRoom_withMoreBesideTheDate_isThatMuchLess() {
         assertEquals(listOf(171, 91, 41), listOf(dateRoom(200, 0), dateRoom(200, 0, 109), dateRoom(200, 50, 109)))
     }

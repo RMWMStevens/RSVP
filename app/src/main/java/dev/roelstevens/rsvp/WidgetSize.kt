@@ -105,5 +105,22 @@ fun twoLines(widthDp: Int, textScale: Float): Boolean = narrow(widthDp) || textS
 /** Returns whether a style that can puts the time beside the title: it needs the room one line needs. */
 fun timeBeside(widthDp: Int, textScale: Float): Boolean = !twoLines(widthDp, textScale)
 
+/** The narrowest list that keeps the time on the right when the length shows too. */
+private const val RIGHT_LENGTH_WIDTH_DP = 280
+
+/**
+ * Returns whether the time stands at the right of the title's first line in a list [widthDp] wide: not in a
+ * narrow list, not from large text, and with the length on only from [RIGHT_LENGTH_WIDTH_DP]. Without room the
+ * same text stands above the title instead.
+ */
+fun timeOnRight(widthDp: Int, textScale: Float, length: Boolean): Boolean =
+    !narrow(widthDp) && textScale < LARGE_TEXT && (!length || widthDp >= RIGHT_LENGTH_WIDTH_DP)
+
+/**
+ * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
+ * together: the row with its gaps is 44 dp, and the whole row takes the event's tap.
+ */
+fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
+
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1

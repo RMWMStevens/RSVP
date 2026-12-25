@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An event of a style with plates: the bar in the event's colour, the time column and the texts on a card.
      Ticket has no bar: its time column is the stub in the event's colour, and its texts are on the paper.
-     The app sets the sizes and the images of the style. Left to right in every language: a ticket's notches
-     are drawn for one side -->
+     With the time on the right the column holds no time (Ticket keeps a plain band) and the time stands at the
+     end of the title's first line, or above the title without room. The app sets the sizes and the images of
+     the style. Left to right in every language: a ticket's notches are drawn for one side -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <FrameLayout
@@ -91,7 +92,10 @@
                     android:layout_gravity="center_vertical"
                     android:orientation="vertical">
 
-                    <!-- The labels are views of their own, so that their colours follow the phone's theme -->
+                    <!-- The labels are views of their own, so that their colours follow the phone's theme.
+                         With the time on the left, time and label stand above the title; on the right they stand
+                         at the end of the title's first line, in `first_line`. The app shows one of the two
+                         places and sets both, as rows are reused -->
                     <LinearLayout
                         android:id="@+id/time_line"
                         android:layout_width="match_parent"
@@ -124,12 +128,38 @@
                         android:textSize="12sp"
                         android:visibility="gone" />
 
-                    <TextView
-                        android:id="@+id/title"
+                    <LinearLayout
+                        android:id="@+id/first_line"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hyphenationFrequency="?attr/widgetHyphenation"
-                        android:textSize="16sp" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hyphenationFrequency="?attr/widgetHyphenation"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/time_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/label_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/white"
+                            android:paddingStart="3dp"
+                            android:paddingEnd="3dp"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/location"

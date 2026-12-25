@@ -134,4 +134,40 @@ class SettingsStoreTest {
         preferences.edit().remove("style").apply()
         assertEquals(WidgetStyle.SYNTH, store.settings(saved.size).look.style)
     }
+
+    @Test
+    fun settings_aWidgetSavedWithoutTheTimePlace_startsLeftAndStart() {
+        preferences.edit().putInt("widget.1.labelSet", 1).apply()
+
+        val time = store.settings(1).time
+
+        assertEquals(TimeSetting(), time)
+        assertFalse(time.right)
+        assertFalse(time.length)
+    }
+
+    @Test
+    fun save_theTimePlaceAndLength_comeBackForThatWidgetAndStartANewOne() {
+        store.settings(1)
+        store.settings(2)
+
+        change(1) { copy(time = time.copy(right = true, length = true)) }
+
+        assertEquals(TimeSetting(right = true, length = true), store.settings(1).time)
+        assertEquals(TimeSetting(), store.settings(2).time)
+        assertEquals(TimeSetting(right = true, length = true), store.settings(3).time)
+    }
+
+    @Test
+    fun save_backToTheLeft_keepsTheEarlierChoice() {
+        change(1) { copy(time = TimeSetting(automatic = false, start = true, end = false, left = false)) }
+        change(1) { copy(time = time.copy(right = true, length = true)) }
+
+        change(1) { copy(time = time.copy(right = false)) }
+
+        assertEquals(
+            TimeSetting(automatic = false, start = true, end = false, left = false, length = true),
+            store.settings(1).time,
+        )
+    }
 }

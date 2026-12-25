@@ -32,6 +32,12 @@
     <string name="now">Now</string>
     <string name="minutes_left">%1$d min left</string>
     <string name="hours_left">%1$dh%2$02dm left</string>
+    <!-- How long an event takes, on the right of the title: in brackets, from a day in days and hours -->
+    <string name="length_under_an_hour">(%1$dm)</string>
+    <string name="length_hours">(%1$dh)</string>
+    <string name="length_hours_minutes">(%1$dh%2$02dm)</string>
+    <string name="length_days">(%1$dd)</string>
+    <string name="length_days_hours">(%1$dd%2$dh)</string>
     <string name="refresh">Refresh</string>
     <string name="no_title">(No title)</string>
 
@@ -164,6 +170,11 @@
         <item quantity="other">Shows events up to %1$s: %2$d events.</item>
     </plurals>
     <string name="time_of_event">Time of an event</string>
+    <string name="place_of_time">Place of the time</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="start">Start</string>
+    <string name="start_length">Start (length)</string>
     <string name="automatic">Automatic</string>
     <string name="choose">Choose</string>
     <string name="start_time">Start time</string>
@@ -173,6 +184,12 @@
     <string name="time_choose">Pick what an event shows.</string>
     <string name="time_changes">Rows show the times you picked.</string>
     <string name="no_times">Rows show no times.</string>
+    <string name="time_place_left">The time stands above the title.</string>
+    <string name="time_place_right">The time stands at the right of the title.</string>
+    <string name="time_shows_start">Rows show the start time.</string>
+    <string name="time_shows_length">Rows show the start time and how long an event takes.</string>
+    <string name="time_left_shows">An event that is on shows its time left.</string>
+    <string name="time_left_keeps">An event that is on keeps its start time.</string>
     <string name="location_switch">Location under the title</string>
     <string name="location_on">The location is under the title.</string>
     <string name="location_off">No locations.</string>
