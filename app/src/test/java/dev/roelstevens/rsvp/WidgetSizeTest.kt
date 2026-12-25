@@ -42,8 +42,8 @@ class WidgetSizeTest {
 
     @Test
     fun gapDp_atTheLeastSpace_keepsAStylesGapAPixel() {
-        // Material's cards of a day are 1.5 dp apart
-        assertEquals(0.5f, gapDp(1.5f, SPACE.min))
+        // A Material card has 1.5 dp above and below it within a day
+        assertEquals(1f, gapDp(1.5f, SPACE.min))
         assertEquals(1f, gapDp(5f, SPACE.min))
         assertEquals(0f, gapDp(0f, SPACE.min))
     }
