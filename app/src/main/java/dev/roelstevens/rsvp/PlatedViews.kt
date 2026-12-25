@@ -311,11 +311,14 @@ class PlatedViews(
         views.show(R.id.column, plates.stub || column)
         views.show(R.id.column_start, column)
         views.show(R.id.column_end, column && event.column.size > 1)
-        views.setInt(R.id.column, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
+        // A stub without a time is a plain band, with its own narrower image
+        views.setInt(
+            R.id.column, "setBackgroundResource",
+            if (plates.stub) if (column) R.drawable.ticket_stub else R.drawable.ticket_stub_bare else 0,
+        )
         if (plates.stub) {
             views.setColorStateList(R.id.column, "setBackgroundTintList", ColorStateList.valueOf(event.color))
         }
-        // A stub without a time is a plain band
         val side = if (plates.stub && column) STUB_SIDE else 0f
         val ends = if (plates.stub) paddingDp(6f, look.space) else if (column) padding.top else 0f
         views.setViewPadding(R.id.column, px(side), px(ends), px(side), px(ends))
@@ -402,7 +405,10 @@ class PlatedViews(
         label(views, R.id.label, before.label.takeIf { !plates.stub }, event.today, after = time.isNotEmpty())
         views.show(R.id.time, plates.stub || time.isNotEmpty())
         views.setTextViewText(R.id.time, styled(time, plates.textFont))
-        views.setInt(R.id.time, "setBackgroundResource", if (plates.stub) R.drawable.ticket_stub else 0)
+        views.setInt(
+            R.id.time, "setBackgroundResource",
+            if (plates.stub) if (time.isNotEmpty()) R.drawable.ticket_stub else R.drawable.ticket_stub_bare else 0,
+        )
         if (plates.stub) {
             views.setColorStateList(R.id.time, "setBackgroundTintList", ColorStateList.valueOf(event.color))
             views.setTextColor(R.id.time, onColor(event.color))
@@ -490,9 +496,12 @@ class PlatedViews(
         /** A widget narrower than this has less room around the parts of its top bar. */
         const val TIGHT_BAR_BELOW_DP = 260
 
-        /** A ticket's stub in dp: its width with a time and as a plain band, and the room beside the time. */
+        /**
+         * A ticket's stub in dp: its width with a time, as a plain band (its image's own width), and the room
+         * beside the time.
+         */
         const val STUB_WIDTH = 66f
-        const val BARE_STUB_WIDTH = 16f
+        const val BARE_STUB_WIDTH = 18f
         const val STUB_SIDE = 10f
     }
 }
