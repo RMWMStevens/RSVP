@@ -131,8 +131,7 @@ class MainActivity : Activity() {
         )
         // The (i) and its text belong to the to-do state only. The (i) makes the title row 44 dp high,
         // so the number centres over that row while the step is to do
-        keepInfo.button.visibility = if (kept) View.GONE else View.VISIBLE
-        if (kept) keepInfo.close()
+        keepInfo.show(!kept)
         val marker = findViewById<TextView>(R.id.step_keep_marker)
         marker.layoutParams = marker.layoutParams.apply { height = if (kept) WRAP_CONTENT else dp(44) }
         marker.gravity = if (kept) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START

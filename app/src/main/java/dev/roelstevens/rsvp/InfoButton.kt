@@ -59,8 +59,11 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         setOpen(false)
     }
 
-    /** Closes the text, as a screen starts and when the (i) itself hides. */
-    fun close() = setOpen(false)
+    /** Shows or hides the (i). Hidden, its text closes too. */
+    fun show(shown: Boolean) {
+        button.visibility = if (shown) View.VISIBLE else View.GONE
+        if (!shown) setOpen(false)
+    }
 
     private fun setOpen(now: Boolean) {
         open = now

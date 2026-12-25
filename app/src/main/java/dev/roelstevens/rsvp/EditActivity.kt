@@ -814,8 +814,7 @@ class EditActivity : Activity() {
             // The choices under "Time of an event" follow the place; its (i) has meaning only on Left
             leftPart.visibility = if (index == 1) View.GONE else View.VISIBLE
             rightPart.visibility = if (index == 1) View.VISIBLE else View.GONE
-            timeInfo.button.visibility = if (index == 1) View.GONE else View.VISIBLE
-            if (index == 1) timeInfo.close()
+            timeInfo.show(index != 1)
         }
         body.addView(places)
 
@@ -874,7 +873,7 @@ class EditActivity : Activity() {
         }
         leftPart.visibility = if (time.right) View.GONE else View.VISIBLE
         rightPart.visibility = if (time.right) View.VISIBLE else View.GONE
-        timeInfo.button.visibility = if (time.right) View.GONE else View.VISIBLE
+        timeInfo.show(!time.right)
         body.addView(leftPart)
         body.addView(rightPart)
 
