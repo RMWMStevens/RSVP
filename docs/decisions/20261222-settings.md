@@ -268,3 +268,13 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 - **Always only the start.**
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 28. Which settings get an (i)?
+
+**Decision:** Show, Background and Time of an event (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **These three (chosen).**
+- **Also the space and text sizes:** not advised, not picked: you see what a slider does while you move it.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

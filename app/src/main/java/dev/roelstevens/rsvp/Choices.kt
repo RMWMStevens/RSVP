@@ -2,6 +2,7 @@ package dev.roelstevens.rsvp
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.widget.RadioButton
 
@@ -13,6 +14,13 @@ fun Context.colour(attribute: Int): Int = obtainStyledAttributes(intArrayOf(attr
     val color = it.getColor(0, 0)
     it.recycle()
     color
+}
+
+/** Returns the drawable of a theme attribute, such as the ripple behind a button. */
+fun Context.selectable(attribute: Int): Drawable = obtainStyledAttributes(intArrayOf(attribute)).let {
+    val drawable = requireNotNull(it.getDrawable(0))
+    it.recycle()
+    drawable
 }
 
 /** A colour list that takes [on] in [state] and [off] otherwise. */

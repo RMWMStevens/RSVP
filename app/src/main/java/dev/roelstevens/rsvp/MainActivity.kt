@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -39,6 +41,9 @@ class MainActivity : Activity() {
     /** Whether the screen wears the logo's colours, as chosen below the steps. */
     private var logoed = false
 
+    /** The (i) of step 2, hidden once the step is done. */
+    private lateinit var keepInfo: InfoButton
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super: the theme sets the screen's colours, and the choice is read once here
         logoed = store.rsvpColours
@@ -63,6 +68,25 @@ class MainActivity : Activity() {
         }
         findViewById<FlowLayout>(R.id.widget_buttons).gap = px(10f)
 
+        // The (i) of step 2 and of the credits: the button after its title, the box under the short line
+        keepInfo = InfoButton(this, getString(R.string.more_about_keeping_access), getString(R.string.step_keep_more))
+        findViewById<FlowLayout>(R.id.step_keep_title_row).apply {
+            gap = dp(2)
+            addView(keepInfo.button)
+        }
+        val keepColumn = findViewById<LinearLayout>(R.id.step_keep_column)
+        keepColumn.addView(keepInfo.box, keepColumn.indexOfChild(findViewById(R.id.step_keep_body)) + 1, boxParams())
+        val creditsInfo = InfoButton(
+            this, getString(R.string.more_about_why_rsvp_exists),
+            getString(R.string.credit_more), getString(R.string.credit_author),
+        )
+        findViewById<FlowLayout>(R.id.credits_title_row).apply {
+            gap = dp(2)
+            addView(creditsInfo.button)
+        }
+        val column = findViewById<LinearLayout>(R.id.app_column)
+        column.addView(creditsInfo.box, column.indexOfChild(findViewById(R.id.credits_line)) + 1, boxParams())
+
         findViewById<View>(R.id.allow_access).setOnClickListener { access.ask() }
         findViewById<View>(R.id.open_app_info).setOnClickListener {
             // Android's docs ask for startActivityForResult here. The result is not used: onResume reads
@@ -83,6 +107,9 @@ class MainActivity : Activity() {
         if (logoed) styleLogoed()
     }
 
+    /** The layout params of an (i) box on this screen: full width, with the room the mockup gives it. */
+    private fun boxParams() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) }
+
     override fun onResume() {
         super.onResume()
         showSteps()
@@ -94,14 +121,21 @@ class MainActivity : Activity() {
             hasCalendarAccess(this), 1,
             R.string.step_access_todo, R.string.step_access_done,
             R.id.step_access_marker, R.id.step_access_title,
-            R.id.step_access_row, R.id.step_access_body, R.id.allow_access,
+            R.id.step_access_row, R.id.allow_access,
         )
+        val kept = packageManager.isAutoRevokeWhitelisted()
         step(
-            packageManager.isAutoRevokeWhitelisted(), 2,
+            kept, 2,
             R.string.step_keep_todo, R.string.step_keep_done,
             R.id.step_keep_marker, R.id.step_keep_title,
             R.id.step_keep_row, R.id.step_keep_body, R.id.open_app_info,
         )
+        // The (i) and its text belong to the to-do state only. The (i) makes the title row 44 dp high,
+        // so the number centres over that row while the step is to do
+        keepInfo.show(!kept)
+        val marker = findViewById<TextView>(R.id.step_keep_marker)
+        marker.layoutParams = marker.layoutParams.apply { height = if (kept) WRAP_CONTENT else dp(44) }
+        marker.gravity = if (kept) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START
         step(
             CalendarWidgetProvider.placed(this, widgets).isNotEmpty(), 3,
             R.string.step_widget_todo, R.string.step_widget_done,
@@ -114,7 +148,8 @@ class MainActivity : Activity() {
     /**
      * Step 4: pick the calendars. Done when every placed widget has a ticked calendar that still exists on
      * the phone. The button opens the settings of the first widget without one, and is hidden without a
-     * widget. While the step is to do it carries the instruction; done, the line at the bottom shows again.
+     * widget. The body tells what a widget shows while the step is to do, and how to change a widget once
+     * it is done.
      */
     private fun showCalendarsStep() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
@@ -128,7 +163,10 @@ class MainActivity : Activity() {
             done, 4,
             R.string.pick_calendars, R.string.step_calendars_done,
             R.id.step_calendars_marker, R.id.step_calendars_title,
-            R.id.step_calendars_row, R.id.step_calendars_body,
+            R.id.step_calendars_row,
+        )
+        findViewById<TextView>(R.id.step_calendars_body).setText(
+            if (done) R.string.step_calendars_done_body else R.string.step_calendars_body,
         )
         val button = findViewById<View>(R.id.pick_calendars)
         button.visibility = if (first == null) View.GONE else View.VISIBLE
@@ -138,7 +176,6 @@ class MainActivity : Activity() {
                 Intent(this, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             )
         }
-        findViewById<View>(R.id.hold_widget).visibility = if (done) View.VISIBLE else View.GONE
     }
 
     /**

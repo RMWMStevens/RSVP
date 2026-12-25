@@ -179,3 +179,13 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 - **Keep their column at the left, on one line:** the ticket keeps its stub with the time, but "Right" then does not mean right in these two.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 17. Where does a longer explanation in the app go?
+
+**Decision:** one short line stays in sight, the rest opens under it with an (i) right after the title it explains (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **Like the pictures (chosen):** the (i) after its title, and a test stops new texts over 80 characters in sight.
+- **The (i) at the right edge:** all in one column, but further from its title and next to a slider's value.
+
+**Why:** his rule that text on screen stays short. **Undo:** easy.

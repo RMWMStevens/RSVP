@@ -31,6 +31,8 @@ Source: the feature "Credit the widget RSVP is based on". Only Roel's decisions 
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
 
+**Replaced by** [record 6](#6-how-much-of-the-credits-stays-in-sight) (2026-12-25): one text and both buttons stay in sight, the reason and his name go behind an (i).
+
 ## 4. How is the reason worded?
 
 **Decision:** "no longer seems to be updated", and "written from scratch and has none of its code" stays in (Roel, 2026-12-23, from the autopilot question).
@@ -53,3 +55,16 @@ Source: the feature "Credit the widget RSVP is based on". Only Roel's decisions 
 - **Support through Super Agenda,** the one he still updates.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 6. How much of the credits stays in sight?
+
+**Decision:** one text and both buttons in sight, the reason for the rebuild and his name behind the (i) (Roel, 2026-12-25, from the autopilot question). **Replaces** [record 3](#3-how-much-does-the-apps-text-say).
+
+**Alternatives**
+- **That (chosen).**
+- **Only a closed "Credits" row:** the shortest, but someone who never taps does not see whose widget it is based on.
+- **The full text:** the longest text in the app.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+The text no longer names Super Agenda ([record 5](#5-which-of-his-apps-does-rsvp-link-to)); its button does.

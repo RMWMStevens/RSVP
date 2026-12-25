@@ -29,3 +29,13 @@ Source: the features "Setup step for Pause app activity if unused" and "Pixel fi
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** his home screen is locked; he held the widget and tapped the pen, and neither the widget nor the app said how. **Undo:** easy: remove the step and the text.
+
+## 4. Where does the app say how to change a widget?
+
+**Decision:** in sight in step 4, once it is done (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **In sight in step 4, once done (chosen).**
+- **Behind an (i) in step 4:** less text, but easy to miss again.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

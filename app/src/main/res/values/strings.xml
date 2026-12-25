@@ -60,19 +60,20 @@
     <string name="step_access_done">Calendar access allowed</string>
     <string name="step_keep_todo">Keep calendar access</string>
     <string name="step_keep_done">Calendar access is kept</string>
-    <string name="step_keep_body">Android can take it away when you don’t use RSVP for months. In App info, turn off the switch under “Unused app settings”.</string>
+    <string name="step_keep_body">Turn off the switch under “Unused app settings”.</string>
+    <string name="step_keep_more">Android can take calendar access away when you don’t use RSVP for months. With the switch off, RSVP keeps it.</string>
     <string name="open_app_info">Open App info</string>
     <string name="step_widget_todo">Add a widget</string>
     <string name="step_widget_done">Widget added</string>
     <string name="step_calendars_done">Calendars picked</string>
-    <string name="step_calendars_body">A widget shows only the calendars you tick. Later: press and hold the widget, then tap the pencil or gear.</string>
+    <string name="step_calendars_body">A widget shows only the calendars you tick.</string>
+    <string name="step_calendars_done_body">To change a widget: press and hold it, then tap the pencil or gear.</string>
     <string name="pick_calendars_button">Pick calendars</string>
     <string name="ticked" translatable="false">✓</string>
     <string name="step_number" translatable="false">%1$d</string>
     <string name="calendars">Calendars</string>
-    <string name="not_synced">%1$s\nNot synced on this phone</string>
+    <string name="not_synced">Not synced on this phone</string>
     <string name="ended">Ended</string>
-    <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
 
     <!-- The choice of the app's colours, below the steps on the app screen -->
     <string name="colours_of_the_app">Colours of the app</string>
@@ -81,13 +82,22 @@
 
     <!-- The credits at the bottom of the app screen -->
     <string name="credits">Credits</string>
-    <string name="credit_based">RSVP is based on the calendar widget by Francisco Franco. I used it for years.</string>
-    <string name="credit_reason">I really appreciate his work. I only rebuilt the widget because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
-    <string name="credit_support">Do you like RSVP? Then please support Francisco: buy his widget, or try his new one, Super Agenda.</string>
+    <string name="credit_based">Based on Francisco Franco’s calendar widget. Like RSVP? Please support him.</string>
+    <string name="credit_more">I used his widget for years and really appreciate his work. I only rebuilt it because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
     <string name="credit_author" translatable="false">Roel Stevens</string>
     <string name="see_original_widget">See his widget on Google Play</string>
     <string name="see_super_agenda">See Super Agenda on Google Play</string>
     <string name="no_app_for_link">No app found to open Google Play</string>
+
+    <!-- The (i) buttons: what TalkBack calls them, and whether their text is open or closed -->
+    <string name="more_about">More about %1$s</string>
+    <string name="more_about_keeping_access">keeping calendar access</string>
+    <string name="more_about_why_rsvp_exists">why RSVP exists</string>
+    <string name="more_about_the_background">the background</string>
+    <string name="more_about_the_time">the time of an event</string>
+    <string name="more_about_labels">labels</string>
+    <string name="info_open">Open</string>
+    <string name="info_closed">Closed</string>
 
     <!-- The filter by label: the button in the widget's top bar, and the first heading without a top bar -->
     <string name="all">all</string>
@@ -104,6 +114,7 @@
     <string name="panel_shorter">Make the panel shorter</string>
     <string name="done">Done</string>
     <string name="show">Show</string>
+    <string name="show_more">“all” shows every calendar you ticked. A label shows only the calendars that have it. You set labels under Calendars.</string>
     <string name="chosen">✓ %1$s</string>
     <string name="tab_look">Look</string>
     <string name="tab_events">Events</string>
@@ -128,7 +139,8 @@
     <string name="two_lines">%1$s\n%2$s</string>
     <string name="minus" translatable="false">−</string>
     <string name="plus" translatable="false">+</string>
-    <string name="label_rule">At most 8 characters. No tick: it shows only under all.</string>
+    <string name="label_rule">At most 8 characters</string>
+    <string name="label_rule_more">A calendar without a label shows only under “all”.</string>
     <string name="label_refused">Type 1 to 8 characters, not “all”</string>
     <string name="shows_under">%1$s shows under %2$s.</string>
     <string name="shows_only_all">%1$s shows only under all.</string>
@@ -163,6 +175,7 @@
     <string name="size_now">%1$s %2$d%%.</string>
     <string name="background_light">Background %1$d%%: light wallpapers need 65%%.</string>
     <string name="background_readable">Background %1$d%%: readable on every wallpaper.</string>
+    <string name="background_more">On a light wallpaper the text needs 65% or more in Synth, Clean, Classic and RSVP.</string>
 
     <string name="days_ahead">Days ahead</string>
     <plurals name="days">
@@ -188,6 +201,7 @@
     <string name="time_left">Time left</string>
     <string name="time_automatic">Shows the times that fit the widget.</string>
     <string name="time_choose">Pick what an event shows.</string>
+    <string name="time_more">Automatic shows the times that fit the widget. With Choose you pick them yourself.</string>
     <string name="time_changes">Rows show the times you picked.</string>
     <string name="no_times">Rows show no times.</string>
     <string name="time_place_left">The time stands above or before the title.</string>
