@@ -30,6 +30,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -87,7 +88,7 @@ class EditActivity : Activity() {
     private var dragging = false
 
     private lateinit var panel: LinearLayout
-    private lateinit var handle: FrameLayout
+    private lateinit var handle: ImageButton
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
     private lateinit var result: View
@@ -258,16 +259,16 @@ class EditActivity : Activity() {
      * The handle that pulls the panel up and lets it down again: a short line in a 44 dp touch area. A tap
      * toggles, a drag follows the finger and snaps to low or pulled up when it is let go.
      */
-    private fun panelHandle(): FrameLayout {
-        val line = View(this).apply {
-            background = GradientDrawable().apply {
+    private fun panelHandle(): ImageButton {
+        return ImageButton(this).apply {
+            // The line is the image, at its own size; the button gives TalkBack the role
+            scaleType = ImageView.ScaleType.CENTER
+            setImageDrawable(GradientDrawable().apply {
                 cornerRadius = dp(2).toFloat()
                 setColor(getColor(R.color.edit_text_soft))
-            }
-        }
-        return FrameLayout(this).apply {
-            isClickable = true
-            addView(line, FrameLayout.LayoutParams(dp(40), dp(4), Gravity.CENTER))
+                setSize(dp(40), dp(4))
+            })
+            background = null
             setOnClickListener {
                 tall = !tall
                 placePanel()
