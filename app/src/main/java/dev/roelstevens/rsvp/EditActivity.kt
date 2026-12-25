@@ -157,9 +157,11 @@ class EditActivity : Activity() {
         showRow = choiceRow()
         fixed.addView(showRow)
         // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
-        // content description, the trick `widget_body.xml` has for the date
+        // content description, the trick `widget_body.xml` has for the date. IMPORTANT_FOR_ACCESSIBILITY_YES,
+        // because AUTO sends a subtree event instead of a content-description event on the first change
         result = View(this).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             layoutParams = LinearLayout.LayoutParams(dp(1), dp(1))
         }
         fixed.addView(result)
@@ -289,6 +291,9 @@ class EditActivity : Activity() {
     private fun say(message: String, changed: List<Int> = listOf(widgetId)) {
         CalendarWidgetProvider.drawSoon(this, changed)
         showChoices()
+        // Null first: setContentDescription sends no event when the text equals the old one, so a repeated
+        // message would stay silent
+        result.contentDescription = null
         result.contentDescription = message
     }
 
