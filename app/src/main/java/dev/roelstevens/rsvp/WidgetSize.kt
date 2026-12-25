@@ -114,7 +114,7 @@ private const val RIGHT_LENGTH_WIDTH_DP = 280
  * same text stands above the title instead.
  */
 fun timeOnRight(widthDp: Int, textScale: Float, length: Boolean): Boolean =
-    !narrow(widthDp) && textScale < LARGE_TEXT && (!length || widthDp >= RIGHT_LENGTH_WIDTH_DP)
+    !twoLines(widthDp, textScale) && (!length || widthDp >= RIGHT_LENGTH_WIDTH_DP)
 
 /**
  * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
