@@ -40,7 +40,7 @@ def contrast(a, b):
 def check(image, name, box, needed):
     global failures
     im = Image.open(f'{FOLDER}/{image}').convert('RGB')
-    pixels = sorted(im.crop(box).getdata(), key=luminance)
+    pixels = sorted(im.crop(box).get_flattened_data(), key=luminance)
     # The darkest and lightest twentieths: the cores of the text and the background
     n = max(1, len(pixels) // 20)
     dark = tuple(sum(c[i] for c in pixels[:n]) // n for i in range(3))
