@@ -286,8 +286,9 @@ class EditActivity : Activity() {
         panel.removeView(handle)
         val params = LinearLayout.LayoutParams(dp(96), dp(44))
         params.gravity = Gravity.CENTER_HORIZONTAL
-        // As the mockup, the handle overlaps the next view by 14 dp, so the panel keeps its room. That view
-        // takes no touch outside its own buttons, so the whole 44 dp stays grabbable
+        // Overlaps the next view by 14 dp, as in the mockup, so it costs 30 dp of the panel. At the bottom
+        // that view is the top bar, with no button in the middle; at the top the handle lies over the list
+        // and takes the touch
         if (atTop) {
             params.topMargin = -dp(14)
             panel.addView(handle, params)
