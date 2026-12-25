@@ -176,11 +176,7 @@ class EditActivity : Activity() {
         panel.addView(topBar())
         val fixed = column()
         val showInfo = InfoButton(this, getString(R.string.show), getString(R.string.show_more))
-        fixed.addView(FlowLayout(this).apply {
-            gap = dp(2)
-            addView(heading(getString(R.string.show), 16f))
-            addView(showInfo.button)
-        })
+        fixed.addView(infoRow(heading(getString(R.string.show), 16f), showInfo))
         fixed.addView(showInfo.box, panelBoxParams())
         showRow = choiceRow()
         fixed.addView(showRow)
@@ -580,11 +576,7 @@ class EditActivity : Activity() {
         line.addView(textButton(getString(R.string.add)) { add() })
         content.addView(line)
         val ruleInfo = InfoButton(this, getString(R.string.more_about_labels), getString(R.string.label_rule_more))
-        content.addView(FlowLayout(this).apply {
-            gap = dp(2)
-            addView(softText(getString(R.string.label_rule)))
-            addView(ruleInfo.button)
-        })
+        content.addView(infoRow(softText(getString(R.string.label_rule)), ruleInfo))
         content.addView(ruleInfo.box, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             topMargin = dp(12)
         })
@@ -819,11 +811,7 @@ class EditActivity : Activity() {
         body.addView(places)
 
         timeInfo = InfoButton(this, getString(R.string.more_about_the_time), getString(R.string.time_more))
-        body.addView(FlowLayout(this).apply {
-            gap = dp(2)
-            addView(heading(getString(R.string.time_of_event), 16f))
-            addView(timeInfo.button)
-        })
+        body.addView(infoRow(heading(getString(R.string.time_of_event), 16f), timeInfo))
         body.addView(timeInfo.box, panelBoxParams())
         run {
             // The Left part: Automatic or Choose, and the switches that Choose shows
@@ -942,6 +930,13 @@ class EditActivity : Activity() {
     // Views
 
     private fun choiceRow() = FlowLayout(this).also { it.gap = dp(8) }
+
+    /** The title row of an (i): the title, then the (i) right after it, wrapping below it when they do not fit. */
+    private fun infoRow(title: View, info: InfoButton) = FlowLayout(this).apply {
+        gap = dp(2)
+        addView(title)
+        addView(info.button)
+    }
 
     private fun switch(title: Int, on: Boolean, change: (Boolean) -> Unit) = Switch(this).apply {
         setText(title)
