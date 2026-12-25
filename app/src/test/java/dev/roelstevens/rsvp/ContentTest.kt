@@ -90,6 +90,26 @@ class ContentTest {
     }
 
     @Test
+    fun loadedContent_labelOfAnUntickedCalendarOnly_saysNoEventsForIt() {
+        // Only calendar 2 has the label "work", and it is not ticked
+        val result = loaded(WidgetSettings(calendars = setOf(1), show = "work"))
+
+        assertEquals(WidgetContent.Message(Reason.NO_EVENTS, 14, "work"), result.content)
+    }
+
+    @Test
+    fun loadWidget_labelOfAnUntickedCalendarOnly_staysOn() {
+        val store = SettingsStore(FakePreferences())
+        store.setLabels(1, 2, setOf("me", "work"))
+        store.save(1, WidgetSettings(calendars = setOf(1), show = "work"))
+
+        val (widget, _) = loadWidget(store, data, 1, noon, zone)
+
+        assertEquals("work", widget.filter.shown)
+        assertEquals("work", store.settings(1).show)
+    }
+
+    @Test
     fun loadedContent_endedAllDayAndInvitesSettings_eachFilterItsOwnEvents() {
         val ended = event(3, 1).copy(begin = at("2026-12-22T09:00"), end = at("2026-12-22T10:00"))
         val allDay = event(4, 1).copy(

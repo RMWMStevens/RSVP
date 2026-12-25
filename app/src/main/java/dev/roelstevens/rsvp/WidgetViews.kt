@@ -79,8 +79,8 @@ private fun widgetLayout(look: Look, header: Boolean): Int = when {
 
 /**
  * Draws [widget] at [size]: [content], under the date of [today] when it has a header, there with the label
- * button and the refresh button, turning when [ring]. Its images go in [images]. It reads no settings or
- * calendars, so the debug build can draw made-up events.
+ * button and, when `SHOW_REFRESH`, the refresh button, turning when [ring]. Its images go in [images]. It
+ * reads no settings or calendars, so the debug build can draw made-up events.
  */
 fun drawWidget(
     context: Context,
@@ -196,7 +196,7 @@ private class WidgetPainter(
         val days = message.days
         val text: CharSequence = when (message.reason) {
             Reason.NEEDS_ACCESS -> context.getText(R.string.needs_access)
-            Reason.PICK_CALENDARS -> context.getText(R.string.pick_calendars)
+            Reason.PICK_CALENDARS -> context.getText(R.string.pick_calendars_tap)
             Reason.CANNOT_READ -> context.getText(R.string.cannot_read)
             Reason.NO_EVENTS -> message.label?.let {
                 resources.getQuantityString(R.plurals.no_events_for, days, it, days)
@@ -226,18 +226,28 @@ private class WidgetPainter(
     private fun header(views: RemoteViews, today: LocalDate, ring: Boolean) {
         views.show(R.id.header_line, style.headerLine)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
-        views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
-        if (plated == null) {
-            val icon = if (shadow) R.drawable.refresh_outlined else R.drawable.refresh
-            views.setImageViewResource(R.id.refresh_icon, icon)
+        plated?.header(views)
+        // Set in both cases: a widget can be drawn over the one before it
+        views.show(R.id.refresh, SHOW_REFRESH)
+        if (SHOW_REFRESH) {
+            views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
+            if (plated == null) {
+                val icon = if (shadow) R.drawable.refresh_outlined else R.drawable.refresh
+                views.setImageViewResource(R.id.refresh_icon, icon)
+            } else {
+                plated.refreshButton(views)
+            }
+            // A ring from a refresh that was cut short must not stay
+            views.show(R.id.refresh_icon, !ring)
+            views.show(R.id.refresh_ring, ring)
         } else {
-            plated.header(views)
+            // The label button takes the refresh button's place at the end of the bar
+            views.setViewLayoutMargin(
+                R.id.label, RemoteViews.MARGIN_END, plated?.endMarginDp ?: 8f, TypedValue.COMPLEX_UNIT_DIP,
+            )
         }
-        // A ring from a refresh that was cut short must not stay
-        views.show(R.id.refresh_icon, !ring)
-        views.show(R.id.refresh_ring, ring)
         val room = roomForDate(labelButton(views))
-        // A date that does not fit at all is left out, so that the label and refresh buttons stay
+        // A date that does not fit at all is left out, so that the label button stays
         val dated = room >= MIN_DATE_ROOM_DP
         when {
             !dated -> {
@@ -256,11 +266,12 @@ private class WidgetPainter(
     }
 
     /**
-     * Sets the button that shows the filter, and returns its width in dp: 0 without a label in use, when there
-     * is no button.
+     * Sets the button that shows the filter, and returns its width in dp: 0 without a label to step to and
+     * none on, when there is no button. The button steps through the labels of ticked calendars only, but
+     * shows a picked label of another kind.
      */
     private fun labelButton(views: RemoteViews): Int {
-        val there = filter.choices.isNotEmpty()
+        val there = filter.stepped.isNotEmpty() || filter.shown != null
         views.show(R.id.label, there)
         if (!there) return 0
         val shown = filter.shown ?: context.getString(R.string.all)

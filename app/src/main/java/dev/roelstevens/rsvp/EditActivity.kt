@@ -55,8 +55,8 @@ private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.s
 
 /**
  * The Edit screen of one widget: a panel over the home screen, so that the widget itself shows what each
- * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu, and
- * the widget's "Pick your calendars" opens it too.
+ * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu; the
+ * widget's "Tap to pick your calendars" and the app screen's step 4 open it too.
  */
 class EditActivity : Activity() {
 
@@ -78,7 +78,7 @@ class EditActivity : Activity() {
     private lateinit var panel: LinearLayout
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
-    private lateinit var result: TextView
+    private lateinit var result: View
     private lateinit var body: LinearLayout
     private val tabs = mutableListOf<Button>()
 
@@ -156,15 +156,16 @@ class EditActivity : Activity() {
         })
         showRow = choiceRow()
         fixed.addView(showRow)
-        result = text(getString(R.string.changes_at_once), 14f).apply {
-            background = GradientDrawable().apply {
-                setColor(getColor(R.color.edit_box))
-                cornerRadius = dp(12).toFloat()
-            }
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+        // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
+        // content description, the trick `widget_body.xml` has for the date. IMPORTANT_FOR_ACCESSIBILITY_YES,
+        // because under AUTO the first non-empty description switches the view to YES and sends a subtree
+        // event, not a content-description event (AOSP View.setContentDescription)
+        result = View(this).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            layoutParams = LinearLayout.LayoutParams(dp(1), dp(1))
         }
-        fixed.addView(result, matchWidth())
+        fixed.addView(result)
         fixed.addView(tabBar(large))
         fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.edit_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
 
@@ -267,7 +268,7 @@ class EditActivity : Activity() {
         return bar
     }
 
-    /** The filter: all, and each label in use. */
+    /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
         val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
         val all = getString(R.string.all)
@@ -287,11 +288,14 @@ class EditActivity : Activity() {
         }
     }
 
-    /** Draws the widgets that changed and says in the result line what the change did. */
+    /** Draws the widgets that changed and lets TalkBack read what the change did. */
     private fun say(message: String, changed: List<Int> = listOf(widgetId)) {
         CalendarWidgetProvider.drawSoon(this, changed)
         showChoices()
-        result.text = message
+        // Null first: setContentDescription sends no event when the text equals the old one, so a repeated
+        // message would stay silent
+        result.contentDescription = null
+        result.contentDescription = message
     }
 
     /** Returns how many events the widget lists now. */
@@ -531,7 +535,7 @@ class EditActivity : Activity() {
 
         choice(own, null, getString(R.string.labels_own), getString(R.string.labels_own_hint))
         for (other in placed() - widgetId) {
-            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).choices
+            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).stepped
             val hint = if (theirs.isEmpty()) {
                 getString(R.string.labels_empty_hint)
             } else {

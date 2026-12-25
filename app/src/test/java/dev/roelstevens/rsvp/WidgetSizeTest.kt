@@ -107,7 +107,14 @@ class WidgetSizeTest {
         // 200 dp with a label button of 130, which is what a long label takes at 200% text
         assertTrue(dateRoom(200, 130) < MIN_DATE_ROOM_DP)
         assertTrue(dateRoom(200, 48) >= MIN_DATE_ROOM_DP)
-        assertEquals(123, dateRoom(200, 0))
+        assertEquals(171, dateRoom(200, 0))
+    }
+
+    @Test
+    fun dateRoom_withoutTheRefreshButton_theDateGetsItsRoom() {
+        // 29 dp beside the date instead of 77: the date gains the refresh button's 48 dp
+        assertEquals(200 - 29, dateRoom(200, 0))
+        assertEquals(200 - 29 - 48, dateRoom(200, 48))
     }
 
     @Test
@@ -119,6 +126,6 @@ class WidgetSizeTest {
 
     @Test
     fun dateRoom_withMoreBesideTheDate_isThatMuchLess() {
-        assertEquals(listOf(123, 91, 41), listOf(dateRoom(200, 0), dateRoom(200, 0, 109), dateRoom(200, 50, 109)))
+        assertEquals(listOf(171, 91, 41), listOf(dateRoom(200, 0), dateRoom(200, 0, 109), dateRoom(200, 50, 109)))
     }
 }

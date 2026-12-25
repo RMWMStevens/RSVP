@@ -46,15 +46,18 @@ class LabelsTest {
         val filter = filterOf(calendars, all, picked + (3L to setOf("club")), saved = "work")
 
         assertEquals(listOf("me", "club", "work"), filter.choices)
+        assertEquals(listOf("me", "club", "work"), filter.stepped)
         assertEquals("work", filter.shown)
     }
 
     @Test
-    fun filterOf_labelOfAnUntickedCalendarOnly_isNotOfferedAndShowsAll() {
+    fun filterOf_labelOfAnUntickedCalendarOnly_isOfferedAndStaysOn() {
         val filter = filterOf(calendars, setOf(1L, 3L), picked, saved = "work")
 
-        assertEquals(listOf("me"), filter.choices)
-        assertNull(filter.shown)
+        assertEquals(listOf("me", "work"), filter.choices)
+        assertEquals("work", filter.shown)
+        // The widget's own button steps only through the labels of ticked calendars
+        assertEquals(listOf("me"), filter.stepped)
     }
 
     @Test
@@ -64,6 +67,20 @@ class LabelsTest {
         assertEquals("me", Filter(choices, null).next)
         assertEquals("work", Filter(choices, "me").next)
         assertNull(Filter(choices, "work").next)
+    }
+
+    @Test
+    fun next_shownLabelWithoutATickedCalendar_goesToTheFirstSteppedLabel() {
+        val filter = Filter(listOf("me", "work", "family"), "family", listOf("me", "work"))
+
+        assertEquals("me", filter.next)
+        assertEquals("work", Filter(listOf("me", "work", "family"), "me", listOf("me", "work")).next)
+    }
+
+    @Test
+    fun next_noSteppedLabel_goesBackToAll() {
+        assertNull(Filter(listOf("family"), "family", emptyList()).next)
+        assertNull(Filter(emptyList(), null, emptyList()).next)
     }
 
     @Test

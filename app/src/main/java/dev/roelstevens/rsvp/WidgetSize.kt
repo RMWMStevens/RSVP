@@ -3,14 +3,22 @@ package dev.roelstevens.rsvp
 // The size of a placed widget, as far as the drawing depends on it. Plain Kotlin, so a unit test can
 // run it without a phone.
 
-/** The width from which the first widget has its date, label button and refresh button. */
+/** The width from which the first widget has its date and label button. */
 private const val HEADER_WIDTH_DP = 200
 
 /**
+ * Whether the widget shows its refresh button. The widget list's picture (`calendar_widget_preview.xml`)
+ * has none, whatever this says.
+ */
+const val SHOW_REFRESH = false
+
+/**
  * What the top bar holds besides the date and the label button, as `widget_body.xml` draws it: 14 and 6 dp of
- * padding around the date, the 1 dp image after it, and the refresh button's 48 dp with 8 after it.
+ * padding around the date, the 1 dp image after it, and the refresh button's 48 dp with 8 after it. Without
+ * the refresh button the label button keeps an 8 dp margin at the end instead.
  */
 private const val BESIDE_DATE_DP = 77
+private const val BESIDE_DATE_NO_REFRESH_DP = 29
 
 /** A date that is shrunk to less room than this can't be read. */
 const val MIN_DATE_ROOM_DP = 48
@@ -19,7 +27,11 @@ const val MIN_DATE_ROOM_DP = 48
  * Returns the room for the date in a widget [widthDp] wide with a label button of [labelDp], 0 without one.
  * [besideDp] is what the top bar holds besides the two.
  */
-fun dateRoom(widthDp: Int, labelDp: Int, besideDp: Int = BESIDE_DATE_DP): Int = widthDp - besideDp - labelDp
+fun dateRoom(
+    widthDp: Int,
+    labelDp: Int,
+    besideDp: Int = if (SHOW_REFRESH) BESIDE_DATE_DP else BESIDE_DATE_NO_REFRESH_DP,
+): Int = widthDp - besideDp - labelDp
 
 /** The width from which the first widget has two lists, each then 300 dp or more. */
 private const val TWO_LISTS_WIDTH_DP = 600

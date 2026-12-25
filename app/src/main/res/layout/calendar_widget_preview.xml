@@ -29,14 +29,6 @@
             android:format24Hour="EEE, d MMM"
             android:textColor="#FFFFFF"
             android:textSize="23sp" />
-
-        <!-- The refresh button, as a picture -->
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="6dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/refresh_outlined" />
     </LinearLayout>
 
     <ImageView

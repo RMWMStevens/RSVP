@@ -28,7 +28,7 @@ class LoadedContent(val content: WidgetContent, val filter: Filter, val nextChan
 class DrawnWidget(val id: Int, val settings: WidgetSettings, val filter: Filter)
 
 /**
- * Returns the widget [id] and what it shows at [now]. A label that none of its calendars has anymore is
+ * Returns the widget [id] and what it shows at [now]. A label that no calendar on the phone has anymore is
  * switched off.
  */
 fun loadWidget(

@@ -1,6 +1,6 @@
 # Setup steps
 
-Source: the feature "Setup step for Pause app activity if unused". Only Roel's decisions are here.
+Source: the features "Setup step for Pause app activity if unused" and "Pixel findings". Only Roel's decisions are here.
 
 ## 1. How do you stop Android from taking calendar access away?
 
@@ -21,3 +21,11 @@ Source: the feature "Setup step for Pause app activity if unused". Only Roel's d
 - **One message with a button in the old screen,** which becomes one line with a tick: the smallest change.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy: only the app screen changes.
+
+## 3. How does someone learn to pick calendars?
+
+**Decision:** a step 4 on the app screen, "Pick your calendars", with a button that opens the settings of the first widget without a ticked calendar, and the widget says "Tap to pick your calendars" (Roel, 2026-12-25, from his note).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** his home screen is locked; he held the widget and tapped the pen, and neither the widget nor the app said how. **Undo:** easy: remove the step and the text.

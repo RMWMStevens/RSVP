@@ -2,18 +2,18 @@
 
 # RSVP
 
-A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Pick your calendars" opens the settings, and a tap anywhere else but the refresh and label buttons opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. Its refresh button also asks the phone to sync. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+A home screen calendar widget for Android 12 and newer. It shows today's date and the events of the coming days (14 unless set) from the calendars you pick in the widget's [settings](#settings). An event that is on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Tap to pick your calendars" opens the settings, and a tap anywhere else but the label button opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says that there is none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. The widget follows what the phone's own calendar sync brings. It only reads calendars and has no internet access. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Settings
 
 Each widget has its own settings. Press and hold it, then tap the pencil or gear: a see-through screen opens over the home screen, and each change shows in the widget behind it at once. A new widget is placed without it, and starts with the calendars, look and event settings changed last.
 
-- **Show:** all events, or one label.
+- **Show:** all events, or one label. Every label a calendar on the phone has is listed, also of calendars that are not ticked; one that no ticked calendar has shows "No events for …".
 - **Calendars:** which calendars show, and each calendar's labels (at most 8 characters, such as "me" or "work"). Your own calendars start with "me". A widget has its own labels, or shares another widget's.
 - **Look:** the style and the background.
 - **Events:** how many days ahead (1 to 30), which time an event shows, and switches for the location, today's ended events, all-day events and invitations not answered. The today widget has no days ahead or location.
 
-With a label in use, the top bar has a button with the filter that is on; a tap shows the next label.
+When a ticked calendar has a label, or a label is on, the top bar has a button with the filter that is on; a tap shows the next label. The button steps through the labels of ticked calendars only, but shows a picked label that only other calendars have.
 
 ## Size
 
@@ -21,10 +21,10 @@ A new widget is 4 x 5 cells. It can be resized down to one row and two columns, 
 
 | Size | What changes |
 |---|---|
-| under 200 dp wide | no date, refresh button or label button; the first day heading names the filter |
+| under 200 dp wide | no date or label button; the first day heading names the filter |
 | under 220 dp wide | narrow rows: less padding, with the time setting on Automatic (the default) an event that is on shows only its time left, a long word breaks with a hyphen, a location gets two lines, and an event of several days that is on is headed "Until …" |
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
-| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, refresh button, label button or location; the first day heading names the filter |
+| lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, label button or location; the first day heading names the filter |
 
 From 130% text size a location gets two lines at any width.
 
@@ -47,13 +47,13 @@ Eight styles, picked per widget with a background from 0 to 95%.
 | **Synth** (the default) | glowing borders and a pill in the event's colour, a pink-to-cyan line |
 | **Clean** | Synth without the pill and that line |
 | **Classic** | a pill, but no border, glow or lines |
-| **Sunset** | plum cards, a date from yellow to pink, a sunset edge on today's cards, a sun as refresh button |
+| **Sunset** | plum cards, a date from yellow to pink, a sunset edge on today's cards |
 | **Ticket** | a ticket per event: a stub in the event's colour with the time, paper with the title |
 | **Board** | a departures board: a flap per word of the date, times in their own column, a lamp in the event's colour |
 | **Material** | colours from the wallpaper, light or dark with the phone's theme; a day's events join into a group |
 | **Metro** | flat square tiles, today's in cobalt blue, light or dark with the phone's theme |
 
-In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow and the refresh button a dark outline. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
+In Synth, Clean and Classic the text stands on the wallpaper: below 65% background it has a dark shadow. In the other five every text stands on a plate of its own, so it meets WCAG AA on any wallpaper at any background. The refresh button's code stays behind one constant (`SHOW_REFRESH` in `WidgetSize.kt`); the widget list's picture (`calendar_widget_preview.xml`) has none whatever it says, and three `dateRoom` tests in `WidgetSizeTest.kt` expect it hidden. Ticket and Board put the time beside the title from 220 dp wide and under 130% text size. `WidgetStyle.kt` and `Plates.kt` hold what differs per style, and `WidgetStyleTest.kt` calculates the contrast.
 
 Synth, Clean and Sunset draw the date and day headings as images in Chakra Petch, because a home screen does not load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
@@ -77,7 +77,7 @@ The debug build has its own app ID (`dev.roelstevens.rsvp.debug`) and the name "
 
 ## After installing
 
-Open the app and follow the steps on its screen: allow access to your calendars, keep that access, and add a widget. Android can take calendar access away when you don't use RSVP for months; the step for it opens the App info page, where the switch under "Unused app settings" stops that.
+Open the app and follow the steps on its screen: allow access to your calendars, keep that access, add a widget, and pick its calendars. Android can take calendar access away when you don't use RSVP for months; the step for it opens the App info page, where the switch under "Unused app settings" stops that.
 
 ## CI
 
