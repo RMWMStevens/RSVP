@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.util.TypedValue
@@ -90,19 +91,19 @@ class MainActivity : Activity() {
             hasCalendarAccess(this), 1,
             R.string.step_access_todo, R.string.step_access_done,
             R.id.step_access_marker, R.id.step_access_title,
-            R.id.step_access_row, R.id.step_access_bar, R.id.step_access_body, R.id.allow_access,
+            R.id.step_access_row, R.id.step_access_body, R.id.allow_access,
         )
         step(
             packageManager.isAutoRevokeWhitelisted(), 2,
             R.string.step_keep_todo, R.string.step_keep_done,
             R.id.step_keep_marker, R.id.step_keep_title,
-            R.id.step_keep_row, R.id.step_keep_bar, R.id.step_keep_body, R.id.open_app_info,
+            R.id.step_keep_row, R.id.step_keep_body, R.id.open_app_info,
         )
         step(
             CalendarWidgetProvider.placed(this, widgets).isNotEmpty(), 3,
             R.string.step_widget_todo, R.string.step_widget_done,
             R.id.step_widget_marker, R.id.step_widget_title,
-            R.id.step_widget_row, R.id.step_widget_bar,
+            R.id.step_widget_row,
         )
         showCalendarsStep()
     }
@@ -124,7 +125,7 @@ class MainActivity : Activity() {
             done, 4,
             R.string.pick_calendars, R.string.step_calendars_done,
             R.id.step_calendars_marker, R.id.step_calendars_title,
-            R.id.step_calendars_row, R.id.step_calendars_bar, R.id.step_calendars_body,
+            R.id.step_calendars_row, R.id.step_calendars_body,
         )
         val button = findViewById<View>(R.id.pick_calendars)
         button.visibility = if (first == null) View.GONE else View.VISIBLE
@@ -143,33 +144,37 @@ class MainActivity : Activity() {
      */
     private fun step(
         done: Boolean, number: Int, todoTitle: Int, doneTitle: Int,
-        marker: Int, title: Int, row: Int, bar: Int, vararg onlyToDo: Int,
+        marker: Int, title: Int, row: Int, vararg onlyToDo: Int,
     ) {
         findViewById<TextView>(marker).text =
             if (done) getString(R.string.ticked) else getString(R.string.step_number, number)
         findViewById<TextView>(title).setText(if (done) doneTitle else todoTitle)
         for (id in onlyToDo) findViewById<View>(id).visibility = if (done) View.GONE else View.VISIBLE
-        if (logoed) styleStep(done, row, bar)
+        if (logoed) styleStep(done, row)
     }
 
-    /** Puts a card around a step in the logo's look: an edge and a bar in the step's colour. */
-    private fun styleStep(done: Boolean, row: Int, bar: Int) {
+    /** Puts a card around a step in the logo's look: an edge, and a bar at its start in the step's colour. */
+    private fun styleStep(done: Boolean, row: Int) {
         val edge = getColor(if (done) R.color.logo_soft_white else R.color.logo_todo)
         findViewById<View>(row).apply {
-            background = GradientDrawable().apply {
+            val card = GradientDrawable().apply {
                 cornerRadius = px(14f).toFloat()
                 setStroke(dp(1), edge)
                 // White at 4% done and 9% to do, as in the mockup
                 setColor(if (done) 0x0AFFFFFF else 0x17FFFFFF)
             }
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-        }
-        findViewById<View>(bar).apply {
-            visibility = View.VISIBLE
-            background = GradientDrawable().apply {
+            val bar = GradientDrawable().apply {
                 cornerRadius = px(2f).toFloat()
                 setColor(edge)
             }
+            background = LayerDrawable(arrayOf(card, bar)).apply {
+                // The bar keeps the place its view had: 14 dp from the start edge, 12 dp from top and bottom
+                setLayerInset(1, dp(14), dp(12), dp(14), dp(12))
+                setLayerWidth(1, dp(4))
+                setLayerGravity(1, Gravity.START or Gravity.FILL_VERTICAL)
+            }
+            // The start padding takes the room of the bar and the gap after it
+            setPaddingRelative(dp(30), dp(12), dp(14), dp(12))
         }
     }
 
@@ -190,6 +195,7 @@ class MainActivity : Activity() {
     /** Gives the screen the logo's look: the icon and the drawn title, the line, and quieter add buttons. */
     private fun styleLogoed() {
         findViewById<LinearLayout>(R.id.app_column).gravity = Gravity.TOP or Gravity.START
+        findViewById<LinearLayout>(R.id.app_names).gravity = Gravity.START
         findViewById<View>(R.id.app_icon).visibility = View.VISIBLE
         findViewById<TextView>(R.id.app_title).apply {
             typeface = resources.getFont(R.font.chakra_petch)

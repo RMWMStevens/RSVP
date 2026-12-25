@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/app_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -25,14 +26,18 @@
                 android:id="@+id/app_icon"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:layout_marginEnd="14dp"
+                android:layout_marginEnd="2dp"
                 android:importantForAccessibility="no"
                 android:src="@mipmap/ic_launcher"
                 android:visibility="gone" />
 
+            <!-- The name and the version, each centred under the other in the phone's look; the logo's
+                 look sets this to START. The title's padding gives its glow room -->
             <LinearLayout
+                android:id="@+id/app_names"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <TextView
@@ -40,6 +45,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:text="@string/app_name"
                     android:textAppearance="?android:attr/textAppearanceLarge" />
 
@@ -48,6 +55,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:textAppearance="?android:attr/textAppearanceMedium" />
             </LinearLayout>
         </LinearLayout>
@@ -64,8 +73,7 @@
             android:textAppearance="?android:attr/textAppearanceSmall"
             android:textColor="?android:attr/textColorPrimary" />
 
-        <!-- The line under the header, in the logo's colours. 1 dp high in the layout; the rest of the
-             image is its glow, as in the widget -->
+        <!-- The line under the header, in the logo's colours. 17 dp high with its glow -->
         <ImageView
             android:id="@+id/app_rule"
             android:layout_width="match_parent"
@@ -89,14 +97,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:orientation="horizontal">
-
-            <!-- The bar at the card's left edge, in the logo's look only -->
-            <View
-                android:id="@+id/step_access_bar"
-                android:layout_width="4dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
-                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_access_marker"
@@ -144,13 +144,6 @@
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
 
-            <View
-                android:id="@+id/step_keep_bar"
-                android:layout_width="4dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
-                android:visibility="gone" />
-
             <TextView
                 android:id="@+id/step_keep_marker"
                 android:layout_width="32sp"
@@ -196,13 +189,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
-
-            <View
-                android:id="@+id/step_widget_bar"
-                android:layout_width="4dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
-                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_widget_marker"
@@ -255,13 +241,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:orientation="horizontal">
-
-            <View
-                android:id="@+id/step_calendars_bar"
-                android:layout_width="4dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
-                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/step_calendars_marker"
