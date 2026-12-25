@@ -108,11 +108,9 @@ class WidgetStyleTest {
         for (theme in listOf("values", "values-night")) {
             val colors = colors(theme, file = "edit_colors.xml")
             val needed = mapOf("edit_text" to 4.5, "edit_text_soft" to 4.5, "edit_accent" to 4.5, "edit_outline" to 3.0)
-            for (ground in listOf("edit_surface", "edit_box")) {
-                for ((name, limit) in needed) {
-                    val found = contrast(colors.getValue(name), over(colors.getValue(ground), black))
-                    assertTrue("$theme: $name has $found on $ground", found >= limit)
-                }
+            for ((name, limit) in needed) {
+                val found = contrast(colors.getValue(name), over(colors.getValue("edit_surface"), black))
+                assertTrue("$theme: $name has $found on edit_surface", found >= limit)
             }
         }
     }

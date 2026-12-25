@@ -18,10 +18,10 @@ private const val REQUEST_APP_INFO = 3
 
 /**
  * The app screen: name, version, the sentence that RSVP sends nothing from your phone, and the setup as
- * a list of three steps, each with its own state, whatever the others are: allow calendar access, keep
- * it (Android can take it away when the app is not used for months), and add a widget. At the bottom, the
- * credits: the calendar widget RSVP is based on, with links to its maker's apps. What a widget shows is
- * set in its own [EditActivity].
+ * a list of four steps, each with its own state, whatever the others are: allow calendar access, keep
+ * it (Android can take it away when the app is not used for months), add a widget, and pick its calendars.
+ * At the bottom, the credits: the calendar widget RSVP is based on, with links to its maker's apps. What a
+ * widget shows is set in its own [EditActivity].
  */
 class MainActivity : Activity() {
 
@@ -86,6 +86,36 @@ class MainActivity : Activity() {
             R.string.step_widget_todo, R.string.step_widget_done,
             R.id.step_widget_marker, R.id.step_widget_title,
         )
+        showCalendarsStep()
+    }
+
+    /**
+     * Step 4: pick the calendars. Done when every placed widget has a ticked calendar that still exists on
+     * the phone. The button opens the settings of the first widget without one, and is hidden without a
+     * widget. While the step is to do it carries the instruction; done, the line at the bottom shows again.
+     */
+    private fun showCalendarsStep() {
+        val placed = CalendarWidgetProvider.placed(this, widgets)
+        val store = SettingsStore(preferences(this))
+        val calendars = if (hasCalendarAccess(this)) readCalendars(this) else null
+        val without = placed.filter { id ->
+            calendars == null || calendars.none { it.id in store.settings(id).calendars }
+        }
+        val done = placed.isNotEmpty() && without.isEmpty()
+        step(
+            done, 4,
+            R.string.pick_calendars, R.string.step_calendars_done,
+            R.id.step_calendars_marker, R.id.step_calendars_title, R.id.step_calendars_body, R.id.pick_calendars,
+        )
+        val button = findViewById<View>(R.id.pick_calendars)
+        button.visibility = if (!done && placed.isNotEmpty()) View.VISIBLE else View.GONE
+        button.setOnClickListener {
+            val id = without.firstOrNull() ?: placed.firstOrNull() ?: return@setOnClickListener
+            startActivity(
+                Intent(this, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+            )
+        }
+        findViewById<View>(R.id.hold_widget).visibility = if (done) View.VISIBLE else View.GONE
     }
 
     /**

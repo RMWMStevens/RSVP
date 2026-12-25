@@ -36,15 +36,27 @@ fun normalizeLabel(input: String, known: Collection<String>): String? {
     return (listOf(ME) + known).firstOrNull { it.equals(label, ignoreCase = true) } ?: label
 }
 
-/** The filter of a widget: the labels in use and the one that is on, null for all. */
-data class Filter(val choices: List<String>, val shown: String?) {
-    /** The choice after the one that is on: all, then each label, then all again. */
-    val next: String? get() = if (shown == null) choices.firstOrNull() else choices.getOrNull(choices.indexOf(shown) + 1)
+/**
+ * The filter of a widget: every label a calendar on the phone has ([choices]), the one that is on ([shown],
+ * null for all), and the labels the widget's own button steps through ([stepped]): only those of ticked
+ * calendars.
+ */
+data class Filter(val choices: List<String>, val shown: String?, val stepped: List<String> = choices) {
+    /**
+     * The choice after the one that is on: all, then each stepped label, then all again. A shown label that
+     * no ticked calendar has counts as before the first.
+     */
+    val next: String? get() = when {
+        shown == null -> stepped.firstOrNull()
+        shown in stepped -> stepped.getOrNull(stepped.indexOf(shown) + 1)
+        else -> stepped.firstOrNull()
+    }
 }
 
 /**
- * Returns the filter over the [ticked] calendars: the labels they have, with [saved] on. A saved label that
- * none of them has counts as all.
+ * Returns the filter over the [ticked] calendars, with the labels [picked] for them: every label a calendar
+ * on the phone has, with [saved] on when some calendar has it. The widget's button steps only through the
+ * labels of ticked calendars. A saved label that no calendar has counts as all.
  */
 fun filterOf(
     calendars: List<PhoneCalendar>,
@@ -52,8 +64,9 @@ fun filterOf(
     picked: Map<Long, Set<String>>,
     saved: String?,
 ): Filter {
-    val choices = sortedLabels(calendars.filter { it.id in ticked }.flatMap { labelsOf(it, picked) })
-    return Filter(choices, saved?.takeIf { it in choices })
+    val choices = sortedLabels(calendars.flatMap { labelsOf(it, picked) })
+    val stepped = sortedLabels(calendars.filter { it.id in ticked }.flatMap { labelsOf(it, picked) })
+    return Filter(choices, saved?.takeIf { it in choices }, stepped)
 }
 
 /** Returns the ticked calendars that the [filter] lets through. */

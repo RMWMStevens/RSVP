@@ -1,6 +1,6 @@
 # Taps, time left and refresh
 
-Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22", and the health check of 2026-12-23. Only Roel's decisions are here.
+Source: the features "Staying current and taps", "Maintenance pass 2026-12-22" and "Pixel findings", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What does a tap on the widget do?
 
@@ -61,3 +61,11 @@ Source: the features "Staying current and taps" and "Maintenance pass 2026-12-22
 - **Redraw at once per signal, as before:** any app can send the signals in a loop and spend the battery.
 
 **Why:** the calendar signal is not protected, so any app can send it, and one redraw costs about 21 ms of CPU. **Undo:** easy: redraw at once again.
+
+## 7. Does the widget have a refresh button?
+
+**Decision:** hidden for now, in the widget and in its picture in the widget list; the code stays behind one constant (Roel, 2026-12-25, from his note).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** misleading: an event made on calendar.google.com came in really late, also after the Google Calendar app showed it, and tapping refresh for a minute or two did not help. Roel sees later whether he still needs it. **Undo:** easy: one constant.

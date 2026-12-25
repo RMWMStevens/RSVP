@@ -37,6 +37,7 @@
 
     <string name="needs_access">RSVP needs access to your calendars</string>
     <string name="pick_calendars">Pick your calendars</string>
+    <string name="pick_calendars_tap">Tap to pick your calendars</string>
     <string name="cannot_read">RSVP can’t read your calendars</string>
     <plurals name="no_events">
         <item quantity="one">No events in the next %1$d day</item>
@@ -57,6 +58,9 @@
     <string name="open_app_info">Open App info</string>
     <string name="step_widget_todo">Add a widget</string>
     <string name="step_widget_done">Widget added</string>
+    <string name="step_calendars_done">Calendars picked</string>
+    <string name="step_calendars_body">A widget shows only the calendars you tick. Later: press and hold the widget, then tap the pencil or gear.</string>
+    <string name="pick_calendars_button">Pick calendars</string>
     <string name="ticked" translatable="false">✓</string>
     <string name="step_number" translatable="false">%1$d</string>
     <string name="calendars">Calendars</string>
@@ -88,7 +92,6 @@
     <string name="done">Done</string>
     <string name="show">Show</string>
     <string name="chosen">✓ %1$s</string>
-    <string name="changes_at_once">Changes show in the widget at once.</string>
     <string name="tab_look">Look</string>
     <string name="tab_events">Events</string>
     <string name="tab">%1$s tab</string>

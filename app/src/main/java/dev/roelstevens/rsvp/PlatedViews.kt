@@ -51,18 +51,22 @@ class PlatedViews(
     /** The width in dp that the top bar holds besides the date and the label button. */
     val besideDateDp: Int = when (plates.dateKind) {
         // The bar's margins, the space before the date and after it, the image after it and the refresh button
-        DateKind.BAR -> 2 * barMargin + barStart + barEnd + 1 + 48
-        // The space around the date's plate and the refresh button, the image after the date and a gap
-        DateKind.FLAPS -> edge + 1 + 48 + edge + gap
-        DateKind.GRADIENT, DateKind.TEXT -> edge + 2 * datePadding + 1 + 48 + edge + gap
+        DateKind.BAR -> 2 * barMargin + barStart + barEnd + 1 + if (SHOW_REFRESH) 48 else 0
+        // The space around the date's plate and the refresh button, the image after the date and a gap.
+        // Without the refresh button the label button keeps the end margin instead
+        DateKind.FLAPS -> edge + 1 + (if (SHOW_REFRESH) 48 + edge + gap else edge)
+        DateKind.GRADIENT, DateKind.TEXT -> edge + 2 * datePadding + 1 + (if (SHOW_REFRESH) 48 + edge + gap else edge)
     }
+
+    /** The margin the label button keeps at the end of the bar when the refresh button is hidden. */
+    val endMarginDp: Float get() = if (plates.dateKind == DateKind.BAR) 0f else edge.toFloat()
 
     fun background(views: RemoteViews) {
         views.setImageViewResource(R.id.background_image, plates.background)
         views.setColor(R.id.background_image, "setColorFilter", colors.bg)
     }
 
-    /** Sets the top bar's sizes, plates and refresh button. The date is set by [date]. */
+    /** Sets the top bar's sizes, plates and date place. The refresh button is set by [refreshButton]. */
     fun header(views: RemoteViews) {
         val bar = plates.dateKind == DateKind.BAR
         val margin = barMargin.toFloat()
@@ -78,7 +82,11 @@ class PlatedViews(
             DateKind.GRADIENT, DateKind.TEXT -> datePadding
         }
         views.setViewPadding(R.id.date_tap, px(start.toFloat()), 0, px((if (bar) barEnd else start).toFloat()), 0)
+    }
 
+    /** Sets the refresh button's plate, icon and ring. */
+    fun refreshButton(views: RemoteViews) {
+        val bar = plates.dateKind == DateKind.BAR
         views.setViewLayoutMargin(R.id.refresh, RemoteViews.MARGIN_END, if (bar) 0f else edge.toFloat(), DIP)
         views.setInt(R.id.refresh, "setBackgroundResource", plates.refreshPlate)
         views.setImageViewResource(R.id.refresh_icon, plates.refreshIcon)

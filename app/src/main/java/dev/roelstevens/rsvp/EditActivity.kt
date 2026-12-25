@@ -78,7 +78,7 @@ class EditActivity : Activity() {
     private lateinit var panel: LinearLayout
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
-    private lateinit var result: TextView
+    private lateinit var result: View
     private lateinit var body: LinearLayout
     private val tabs = mutableListOf<Button>()
 
@@ -156,15 +156,13 @@ class EditActivity : Activity() {
         })
         showRow = choiceRow()
         fixed.addView(showRow)
-        result = text(getString(R.string.changes_at_once), 14f).apply {
-            background = GradientDrawable().apply {
-                setColor(getColor(R.color.edit_box))
-                cornerRadius = dp(12).toFloat()
-            }
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+        // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
+        // content description, the trick `widget_body.xml` has for the date
+        result = View(this).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            layoutParams = LinearLayout.LayoutParams(dp(1), dp(1))
         }
-        fixed.addView(result, matchWidth())
+        fixed.addView(result)
         fixed.addView(tabBar(large))
         fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.edit_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
 
@@ -287,11 +285,11 @@ class EditActivity : Activity() {
         }
     }
 
-    /** Draws the widgets that changed and says in the result line what the change did. */
+    /** Draws the widgets that changed and lets TalkBack read what the change did. */
     private fun say(message: String, changed: List<Int> = listOf(widgetId)) {
         CalendarWidgetProvider.drawSoon(this, changed)
         showChoices()
-        result.text = message
+        result.contentDescription = message
     }
 
     /** Returns how many events the widget lists now. */
