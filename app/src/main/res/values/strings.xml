@@ -184,7 +184,7 @@
     <string name="time_choose">Pick what an event shows.</string>
     <string name="time_changes">Rows show the times you picked.</string>
     <string name="no_times">Rows show no times.</string>
-    <string name="time_place_left">The time stands above the title.</string>
+    <string name="time_place_left">The time stands above or before the title.</string>
     <string name="time_place_right">The time stands at the right of the title.</string>
     <string name="time_shows_start">Rows show the start time.</string>
     <string name="time_shows_length">Rows show the start time and how long an event takes.</string>
