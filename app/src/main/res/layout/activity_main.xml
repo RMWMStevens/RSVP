@@ -335,6 +335,7 @@
             android:id="@+id/see_original_widget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start"
             android:layout_marginTop="12dp"
             android:minHeight="48dp"
             android:text="@string/see_original_widget" />
@@ -343,6 +344,7 @@
             android:id="@+id/see_super_agenda"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start"
             android:layout_marginTop="12dp"
             android:minHeight="48dp"
             android:text="@string/see_super_agenda" />
