@@ -430,9 +430,10 @@ class PlatedViews(
         label(views, R.id.label_right, atEnd.label, event.today, after = atEnd.time != null)
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
+        // The room around the line: on a ticket the paper's, so that the time at its end stands on the paper
         val paper = if (plates.stub) 12f else 0f
         val start = if (plates.stub) paper else 8f
-        views.setViewPadding(R.id.title, px(start), px(padding.top), px(paper), px(padding.bottom))
+        views.setViewPadding(R.id.first_line, px(start), px(padding.top), px(paper), px(padding.bottom))
     }
 
     /**

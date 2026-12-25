@@ -2,8 +2,9 @@
 <!-- An event on one line, for the today widget in a style with plates, under the view IDs of
      widget_plate_row_body.xml. The row takes the tap, as the card is shorter. The app sets the card's
      margins, padding and minimum height from the space setting, and a row stays 44 dp or more.
-     On a ticket the time is the stub. With the time on the left it stands before the title, on the right
-     after it, in `time_line_right`; the app shows one of the two and sets both, as rows are reused -->
+     On a ticket the time is the stub. With the time on the left it stands before the title; on the right it
+     stands at the end of the line in `time_line_right`, inside the paper, so that it stands on the paper
+     too. The app shows one of the two places and sets both, as rows are reused -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <FrameLayout
@@ -97,49 +98,56 @@
                     android:importantForAccessibility="no"
                     android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/title"
+                <!-- The title, and with the time on the right the time or the label at the end of the line,
+                     in `time_line_right`. On a ticket both stand on the paper. The app sets the line's
+                     padding and shows one of the two places, as rows are reused -->
+                <LinearLayout
+                    android:id="@+id/first_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textSize="16sp" />
-            </FrameLayout>
-
-            <!-- With the time on the right: the time, or the label on its fill, at the end of the line.
-                 Both children fill the height, as in `time_line` -->
-            <LinearLayout
-                android:id="@+id/time_line_right"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/time_right"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
-                    android:textSize="13sp" />
-
-                <FrameLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent">
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/label_right"
+                        android:id="@+id/title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textSize="16sp" />
+
+                    <!-- With the time on the right: the time, or the label on its fill, at the end of the
+                         line, on the paper -->
+                    <LinearLayout
+                        android:id="@+id/time_line_right"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:background="@drawable/white"
-                        android:maxLines="1"
-                        android:paddingStart="3dp"
-                        android:paddingEnd="3dp"
-                        android:textSize="12sp"
-                        android:visibility="gone" />
-                </FrameLayout>
-            </LinearLayout>
+                        android:layout_marginStart="6dp"
+                        android:gravity="center_vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/time_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/label_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/white"
+                            android:maxLines="1"
+                            android:paddingStart="3dp"
+                            android:paddingEnd="3dp"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
 
         <ImageView
