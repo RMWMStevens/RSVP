@@ -10,14 +10,15 @@ cropped (the top 153 px are cut off), so its boxes are 153 px higher than the du
 
 Run: python tools/contrast_check.py [folder with the pictures]
 The pictures are the Zenfone screenshots of the app screen, the settings panel and a dialog, kept outside
-the repo (the autopilot folder for the feature, copied to the note's built/ folder for Roel).
+the repo. The default folder is the note's built/ folder for Roel, whose lasting copies carry date-prefixed
+names (20261225-r10-*), so the checks below use those names; pass a folder to check other copies.
 Exits with status 1 when any pair measures under the needed contrast, so a caller (CI, the autopilot) can
 read the exit code; it prints FAIL for each such pair either way.
 """
 import sys
 from PIL import Image
 
-FOLDER = sys.argv[1] if len(sys.argv) > 1 else r'C:/Users/Roel/.rs-autopilot/items/rsvp-pr-5-of-pixel-findings'
+FOLDER = sys.argv[1] if len(sys.argv) > 1 else r'C:/Dev/( local )/RSVP-mockups/20261225-pixel-findings/built'
 
 failures = 0
 
@@ -52,21 +53,21 @@ def check(image, name, box, needed):
 
 
 # The app screen in the logo's colours, dark phone theme (boxes from a uiautomator dump)
-check('app-logoed-dark.png', 'app title, white on navy', (260, 200, 680, 300), 4.5)
-check('app-logoed-dark.png', 'app button text, navy on orange', (250, 1575, 480, 1680), 4.5)
-check('app-logoed-dark.png', 'app step body, white on card', (250, 1395, 960, 1520), 4.5)
-check('app-logoed-dark.png', 'app choice unchosen, soft white on navy', (80, 1905, 350, 2010), 4.5)
-check('app-logoed-dark.png', 'app choice chosen, orange on navy', (375, 1905, 590, 2010), 4.5)
+check('20261225-r10-app-logoed-dark.png', 'app title, white on navy', (260, 200, 680, 300), 4.5)
+check('20261225-r10-app-logoed-dark.png', 'app button text, navy on orange', (250, 1575, 480, 1680), 4.5)
+check('20261225-r10-app-logoed-dark.png', 'app step body, white on card', (250, 1395, 960, 1520), 4.5)
+check('20261225-r10-app-logoed-dark.png', 'app choice unchosen, soft white on navy', (80, 1905, 350, 2010), 4.5)
+check('20261225-r10-app-logoed-dark.png', 'app choice chosen, orange on navy', (375, 1905, 590, 2010), 4.5)
 # The app screen in the phone's colours: the choice buttons in both phone themes
-check('app-phone-dark.png', 'phone choice chosen, accent on dark', (90, 1715, 380, 1810), 4.5)
-check('app-phone-dark.png', 'phone choice unchosen, soft text on dark', (445, 1715, 600, 1810), 4.5)
-check('app-phone-light.png', 'phone choice chosen, accent on light', (90, 1715, 380, 1810), 4.5)
-check('app-phone-light.png', 'phone choice unchosen, soft text on light', (445, 1715, 600, 1810), 4.5)
+check('20261225-r10-app-phone-dark.png', 'phone choice chosen, accent on dark', (90, 1715, 380, 1810), 4.5)
+check('20261225-r10-app-phone-dark.png', 'phone choice unchosen, soft text on dark', (445, 1715, 600, 1810), 4.5)
+check('20261225-r10-app-phone-light.png', 'phone choice chosen, accent on light', (90, 1715, 380, 1810), 4.5)
+check('20261225-r10-app-phone-light.png', 'phone choice unchosen, soft text on light', (445, 1715, 600, 1810), 4.5)
 # The settings panel in the logo's colours (cropped: the top 153 px are cut off)
-check('panel-logoed.png', 'panel Done, orange on navy', (865, 1130, 965, 1175), 4.5)
-check('panel-logoed.png', 'panel tab chosen, orange on navy', (485, 1460, 595, 1505), 4.5)
-check('panel-logoed.png', 'panel tab unchosen, soft white on navy', (55, 1430, 365, 1535), 4.5)
-check('panel-logoed.png', 'panel style chosen, orange on navy', (55, 1670, 250, 1775), 4.5)
+check('20261225-r10-panel-logoed.png', 'panel Done, orange on navy', (865, 1130, 965, 1175), 4.5)
+check('20261225-r10-panel-logoed.png', 'panel tab chosen, orange on navy', (485, 1460, 595, 1505), 4.5)
+check('20261225-r10-panel-logoed.png', 'panel tab unchosen, soft white on navy', (55, 1430, 365, 1535), 4.5)
+check('20261225-r10-panel-logoed.png', 'panel style chosen, orange on navy', (55, 1670, 250, 1775), 4.5)
 
 if failures:
     print(f'{failures} pairs under the needed contrast')
