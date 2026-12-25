@@ -74,7 +74,8 @@ class MainActivity : Activity() {
             gap = dp(2)
             addView(keepInfo.button)
         }
-        findViewById<LinearLayout>(R.id.step_keep_column).addView(keepInfo.box, 2, boxParams())
+        val keepColumn = findViewById<LinearLayout>(R.id.step_keep_column)
+        keepColumn.addView(keepInfo.box, keepColumn.indexOfChild(findViewById(R.id.step_keep_body)) + 1, boxParams())
         val creditsInfo = InfoButton(
             this, getString(R.string.more_about_why_rsvp_exists),
             getString(R.string.credit_more), getString(R.string.credit_author),
