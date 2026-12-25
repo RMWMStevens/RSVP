@@ -227,6 +227,8 @@ private class WidgetPainter(
         views.show(R.id.header_line, style.headerLine)
         views.setOnClickPendingIntent(R.id.date_tap, activity(OpenCalendarActivity::class.java))
         plated?.header(views)
+        // Set in both cases: a widget can be drawn over the one before it
+        views.show(R.id.refresh, SHOW_REFRESH)
         if (SHOW_REFRESH) {
             views.setOnClickPendingIntent(R.id.refresh, CalendarWidgetProvider.refreshIntent(context))
             if (plated == null) {
@@ -240,7 +242,6 @@ private class WidgetPainter(
             views.show(R.id.refresh_ring, ring)
         } else {
             // The label button takes the refresh button's place at the end of the bar
-            views.show(R.id.refresh, false)
             views.setViewLayoutMargin(
                 R.id.label, RemoteViews.MARGIN_END, plated?.endMarginDp ?: 8f, TypedValue.COMPLEX_UNIT_DIP,
             )
