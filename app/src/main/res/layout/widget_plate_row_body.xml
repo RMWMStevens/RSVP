@@ -93,9 +93,10 @@
                     android:orientation="vertical">
 
                     <!-- The labels are views of their own, so that their colours follow the phone's theme.
-                         With the time on the left, time and label stand above the title; on the right they stand
-                         at the end of the title's first line, in `first_line`. The app shows one of the two
-                         places and sets both, as rows are reused -->
+                         With the time on the left, the time stands above the title, or in the column beside it
+                         in Ticket and Board; on the right the time and the label stand at the end of the
+                         title's first line, in `first_line`. The app shows one of the two places and sets
+                         both, as rows are reused -->
                     <LinearLayout
                         android:id="@+id/time_line"
                         android:layout_width="match_parent"
