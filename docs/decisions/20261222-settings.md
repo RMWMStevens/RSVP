@@ -211,3 +211,13 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 - **The sizes of 0.1.2:** 100% each.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 22. How do you see more settings at once?
+
+**Decision:** a handle at the panel's edge pulls it up from 54% to 91% of the screen (from 62% with large text), and down again; a tap on it does the same as a drag (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **A handle to pull it up (chosen).**
+- **The same handle, and the panel see-through while a slider is held.**
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
