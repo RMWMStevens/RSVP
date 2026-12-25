@@ -17,6 +17,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -29,6 +30,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -42,10 +44,13 @@ import kotlin.math.abs
 
 private const val TAB = "tab"
 private const val TOP = "top"
+private const val TALL = "tall"
 
 /** The share of the screen's height that the panel takes, at normal and at large text. */
 private const val PANEL_SHARE = 0.54f
 private const val PANEL_SHARE_LARGE = 0.62f
+/** The share when the handle has pulled the panel up. */
+private const val PANEL_SHARE_TALL = 0.91f
 
 /** From this text size on, and on a screen lower than this, all under the top bar scrolls. */
 private const val LARGE_TEXT = 1.5f
@@ -71,11 +76,18 @@ class EditActivity : Activity() {
 
     private var tab = Tab.CALENDARS
     private var atTop = false
+    private var tall = false
     private var bars: Insets = Insets.NONE
     private var dialog: AlertDialog? = null
     private var shownChoices: List<String> = emptyList()
 
+    /** While the handle is dragged: the panel's height, and where the drag started. */
+    private var dragHeight: Int? = null
+    private var dragFrom = 0f
+    private var dragStartHeight = 0
+
     private lateinit var panel: LinearLayout
+    private lateinit var handle: ImageButton
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
     private lateinit var result: View
@@ -99,6 +111,7 @@ class EditActivity : Activity() {
         savedInstanceState?.let {
             tab = Tab.entries[it.getInt(TAB)]
             atTop = it.getBoolean(TOP)
+            tall = it.getBoolean(TALL)
         }
         // Up to Android 14 a window stays clear of the system bars unless asked; from 15 it never does
         @Suppress("DEPRECATION")
@@ -124,6 +137,7 @@ class EditActivity : Activity() {
         super.onSaveInstanceState(outState)
         outState.putInt(TAB, tab.ordinal)
         outState.putBoolean(TOP, atTop)
+        outState.putBoolean(TALL, tall)
     }
 
     override fun onDestroy() {
@@ -193,15 +207,15 @@ class EditActivity : Activity() {
             placePanel()
             insets
         }
+        handle = panelHandle()
+        placeHandle()
         placePanel()
         return root
     }
 
     /** Puts the panel at the bottom or the top of the screen, clear of the system bars. */
     private fun placePanel() {
-        val share = if (resources.configuration.fontScale >= LARGE_TEXT) PANEL_SHARE_LARGE else PANEL_SHARE
-        val inset = if (atTop) bars.top else bars.bottom
-        val height = (resources.displayMetrics.heightPixels * share).toInt() + inset
+        val height = dragHeight ?: panelHeight(tall)
         panel.layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, height, if (atTop) Gravity.TOP else Gravity.BOTTOM)
         panel.setBackgroundResource(if (atTop) R.drawable.edit_panel_top else R.drawable.edit_panel)
         panel.setPadding(
@@ -211,6 +225,7 @@ class EditActivity : Activity() {
             if (atTop) dp(8) else bars.bottom,
         )
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
+        handle.contentDescription = getString(if (tall) R.string.panel_shorter else R.string.panel_taller)
         // The system bar over the light theme's panel takes dark icons, the one over the wallpaper white ones.
         // Null until the panel is in the window: the insets call this again then
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
@@ -225,6 +240,88 @@ class EditActivity : Activity() {
         panel.windowInsetsController?.setSystemBarsAppearance(dark, status or navigation)
     }
 
+    /** The panel's height in pixels, low or pulled up, clear of the system bars. */
+    private fun panelHeight(pulledUp: Boolean): Int {
+        val share = when {
+            pulledUp -> PANEL_SHARE_TALL
+            resources.configuration.fontScale >= LARGE_TEXT -> PANEL_SHARE_LARGE
+            else -> PANEL_SHARE
+        }
+        val height = (resources.displayMetrics.heightPixels * share).toInt() + if (atTop) bars.top else bars.bottom
+        // A share of the height can reach under the bar on the other side on a short screen; stay clear of it
+        return height.coerceAtMost(
+            windowManager.currentWindowMetrics.bounds.height() - if (atTop) bars.bottom else bars.top
+        )
+    }
+
+    /**
+     * The handle that pulls the panel up and lets it down again: a short line in a 44 dp touch area. A tap
+     * toggles, a drag follows the finger and snaps to low or pulled up when it is let go.
+     */
+    private fun panelHandle(): ImageButton {
+        return ImageButton(this).apply {
+            // The line is the image, at its own size; the button gives TalkBack the role
+            scaleType = ImageView.ScaleType.CENTER
+            setImageDrawable(GradientDrawable().apply {
+                cornerRadius = dp(2).toFloat()
+                setColor(getColor(R.color.edit_text_soft))
+                setSize(dp(40), dp(4))
+            })
+            background = null
+            setOnClickListener {
+                tall = !tall
+                placePanel()
+            }
+            setOnTouchListener { view, event ->
+                // A tap goes through performClick, so that TalkBack's tap does the same; a drag does not
+                if (event.actionMasked == MotionEvent.ACTION_UP && dragHeight == null) view.performClick()
+                else dragHandle(event)
+                true
+            }
+        }
+    }
+
+    /** Puts the handle at the panel's upper edge at the bottom of the screen, at its lower edge at the top. */
+    private fun placeHandle() {
+        panel.removeView(handle)
+        val params = LinearLayout.LayoutParams(dp(96), dp(44))
+        params.gravity = Gravity.CENTER_HORIZONTAL
+        // Overlaps the next view by 14 dp, as in the mockup, so it costs 30 dp of the panel. At the bottom
+        // that view is the top bar, with no button in the middle; at the top the handle lies over the list
+        // and takes the touch
+        if (atTop) {
+            params.topMargin = -dp(14)
+            panel.addView(handle, params)
+        } else {
+            params.bottomMargin = -dp(14)
+            panel.addView(handle, 0, params)
+        }
+    }
+
+    /** Lets the handle follow the finger while it is dragged, and snaps to the nearer height when it is let go. */
+    private fun dragHandle(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                dragFrom = event.rawY
+                dragStartHeight = panel.height
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val moved = event.rawY - dragFrom
+                if (dragHeight == null && abs(moved) < dp(8).toFloat()) return
+                // At the bottom the panel grows when the finger goes up, at the top when it goes down
+                val grown = if (atTop) moved else -moved
+                dragHeight = (dragStartHeight + grown).toInt()
+                    .coerceIn(panelHeight(false), panelHeight(true))
+                placePanel()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragHeight?.let { tall = it > (panelHeight(false) + panelHeight(true)) / 2 }
+                dragHeight = null
+                placePanel()
+            }
+        }
+    }
+
     private fun topBar(): View {
         val bar = row()
         val name = widgetNames().getValue(widgetId)
@@ -237,6 +334,7 @@ class EditActivity : Activity() {
             background = selectable(android.R.attr.selectableItemBackgroundBorderless)
             setOnClickListener {
                 atTop = !atTop
+                placeHandle()
                 placePanel()
             }
         }
