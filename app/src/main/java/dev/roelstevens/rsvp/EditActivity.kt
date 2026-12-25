@@ -247,7 +247,11 @@ class EditActivity : Activity() {
             resources.configuration.fontScale >= LARGE_TEXT -> PANEL_SHARE_LARGE
             else -> PANEL_SHARE
         }
-        return (resources.displayMetrics.heightPixels * share).toInt() + if (atTop) bars.top else bars.bottom
+        val height = (resources.displayMetrics.heightPixels * share).toInt() + if (atTop) bars.top else bars.bottom
+        // A share of the height can reach under the bar on the other side on a short screen; stay clear of it
+        return height.coerceAtMost(
+            windowManager.currentWindowMetrics.bounds.height() - if (atTop) bars.bottom else bars.top
+        )
     }
 
     /**
