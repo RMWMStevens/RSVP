@@ -129,9 +129,13 @@ class MainActivity : Activity() {
             R.id.step_keep_marker, R.id.step_keep_title,
             R.id.step_keep_row, R.id.step_keep_body, R.id.open_app_info,
         )
-        // The (i) and its text belong to the to-do state only
+        // The (i) and its text belong to the to-do state only. The (i) makes the title row 44 dp high,
+        // so the number centres over that row while the step is to do
         keepInfo.button.visibility = if (kept) View.GONE else View.VISIBLE
         if (kept) keepInfo.close()
+        val marker = findViewById<TextView>(R.id.step_keep_marker)
+        marker.layoutParams = marker.layoutParams.apply { height = if (kept) WRAP_CONTENT else dp(44) }
+        marker.gravity = if (kept) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START
         step(
             CalendarWidgetProvider.placed(this, widgets).isNotEmpty(), 3,
             R.string.step_widget_todo, R.string.step_widget_done,
