@@ -11,11 +11,15 @@ cropped (the top 153 px are cut off), so its boxes are 153 px higher than the du
 Run: python tools/contrast_check.py [folder with the pictures]
 The pictures are the Zenfone screenshots of the app screen, the settings panel and a dialog, kept outside
 the repo (the autopilot folder for the feature, copied to the note's built/ folder for Roel).
+Exits with status 1 when any pair measures under the needed contrast, so a caller (CI, the autopilot) can
+read the exit code; it prints FAIL for each such pair either way.
 """
 import sys
 from PIL import Image
 
 FOLDER = sys.argv[1] if len(sys.argv) > 1 else r'C:/Users/Roel/.rs-autopilot/items/rsvp-pr-5-of-pixel-findings'
+
+failures = 0
 
 
 def luminance(rgb):
@@ -33,6 +37,7 @@ def contrast(a, b):
 
 
 def check(image, name, box, needed):
+    global failures
     im = Image.open(f'{FOLDER}/{image}').convert('RGB')
     pixels = sorted(im.crop(box).getdata(), key=luminance)
     # The darkest and lightest twentieths: the cores of the text and the background
@@ -41,6 +46,8 @@ def check(image, name, box, needed):
     light = tuple(sum(c[i] for c in pixels[-n:]) // n for i in range(3))
     found = contrast(dark, light)
     verdict = 'pass' if found >= needed else 'FAIL'
+    if found < needed:
+        failures += 1
     print(f'{verdict} {name}: {found:.2f}:1 (need {needed}) dark={dark} light={light}')
 
 
@@ -60,3 +67,7 @@ check('panel-logoed.png', 'panel Done, orange on navy', (865, 1130, 965, 1175), 
 check('panel-logoed.png', 'panel tab chosen, orange on navy', (485, 1460, 595, 1505), 4.5)
 check('panel-logoed.png', 'panel tab unchosen, soft white on navy', (55, 1430, 365, 1535), 4.5)
 check('panel-logoed.png', 'panel style chosen, orange on navy', (55, 1670, 250, 1775), 4.5)
+
+if failures:
+    print(f'{failures} pairs under the needed contrast')
+    sys.exit(1)
