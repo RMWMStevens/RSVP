@@ -28,6 +28,29 @@ class LabelsTest {
     }
 
     @Test
+    fun labelsOf_sharedCalendar_takesTheLabelsOfEveryCopy() {
+        val shared = calendar(1, owned = true).copy(ids = setOf(1L, 2L, 3L))
+
+        assertEquals(setOf("me"), labelsOf(shared, emptyMap()))
+        assertEquals(setOf("club", "work"), labelsOf(shared, mapOf(2L to setOf("work"), 3L to setOf("club"))))
+        // Taken off under one ID stays off, also for a calendar of your own
+        assertEquals(emptySet<String>(), labelsOf(shared, mapOf(3L to emptySet())))
+    }
+
+    @Test
+    fun filterOf_tickAndLabelOnACopy_countForTheCalendar() {
+        val shared = listOf(calendar(1).copy(ids = setOf(1L, 2L)))
+        val labels = mapOf(2L to setOf("work"))
+
+        val filter = filterOf(shared, ticked = setOf(2L), labels, saved = "work")
+
+        assertEquals(listOf("work"), filter.stepped)
+        // The ID that stays, so that the copy's events are not listed too
+        assertEquals(setOf(1L), shownCalendars(shared, setOf(2L), labels, filter))
+        assertEquals(setOf(1L), shownCalendars(shared, setOf(1L, 2L), labels, Filter(emptyList(), null)))
+    }
+
+    @Test
     fun normalizeLabel_spacesAndCase_followsTheKnownSpelling() {
         assertEquals("Work", normalizeLabel("  work ", listOf("Work")))
         assertEquals("me", normalizeLabel("Me", emptyList()))

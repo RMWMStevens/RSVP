@@ -40,6 +40,16 @@ class ContentTest {
     }
 
     @Test
+    fun loadedContent_tickOnACopy_listsTheSharedCalendarOnce() {
+        val shared = listOf(PhoneCalendar(1, "Shared", "account", synced = true, ids = setOf(1L, 2L)))
+        // The storage has the event under both rows
+        val both = CalendarData(true, shared, listOf(event(1, 1), event(2, 2)))
+
+        assertEquals(listOf(1L), loaded(WidgetSettings(calendars = setOf(2)), both).ids())
+        assertEquals(listOf(1L), loaded(WidgetSettings(calendars = setOf(1, 2)), both).ids())
+    }
+
+    @Test
     fun loadedContent_nothingUnderALabel_namesTheLabelAndTheDays() {
         val result = loaded(settings.copy(days = 7, show = "work"), CalendarData(true, calendars, emptyList()))
 

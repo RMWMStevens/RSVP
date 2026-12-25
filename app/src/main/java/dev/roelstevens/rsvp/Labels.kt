@@ -15,11 +15,18 @@ const val ALL = "all"
 const val MAX_LABEL = 8
 
 /**
- * Returns a calendar's labels: the ones picked for it, or "me" for a calendar of your own that nothing was
- * picked for. [picked] has a calendar only after its labels were changed, so a label taken off stays off.
+ * Returns a calendar's labels: the ones picked under any of its IDs, or "me" for a calendar of your own that
+ * nothing was picked for. [picked] has a calendar only after its labels were changed, so a label taken off
+ * stays off.
  */
-fun labelsOf(calendar: PhoneCalendar, picked: Map<Long, Set<String>>): Set<String> =
-    picked[calendar.id] ?: if (calendar.owned) setOf(ME) else emptySet()
+fun labelsOf(calendar: PhoneCalendar, picked: Map<Long, Set<String>>): Set<String> {
+    val saved = calendar.ids.mapNotNull { picked[it] }
+    return when {
+        saved.isNotEmpty() -> saved.flatten().toSet()
+        calendar.owned -> setOf(ME)
+        else -> emptySet()
+    }
+}
 
 /** Returns [labels] with "me" first, then by name. */
 fun sortedLabels(labels: Collection<String>): List<String> =
@@ -61,17 +68,18 @@ fun filterOf(
     saved: String?,
 ): Filter {
     val choices = sortedLabels(calendars.flatMap { labelsOf(it, picked) })
-    val stepped = sortedLabels(calendars.filter { it.id in ticked }.flatMap { labelsOf(it, picked) })
+    val stepped = sortedLabels(calendars.filter { it.tickedIn(ticked) }.flatMap { labelsOf(it, picked) })
     return Filter(choices, saved?.takeIf { it in choices }, stepped)
 }
 
-/** Returns the ticked calendars that the [filter] lets through. */
+/** Returns the ticked calendars that the [filter] lets through, by the ID that stays: never a copy's. */
 fun shownCalendars(
     calendars: List<PhoneCalendar>,
     ticked: Set<Long>,
     picked: Map<Long, Set<String>>,
     filter: Filter,
 ): Set<Long> {
-    val label = filter.shown ?: return ticked
-    return calendars.filter { it.id in ticked && label in labelsOf(it, picked) }.map { it.id }.toSet()
+    val label = filter.shown
+    return calendars.filter { it.tickedIn(ticked) && (label == null || label in labelsOf(it, picked)) }
+        .map { it.id }.toSet()
 }

@@ -184,3 +184,11 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 - **Keep the old list and say why.**
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 19. Does a calendar that two accounts share show twice?
+
+**Decision:** no, once, in the settings and in the widget (Roel, 2026-12-25, from his note).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

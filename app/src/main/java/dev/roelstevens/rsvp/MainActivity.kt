@@ -98,8 +98,10 @@ class MainActivity : Activity() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
         val store = SettingsStore(preferences(this))
         val calendars = if (hasCalendarAccess(this)) readCalendars(this) else null
-        val known = calendars.orEmpty().map { it.id }
-        val first = placed.firstOrNull { id -> store.settings(id).calendars.none { it in known } }
+        val first = placed.firstOrNull { id ->
+            val ticked = store.settings(id).calendars
+            calendars.orEmpty().none { it.tickedIn(ticked) }
+        }
         val done = placed.isNotEmpty() && first == null
         step(
             done, 4,

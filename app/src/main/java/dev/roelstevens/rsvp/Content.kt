@@ -82,7 +82,7 @@ fun loadedContent(
     val agenda = agenda(events, shownCalendars(calendars, ticked, picked, filter), now, zone, options)
     if (agenda.sections.isEmpty()) {
         // The IDs of the picked calendars change when their account is added again
-        val gone = calendars.none { it.id in ticked }
+        val gone = calendars.none { it.tickedIn(ticked) }
         return message(if (gone) Reason.PICK_CALENDARS else Reason.NO_EVENTS, agenda.nextChange)
     }
     return LoadedContent(WidgetContent.Events(agenda, zone), filter, agenda.nextChange)
