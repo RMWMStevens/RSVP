@@ -19,13 +19,15 @@ class CalendarStoreTest {
         level,
     )
 
-    private fun joined(vararg rows: CalendarRow) = joinCopies(rows.toList()).map { it.id to it.copies }
+    private fun joined(vararg rows: CalendarRow) = joinCopies(rows.toList()).map { it.id to it.ids }
+
+    private val apart = listOf(1L to setOf(1L), 2L to setOf(2L))
 
     @Test
     fun joinCopies_oneOwnerUnderTwoAccounts_keepsTheOwnersOwnRow() {
         val result = joined(row(1, "other@x.test", "owner@x.test"), row(2, "owner@x.test", "owner@x.test"))
 
-        assertEquals(listOf(2L to setOf(1L)), result)
+        assertEquals(listOf(2L to setOf(1L, 2L)), result)
     }
 
     @Test
@@ -35,7 +37,7 @@ class CalendarStoreTest {
             row(2, "other@x.test", "owner@x.test", level = 200),
         )
 
-        assertEquals(listOf(2L to setOf(1L)), result)
+        assertEquals(listOf(2L to setOf(1L, 2L)), result)
     }
 
     @Test
@@ -43,11 +45,11 @@ class CalendarStoreTest {
         val holidays = "holiday@group.x.test"
 
         assertEquals(
-            listOf(2L to setOf(1L)),
+            listOf(2L to setOf(1L, 2L)),
             joined(row(1, "a@x.test", holidays, level = 200), row(2, "b@x.test", holidays, level = 600)),
         )
         assertEquals(
-            listOf(1L to setOf(2L)),
+            listOf(1L to setOf(1L, 2L)),
             joined(row(2, "a@x.test", holidays, level = 200), row(1, "b@x.test", holidays, level = 200)),
         )
     }
@@ -65,13 +67,24 @@ class CalendarStoreTest {
     }
 
     @Test
-    fun joinCopies_otherOwnerTypeContactsOrNoOwner_keepsEveryRow() {
-        val apart = listOf(1L to emptySet<Long>(), 2L to emptySet())
-        val contacts = "addressbook#contacts@group.x.test"
-
+    fun joinCopies_differentOwners_keepsEveryRow() {
         assertEquals(apart, joined(row(1, "a@x.test", "a@x.test"), row(2, "a@x.test", "b@x.test")))
+    }
+
+    @Test
+    fun joinCopies_otherAccountType_keepsEveryRow() {
         assertEquals(apart, joined(row(1, "me", "me", type = "LOCAL"), row(2, "me", "me", type = "LOCAL")))
-        assertEquals(apart, joined(row(1, "a@x.test", contacts), row(2, "b@x.test", contacts)))
+    }
+
+    @Test
+    fun joinCopies_contactsBirthdays_keepsEveryRow() {
+        for (owner in listOf("#contacts@group.x.test", "addressbook#contacts@group.x.test")) {
+            assertEquals(owner, apart, joined(row(1, "a@x.test", owner), row(2, "b@x.test", owner)))
+        }
+    }
+
+    @Test
+    fun joinCopies_noOwner_keepsEveryRow() {
         assertEquals(apart, joined(row(1, "a@x.test", ""), row(2, "b@x.test", "")))
     }
 }

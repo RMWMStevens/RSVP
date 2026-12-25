@@ -15,8 +15,8 @@ import java.time.ZoneId
 // The phone's calendar storage, which RSVP only reads
 
 /**
- * A calendar on the phone. [owned] is one of the person's own, as the storage says. [copies] are the IDs
- * under which other accounts have the same calendar.
+ * A calendar on the phone. [owned] is one of the person's own, as the storage says. [ids] are its own [id]
+ * and those under which other accounts have the same calendar: a tick or label saved on any of them counts.
  */
 data class PhoneCalendar(
     val id: Long,
@@ -25,11 +25,8 @@ data class PhoneCalendar(
     val synced: Boolean,
     val owned: Boolean = false,
     val color: Int = 0,
-    val copies: Set<Long> = emptySet(),
+    val ids: Set<Long> = setOf(id),
 ) {
-    /** Every ID of this calendar: a tick or label saved on any of them counts. */
-    val ids: Set<Long> get() = copies + id
-
     fun tickedIn(ticked: Set<Long>): Boolean = ids.any { it in ticked }
 }
 
@@ -39,14 +36,15 @@ data class CalendarRow(val calendar: PhoneCalendar, val accountType: String, val
 /**
  * Returns each calendar once. A Google calendar that is under several accounts has one row per account, all
  * with the same owner. The row that stays is a synced one, then the one in its owner's own account, then the
- * one with the highest access level, then the lowest ID. In other account types every row stays: there the
- * owner can be the account itself, for each of its calendars. So does the calendar of the contacts'
- * birthdays: it has one owner name in every account, with other contacts in each.
+ * one with the highest access level, then the lowest ID.
+ *
+ * Two kinds of row are never joined. Other account types: there the owner can be the account itself, for
+ * each of its calendars. The contacts' birthdays: that calendar has the same owner name in every account,
+ * but other contacts in each.
  */
 fun joinCopies(rows: List<CalendarRow>): List<PhoneCalendar> =
     rows.groupBy { row ->
-        val shared = row.accountType == GOOGLE_ACCOUNT && row.owner.isNotEmpty() &&
-            !row.owner.startsWith(CONTACTS_OWNER)
+        val shared = row.accountType == GOOGLE_ACCOUNT && row.owner.isNotEmpty() && CONTACTS_OWNER !in row.owner
         if (shared) row.owner else row.calendar.id
     }.values.map { same ->
         val kept = same.minWith(
@@ -55,15 +53,13 @@ fun joinCopies(rows: List<CalendarRow>): List<PhoneCalendar> =
                 .thenByDescending { it.accessLevel }
                 .thenBy { it.calendar.id },
         ).calendar
-        kept.copy(
-            owned = same.any { it.calendar.owned },
-            copies = same.map { it.calendar.id }.toSet() - kept.id,
-        )
+        kept.copy(owned = same.any { it.calendar.owned }, ids = same.map { it.calendar.id }.toSet())
     }
 
 private const val GOOGLE_ACCOUNT = "com.google"
 
-private const val CONTACTS_OWNER = "addressbook#contacts@"
+/** Part of both owner names Google has used for that calendar, "#contacts@…" and "addressbook#contacts@…". */
+private const val CONTACTS_OWNER = "#contacts@"
 
 fun hasCalendarAccess(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED

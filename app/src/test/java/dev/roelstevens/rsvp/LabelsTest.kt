@@ -29,7 +29,7 @@ class LabelsTest {
 
     @Test
     fun labelsOf_sharedCalendar_takesTheLabelsOfEveryCopy() {
-        val shared = calendar(1, owned = true).copy(copies = setOf(2L, 3L))
+        val shared = calendar(1, owned = true).copy(ids = setOf(1L, 2L, 3L))
 
         assertEquals(setOf("me"), labelsOf(shared, emptyMap()))
         assertEquals(setOf("club", "work"), labelsOf(shared, mapOf(2L to setOf("work"), 3L to setOf("club"))))
@@ -39,7 +39,7 @@ class LabelsTest {
 
     @Test
     fun filterOf_tickAndLabelOnACopy_countForTheCalendar() {
-        val shared = listOf(calendar(1).copy(copies = setOf(2L)))
+        val shared = listOf(calendar(1).copy(ids = setOf(1L, 2L)))
         val labels = mapOf(2L to setOf("work"))
 
         val filter = filterOf(shared, ticked = setOf(2L), labels, saved = "work")

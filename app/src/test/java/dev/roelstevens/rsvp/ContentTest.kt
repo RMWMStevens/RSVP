@@ -41,7 +41,7 @@ class ContentTest {
 
     @Test
     fun loadedContent_tickOnACopy_listsTheSharedCalendarOnce() {
-        val shared = listOf(PhoneCalendar(1, "Shared", "account", synced = true, copies = setOf(2L)))
+        val shared = listOf(PhoneCalendar(1, "Shared", "account", synced = true, ids = setOf(1L, 2L)))
         // The storage has the event under both rows
         val both = CalendarData(true, shared, listOf(event(1, 1), event(2, 2)))
 
