@@ -68,6 +68,11 @@
     <string name="ended">Ended</string>
     <string name="hold_widget">Press and hold a widget, then tap the pencil or gear, to change its settings</string>
 
+    <!-- The choice of the app's colours, below the steps on the app screen -->
+    <string name="colours_of_the_app">Colours of the app</string>
+    <string name="colours_phone">Your phone’s</string>
+    <string name="colours_rsvp">RSVP’s</string>
+
     <!-- The credits at the bottom of the app screen -->
     <string name="credits">Credits</string>
     <string name="credit_based">RSVP is based on the calendar widget by Francisco Franco. I used it for years.</string>
@@ -142,6 +147,7 @@
     <string name="style_board">Board</string>
     <string name="style_material">Material</string>
     <string name="style_metro">Metro</string>
+    <string name="style_rsvp">RSVP</string>
     <string name="style_now">Style: %1$s.</string>
     <string name="background">Background</string>
     <string name="percent">%1$d%%</string>

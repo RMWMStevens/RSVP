@@ -25,6 +25,8 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy: it is a setting.
 
+**Since [record 14](#14-does-the-widget-get-the-logos-colours-too):** the RSVP style has the text shadow below 65% too.
+
 ## 3. Hard or soft edges?
 
 **Decision:** soft: the list fades at its top and bottom, and the background fades into the wallpaper (Roel, 2026-12-08, from a note line).
@@ -123,6 +125,8 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 
 **Why:** the white highlight did not show on an almost white card. **Undo:** easy.
 
+**Since [record 14](#14-does-the-widget-get-the-logos-colours-too):** the RSVP style keeps the white highlight too.
+
 ## 12. Where does the background end?
 
 **Decision:** at the widget's edge, fading out over the last 4 dp; Metro keeps its rectangle (Roel, 2026-12-25, from the autopilot question). Adds to [record 3](#3-hard-or-soft-edges).
@@ -132,3 +136,25 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 - **Sharp at the edge.**
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy: one image.
+
+## 13. Which look has the app's own screen?
+
+**Decision:** one choice on the app screen, below the steps: "Your phone's" (the start, today's look) or "RSVP's": Synth in the logo's colours, always dark; it colours the app screen, every widget's settings panel and their dialogs (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **One choice for the app screen and the panel (chosen).**
+- **The app screen always RSVP's, the panel by choice.**
+- **Both always RSVP's.**
+- An earlier round offered: Synth dark; Synth with a light version; the phone's colours, tidier.
+
+**Why:** the app screen did not match the widget's look. **Undo:** easy: it is a setting.
+
+## 14. Does the widget get the logo's colours too?
+
+**Decision:** yes, as a ninth style "RSVP", last in the list: Synth with the line, the date's glow, the day lines, the time-left label and the background in the logo's colours; events keep their calendar's colour, and Synth stays the start (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **A ninth style "RSVP" (chosen).**
+- **No, only the app.**
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy: one entry in the style setting.

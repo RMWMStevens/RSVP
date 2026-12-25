@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="icon_background">#0D1C3D</color>
+
+    <!-- The logo's colours, for the app screen and the settings panel when "RSVP's" is picked.
+         Text is at least 4.5:1 and edges at least 3:1 on the navy (WidgetStyleTest) -->
+    <color name="logo_navy">#0D1C3D</color>
+    <color name="logo_orange">#FFA24A</color>
+    <color name="logo_todo">#FF7040</color>
+    <color name="logo_white">#FFFFFF</color>
+    <color name="logo_soft_white">#C9D1E4</color>
+    <color name="logo_outline">#8995B3</color>
 </resources>

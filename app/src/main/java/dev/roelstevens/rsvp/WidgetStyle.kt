@@ -3,11 +3,12 @@ package dev.roelstevens.rsvp
 import kotlin.math.pow
 
 // How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
-// the widget draws. The styles with plates are in Plates.kt.
+// the widget draws; only the line under the top bar is an image from res. The styles with plates are in
+// Plates.kt.
 
 /**
- * The background colour of the styles without plates, at the opacity of the background setting. The soft
- * image and both widgets' previews in res have it too.
+ * The default background colour of the styles without plates, at the opacity of the background setting.
+ * RSVP has its own; the soft image and both widgets' previews in res have this one too.
  */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 
@@ -23,15 +24,16 @@ const val TEXT = 0xFFFFFFFF.toInt()
 const val TEXT_SOFT = 0xD9FFFFFF.toInt()
 const val HEADING_TEXT = 0xDBFFFFFF.toInt()
 
-/** The text of the "Now" label. */
+/** The default text of the "Now" label, on the fill of a style without plates; RSVP has its own. */
 const val NOW_TEXT = BACKGROUND_COLOR
 
 /** The cyan light around a drawn date. */
 private const val DATE_HALO = 0x5900E5FF
 private const val DATE_HALO_WEAK = 0x3800E5FF
 
-/** Returns the light around a drawn date. Without the text shadow it is weaker, or a small date reads badly. */
-fun dateHalo(background: Int): Int = if (hasShadow(background)) DATE_HALO else DATE_HALO_WEAK
+/** The orange light around a drawn date in the RSVP style, in the logo's colours. */
+private const val LOGO_HALO = 0x59FF7A40
+private const val LOGO_HALO_WEAK = 0x38FF7A40
 
 private const val CYAN = 0xFF7FF6FF.toInt()
 
@@ -52,6 +54,15 @@ enum class WidgetStyle(
     val cardOther: Int,
     /** The colour behind the "Now" label. */
     val nowFill: Int,
+    /** The background colour, which the soft image is tinted with. */
+    val backgroundColor: Int = BACKGROUND_COLOR,
+    /** The text of the "Now" label, on [nowFill]. */
+    val nowText: Int = NOW_TEXT,
+    /** The light around a drawn date, with the text shadow and without it. */
+    val halo: Int = DATE_HALO,
+    val haloWeak: Int = DATE_HALO_WEAK,
+    /** The image of the line under the top bar. */
+    val headerLineImage: Int = R.drawable.header_line,
     /** For a style with every text on a plate of its own: then the values above are not used. */
     val plates: Plates? = null,
 ) {
@@ -90,6 +101,24 @@ enum class WidgetStyle(
     BOARD(BOARD_PLATES),
     MATERIAL(MATERIAL_PLATES),
     METRO(METRO_PLATES),
+    /** Synth in the logo's colours: the line, the date's glow, the day lines and the "Now" label orange. */
+    RSVP(
+        drawnText = true,
+        glow = true,
+        pill = Pill.GLOWING,
+        headerLine = true,
+        headingLine = 0x73FFA24A,
+        todayWhite = 12,
+        cardOther = 3,
+        nowFill = 0xFFFFA24A.toInt(),
+        // Darker than the logo's navy: navy gives 4.12:1 on today's card at 65% on a white wallpaper,
+        // this 4.53:1 (calculated)
+        backgroundColor = 0xFF081024.toInt(),
+        nowText = 0xFF0D1C3D.toInt(),
+        halo = LOGO_HALO,
+        haloWeak = LOGO_HALO_WEAK,
+        headerLineImage = R.drawable.header_line_logo,
+    ),
     ;
 
     constructor(plates: Plates) : this(
@@ -110,6 +139,9 @@ enum class WidgetStyle(
      */
     fun cardToday(background: Int): Int =
         if (this == CLASSIC && background >= SHADOW_BELOW) minOf(todayWhite, background - 51) else todayWhite
+
+    /** Returns the light around a drawn date. Without the text shadow it is weaker, or a small date reads badly. */
+    fun dateHalo(background: Int): Int = if (hasShadow(background)) halo else haloWeak
 }
 
 /** A slider's range in percent: its least, its most, its step and where a widget starts. */

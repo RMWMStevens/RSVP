@@ -13,7 +13,7 @@
                     <item
                         android:gravity="bottom"
                         android:height="3dp">
-                        <color android:color="@color/edit_accent" />
+                        <color android:color="?attr/editAccent" />
                     </item>
                 </layer-list>
             </item>
@@ -25,7 +25,7 @@
                 <shape android:shape="rectangle">
                     <stroke
                         android:width="3dp"
-                        android:color="@color/edit_text" />
+                        android:color="?attr/editText" />
                 </shape>
             </item>
         </selector>
