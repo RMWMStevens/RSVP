@@ -13,21 +13,23 @@ class StringsTest {
     @Test
     fun texts_inSight_areAtMost80CharactersUnlessMore() {
         val xml = File("src/main/res/values/strings.xml").readText()
-        val over = mutableListOf<String>()
-        val string = Regex("""<string name="(\w+)"[^>]*>([^<]+)</string>""")
+        val texts = mutableListOf<Pair<String, String>>()
+        val string = Regex("""<string name="(\w+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
         for (match in string.findAll(xml)) {
             val (name, value) = match.destructured
-            if (value.length > 80 && !name.endsWith("_more")) over += "$name (${value.length})"
+            texts += name to value
         }
         val plurals = Regex("""<plurals name="(\w+)">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
-        val item = Regex("""<item quantity="\w+">([^<]+)</item>""")
+        val item = Regex("""<item quantity="\w+">(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
         for (match in plurals.findAll(xml)) {
             val (name, body) = match.destructured
             for (one in item.findAll(body)) {
-                val value = one.groupValues[1]
-                if (value.length > 80 && !name.endsWith("_more")) over += "$name (${value.length})"
+                texts += name to one.groupValues[1]
             }
         }
+        assertTrue("No strings read", texts.isNotEmpty())
+        val over = texts.filter { (name, value) -> value.length > 80 && !name.endsWith("_more") }
+            .map { (name, value) -> "$name (${value.length})" }
         assertTrue("Over 80 characters: $over", over.isEmpty())
     }
 }
