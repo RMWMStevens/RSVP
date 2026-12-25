@@ -15,7 +15,7 @@ import java.time.ZoneId
  * - `style` (a name of [WidgetStyle], such as metro), `background` (0 to 95), `space` (20 to 140), `text` (80 to
  *   130) and `date` (60 to 130), the sliders of the look, are saved for every widget;
  * - `place` (left or right) and `length` (0 or 1) are the place of the time and whether its length shows, saved
- *   for every widget like the sliders;
+ *   for every widget like the sliders; any other value fails, as for `events`;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
  *   event colours that are hard to see on a card, ranges: events of several days that start later, or long:
@@ -60,6 +60,14 @@ class TestWidgetReceiver : BroadcastReceiver() {
             else -> throw IllegalArgumentException("Unknown events: $events. See the list above this class")
         }
         val loadMillis = SystemClock.elapsedRealtime() - started
+        val place = intent.getStringExtra("place")
+        if (place != null && place != "left" && place != "right") {
+            throw IllegalArgumentException("Unknown place: $place. See the list above this class")
+        }
+        val length = intent.getIntExtra("length", -1)
+        if (length != -1 && length != 0 && length != 1) {
+            throw IllegalArgumentException("Unknown length: $length. See the list above this class")
+        }
         for (id in CalendarWidgetProvider.placed(context, manager)) {
             val drawStarted = SystemClock.elapsedRealtime()
             val saved = store.settings(id)
@@ -71,8 +79,6 @@ class TestWidgetReceiver : BroadcastReceiver() {
                 intent.getIntExtra("text", saved.look.eventText),
                 intent.getIntExtra("date", saved.look.dateText),
             )
-            val place = intent.getStringExtra("place")
-            val length = intent.getIntExtra("length", -1)
             val time = saved.time.copy(
                 right = if (place == null) saved.time.right else place == "right",
                 length = if (length < 0) saved.time.length else length == 1,
