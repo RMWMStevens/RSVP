@@ -2,7 +2,6 @@ package dev.roelstevens.rsvp
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.util.TypedValue
@@ -69,13 +68,14 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         button.setImageResource(if (now) R.drawable.info_icon_open else R.drawable.info_icon)
         button.imageTintList =
             ColorStateList.valueOf(button.context.colour(if (now) R.attr.editAccent else R.attr.editTextSoft))
+        val ripple = button.context.selectable(android.R.attr.selectableItemBackgroundBorderless)
         button.background = if (now) {
             // The faint fill inside the ring, under the ripple that shows a press and the keyboard focus
-            LayerDrawable(arrayOf(faintFill(button.context), borderlessRipple(button.context))).apply {
+            LayerDrawable(arrayOf(faintFill(button.context), ripple)).apply {
                 setLayerInset(0, button.context.dp(6), button.context.dp(6), button.context.dp(6), button.context.dp(6))
             }
         } else {
-            borderlessRipple(button.context)
+            ripple
         }
         button.stateDescription = button.context.getString(if (now) R.string.info_open else R.string.info_closed)
     }
@@ -86,19 +86,8 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         setColor(withAlpha(context.colour(R.attr.editAccent), if (context.isDark()) 0x29 else 0x1A))
     }
 
-    private fun borderlessRipple(context: Context) =
-        context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless)).let {
-            val drawable = requireNotNull(it.getDrawable(0))
-            it.recycle()
-            drawable
-        }
-
     /** Whether the screen's text is light, so its background is dark. */
-    private fun Context.isDark(): Boolean {
-        val text = colour(R.attr.editText)
-        val light = (0.2126 * Color.red(text) + 0.7152 * Color.green(text) + 0.0722 * Color.blue(text)) / 255
-        return light > 0.5
-    }
+    private fun Context.isDark() = luminance(colour(R.attr.editText)) > 0.5
 
     private fun withAlpha(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
 }

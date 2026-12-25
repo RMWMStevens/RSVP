@@ -1010,10 +1010,4 @@ class EditActivity : Activity() {
     private fun row() = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
 
     private fun matchWidth() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-
-    private fun selectable(attribute: Int) = obtainStyledAttributes(intArrayOf(attribute)).let {
-        val drawable = it.getDrawable(0)
-        it.recycle()
-        drawable
-    }
 }
