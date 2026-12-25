@@ -158,7 +158,8 @@ class EditActivity : Activity() {
         fixed.addView(showRow)
         // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
         // content description, the trick `widget_body.xml` has for the date. IMPORTANT_FOR_ACCESSIBILITY_YES,
-        // because AUTO sends a subtree event instead of a content-description event on the first change
+        // because under AUTO the first non-empty description switches the view to YES and sends a subtree
+        // event, not a content-description event (AOSP View.setContentDescription)
         result = View(this).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
