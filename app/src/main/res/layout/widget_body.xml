@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The background, then the header with the date and the label button (the refresh button stays in the
-     layout but is hidden behind SHOW_REFRESH), then the list of events or a message about why there is none.
+     layout, hidden there and at runtime behind SHOW_REFRESH), then the list of events or a message about why there is none.
      A tap that nothing else takes opens Google Calendar. What shows here
      before the first drawing is Synth with the home screen's own date -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
