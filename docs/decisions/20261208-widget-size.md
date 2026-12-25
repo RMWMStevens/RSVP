@@ -87,7 +87,7 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 **Decision:** cut to 50 characters, with "…" when longer (Roel picked a cap in the health note of 2026-12-23; the number is Claude's choice, set from a measurement on the Zenfone the same day).
 
 **Alternatives**
-- **Cut at 50 characters (chosen):** measured with 100 made-up events whose title, location and calendar name all reach the cap, with letters that take 3 bytes in UTF-8, the most per character: the largest update of one size is 333,144 bytes (Board style, measured with the time on the right and the length on), under the ~0.5 MB where Android can drop the home screen. On a tablet or fold each size adds its rows again; that case is not measured.
+- **Cut at 50 characters (chosen):** measured with 100 made-up events whose title, location and calendar name all reach the cap, with letters that take 3 bytes in UTF-8, the most per character: the largest update of one size is 333,104 bytes (Board style, measured with the time on the right and the length on), under the ~0.5 MB where Android can drop the home screen. On a tablet or fold each size adds its rows again; that case is not measured.
 - **Cut at 150 characters:** with those 3-byte letters the same list measured 479,616 bytes, too close to ~0.5 MB. With 1-byte letters it measured 329,616 bytes, but a text can hold any script.
 - **Shown whole, as record 7 said:** a very long text can crash the app or stop widget updates of all apps.
 
