@@ -98,19 +98,18 @@ class MainActivity : Activity() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
         val store = SettingsStore(preferences(this))
         val calendars = if (hasCalendarAccess(this)) readCalendars(this) else null
-        val without = placed.filter { id ->
-            calendars == null || calendars.none { it.id in store.settings(id).calendars }
-        }
-        val done = placed.isNotEmpty() && without.isEmpty()
+        val known = calendars.orEmpty().map { it.id }
+        val first = placed.firstOrNull { id -> store.settings(id).calendars.none { it in known } }
+        val done = placed.isNotEmpty() && first == null
         step(
             done, 4,
             R.string.pick_calendars, R.string.step_calendars_done,
-            R.id.step_calendars_marker, R.id.step_calendars_title, R.id.step_calendars_body, R.id.pick_calendars,
+            R.id.step_calendars_marker, R.id.step_calendars_title, R.id.step_calendars_body,
         )
         val button = findViewById<View>(R.id.pick_calendars)
-        button.visibility = if (!done && placed.isNotEmpty()) View.VISIBLE else View.GONE
+        button.visibility = if (first == null) View.GONE else View.VISIBLE
         button.setOnClickListener {
-            val id = without.firstOrNull() ?: placed.firstOrNull() ?: return@setOnClickListener
+            val id = first ?: return@setOnClickListener
             startActivity(
                 Intent(this, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             )
