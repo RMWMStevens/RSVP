@@ -13,7 +13,11 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -36,6 +40,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.Space
 import android.widget.Switch
 import android.widget.TextView
 import java.time.ZoneId
@@ -170,10 +175,13 @@ class EditActivity : Activity() {
         }
         panel.addView(topBar())
         val fixed = column()
-        fixed.addView(softText(getString(R.string.show)).apply {
-            isAccessibilityHeading = true
-            setPadding(0, dp(4), 0, 0)
+        val showInfo = InfoButton(this, getString(R.string.show), getString(R.string.show_more))
+        fixed.addView(FlowLayout(this).apply {
+            gap = dp(2)
+            addView(heading(getString(R.string.show), 16f))
+            addView(showInfo.button)
         })
+        fixed.addView(showInfo.box, panelBoxParams())
         showRow = choiceRow()
         fixed.addView(showRow)
         // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
@@ -217,6 +225,12 @@ class EditActivity : Activity() {
         placeHandle()
         placePanel()
         return root
+    }
+
+    /** The layout params of an (i) box in the panel: full width, with the room the mockup gives it. */
+    private fun panelBoxParams() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+        topMargin = dp(4)
+        bottomMargin = dp(6)
     }
 
     /** Puts the panel at the bottom or the top of the screen, clear of the system bars. */
@@ -451,7 +465,7 @@ class EditActivity : Activity() {
     private fun calendarRow(calendar: PhoneCalendar, ticked: Boolean, labels: Set<String>): View {
         val line = row()
         val box = CheckBox(this).apply {
-            text = if (calendar.synced) calendar.name else getString(R.string.not_synced, calendar.name)
+            text = if (calendar.synced) calendar.name else twoLines(calendar.name, getString(R.string.not_synced))
             textSize = 16f
             setTextColor(colour(R.attr.editText))
             isChecked = ticked
@@ -565,7 +579,15 @@ class EditActivity : Activity() {
         line.addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         line.addView(textButton(getString(R.string.add)) { add() })
         content.addView(line)
-        content.addView(softText(getString(R.string.label_rule)))
+        val ruleInfo = InfoButton(this, getString(R.string.more_about_labels), getString(R.string.label_rule_more))
+        content.addView(FlowLayout(this).apply {
+            gap = dp(2)
+            addView(softText(getString(R.string.label_rule)))
+            addView(ruleInfo.button)
+        })
+        content.addView(ruleInfo.box, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        })
 
         val shown = AlertDialog.Builder(this)
             .setTitle(getString(R.string.labels_of, calendar.name))
@@ -632,7 +654,7 @@ class EditActivity : Activity() {
 
         fun choice(button: RadioButton, other: Int?, title: String, hint: String) {
             button.id = View.generateViewId()
-            button.text = getString(R.string.two_lines, title, hint)
+            button.text = twoLines(title, hint)
             button.textSize = 16f
             button.minHeight = dp(56)
             group.addView(button)
@@ -697,7 +719,10 @@ class EditActivity : Activity() {
         }
         body.addView(flow)
 
-        percentSlider(R.string.background, BACKGROUND_RANGE, settings.look.background) { value ->
+        percentSlider(
+            R.string.background, BACKGROUND_RANGE, settings.look.background,
+            InfoButton(this, getString(R.string.more_about_the_background), getString(R.string.background_more)),
+        ) { value ->
             save { copy(look = look.copy(background = value)) }
             val needsMore = hasShadow(value) && settings.look.style.plates == null
             say(getString(if (needsMore) R.string.background_light else R.string.background_readable, value))
@@ -713,13 +738,23 @@ class EditActivity : Activity() {
         if (!isToday) size(R.string.date_text_size, DATE_TEXT, settings.look.dateText) { copy(dateText = it) }
     }
 
-    /** Adds [title] with its value and a slider over [range]. A move tells [changed] the new value. */
-    private fun percentSlider(title: Int, range: Percent, value: Int, changed: (Int) -> Unit) {
+    /**
+     * Adds [title] with its value and a slider over [range]. A move tells [changed] the new value. With
+     * [info], the (i) stands after the title and its box between the title row and the slider.
+     */
+    private fun percentSlider(title: Int, range: Percent, value: Int, info: InfoButton? = null, changed: (Int) -> Unit) {
         val line = row()
-        line.addView(heading(getString(title), 16f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        if (info == null) {
+            line.addView(heading(getString(title), 16f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        } else {
+            line.addView(heading(getString(title), 16f))
+            line.addView(info.button)
+            line.addView(Space(this), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
         val percent = text(getString(R.string.percent, value), 16f)
         line.addView(percent)
         body.addView(line)
+        if (info != null) body.addView(info.box, panelBoxParams())
         val slider = SeekBar(this).apply {
             max = (range.max - range.min) / range.step
             progress = (value - range.min) / range.step
@@ -758,6 +793,7 @@ class EditActivity : Activity() {
         val rightPart = column()
         lateinit var leftTimeLeft: Switch
         lateinit var rightTimeLeft: Switch
+        lateinit var timeInfo: InfoButton
         var syncingTimeLeft = false
 
         /** Saves the shared "Time left" value, sets the other part's switch, and lets [announce] say it. */
@@ -775,13 +811,21 @@ class EditActivity : Activity() {
         addChoices(places, placeNames, if (time.right) 1 else 0) { index ->
             save { copy(time = this.time.copy(right = index == 1)) }
             say(getString(if (index == 1) R.string.time_place_right else R.string.time_place_left))
-            // The choices under "Time of an event" follow the place
+            // The choices under "Time of an event" follow the place; its (i) has meaning only on Left
             leftPart.visibility = if (index == 1) View.GONE else View.VISIBLE
             rightPart.visibility = if (index == 1) View.VISIBLE else View.GONE
+            timeInfo.button.visibility = if (index == 1) View.GONE else View.VISIBLE
+            if (index == 1) timeInfo.close()
         }
         body.addView(places)
 
-        body.addView(heading(getString(R.string.time_of_event), 16f))
+        timeInfo = InfoButton(this, getString(R.string.more_about_the_time), getString(R.string.time_more))
+        body.addView(FlowLayout(this).apply {
+            gap = dp(2)
+            addView(heading(getString(R.string.time_of_event), 16f))
+            addView(timeInfo.button)
+        })
+        body.addView(timeInfo.box, panelBoxParams())
         run {
             // The Left part: Automatic or Choose, and the switches that Choose shows
             val switches = column()
@@ -830,6 +874,7 @@ class EditActivity : Activity() {
         }
         leftPart.visibility = if (time.right) View.GONE else View.VISIBLE
         rightPart.visibility = if (time.right) View.VISIBLE else View.GONE
+        timeInfo.button.visibility = if (time.right) View.GONE else View.VISIBLE
         body.addView(leftPart)
         body.addView(rightPart)
 
@@ -941,6 +986,18 @@ class EditActivity : Activity() {
     }
 
     private fun softText(content: String) = text(content, 14f).apply { setTextColor(colour(R.attr.editTextSoft)) }
+
+    /**
+     * [title] and [hint] on two lines, as [R.string.two_lines] joins them: the hint at 14 sp in the soft
+     * colour, so that a second line does not look like its first.
+     */
+    private fun twoLines(title: String, hint: String): SpannableString {
+        val full = SpannableString(getString(R.string.two_lines, title, hint))
+        val from = title.length + 1
+        full.setSpan(RelativeSizeSpan(14f / 16f), from, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        full.setSpan(ForegroundColorSpan(colour(R.attr.editTextSoft)), from, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return full
+    }
 
     private fun heading(content: String, size: Float) = text(content, size).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)

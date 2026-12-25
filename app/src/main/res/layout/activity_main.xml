@@ -87,8 +87,9 @@
             android:src="@drawable/header_line_logo"
             android:visibility="gone" />
 
-        <!-- The setup as four steps. Each row: a marker column, then the title, and in steps 1, 2 and 4 a
-             body and a button that show only while the step is to do. Step 3 keeps its buttons, for a
+        <!-- The setup as four steps. Each row: a marker column, then the title, and in steps 2 and 4 a body
+             and a button. Step 2's body, button and (i) show only while the step is to do; step 4's body
+             stays and tells how to change a widget once the step is done. Step 3 keeps its buttons, for a
              second widget. The bodies keep the primary text colour: the small appearance's own dimmer
              colour measures under 4.5:1 on the light theme -->
         <LinearLayout
@@ -116,15 +117,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/step_access_todo"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
-
-                <TextView
-                    android:id="@+id/step_access_body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/needs_access"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
                     android:textColor="?android:attr/textColorPrimary" />
 
                 <Button
@@ -152,17 +145,27 @@
                 tools:text="2" />
 
             <LinearLayout
+                android:id="@+id/step_keep_column"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/step_keep_title"
+                <!-- The title and its (i): FlowLayout keeps the (i) right after the title and wraps it to a
+                     next line when they do not fit, so that nothing is cut off at large text -->
+                <dev.roelstevens.rsvp.FlowLayout
+                    android:id="@+id/step_keep_title_row"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/step_keep_todo"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/step_keep_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/step_keep_todo"
+                        android:textAppearance="?android:attr/textAppearanceMedium"
+                        android:textColor="?android:attr/textColorPrimary" />
+                </dev.roelstevens.rsvp.FlowLayout>
 
                 <TextView
                     android:id="@+id/step_keep_body"
@@ -208,7 +211,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/step_widget_todo"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="?android:attr/textColorPrimary" />
 
                 <!-- Side by side where they fit, on a next line when they do not. FlowLayout takes no
                      child margins, so the space above the buttons is its own -->
@@ -260,7 +264,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/pick_calendars"
-                    android:textAppearance="?android:attr/textAppearanceMedium" />
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="?android:attr/textColorPrimary" />
 
                 <TextView
                     android:id="@+id/step_calendars_body"
@@ -281,15 +286,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/hold_widget"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
-            android:gravity="center"
-            android:text="@string/hold_widget"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
-
         <!-- The choice of the app's colours, below the steps. The buttons are added in code; FlowLayout
              wraps them to a next line when they do not fit, its gap set in code -->
         <TextView
@@ -298,9 +294,8 @@
             android:layout_marginTop="32dp"
             android:accessibilityHeading="true"
             android:text="@string/colours_of_the_app"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textStyle="bold" />
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="?android:attr/textColorPrimary" />
 
         <dev.roelstevens.rsvp.FlowLayout
             android:id="@+id/colours_choice"
@@ -308,45 +303,31 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
 
-        <!-- The credits. The body keeps the primary text colour: the small appearance's own dimmer
-             colour measures under 4.5:1 on the light theme -->
-        <TextView
+        <!-- The credits. The title row carries the (i) that opens the reason and the name; the body keeps
+             the primary text colour: the small appearance's own dimmer colour measures under 4.5:1 on the
+             light theme -->
+        <dev.roelstevens.rsvp.FlowLayout
+            android:id="@+id/credits_title_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:accessibilityHeading="true"
-            android:text="@string/credits"
-            android:textAppearance="?android:attr/textAppearanceMedium" />
+            android:layout_marginTop="32dp">
+
+            <TextView
+                android:id="@+id/credits_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/credits"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="?android:attr/textColorPrimary" />
+        </dev.roelstevens.rsvp.FlowLayout>
 
         <TextView
+            android:id="@+id/credits_line"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/credit_based"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/credit_reason"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/credit_support"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/credit_author"
             android:textAppearance="?android:attr/textAppearanceSmall"
             android:textColor="?android:attr/textColorPrimary" />
 
