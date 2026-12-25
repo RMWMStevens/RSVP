@@ -68,4 +68,4 @@ Source: the features "Staying current and taps", "Maintenance pass 2026-12-22" a
 
 **Alternatives:** No other options were weighed: Roel's wish.
 
-**Why:** misleading: an event made on calendar.google.com came in really late, also after the Google Calendar app showed it, and tapping refresh for a minute or two did not help. Roel sees later whether he still needs it. **Undo:** easy: one constant.
+**Why:** misleading: an event made on calendar.google.com came in really late, also after the Google Calendar app showed it, and tapping refresh for a minute or two did not help. Roel sees later whether he still needs it. **Undo:** one constant, plus the icon back in the picture (`calendar_widget_preview.xml`) and three `dateRoom` tests in `WidgetSizeTest.kt`.

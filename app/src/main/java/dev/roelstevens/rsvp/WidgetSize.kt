@@ -7,8 +7,8 @@ package dev.roelstevens.rsvp
 private const val HEADER_WIDTH_DP = 200
 
 /**
- * Whether the widget shows its refresh button. Hidden for now, also in the widget list's picture; the code
- * stays behind this one constant (Roel, 2026-12-25).
+ * Whether the widget shows its refresh button. The widget list's picture (`calendar_widget_preview.xml`)
+ * has none, whatever this says.
  */
 const val SHOW_REFRESH = false
 
