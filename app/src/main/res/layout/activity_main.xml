@@ -87,11 +87,11 @@
             android:src="@drawable/header_line_logo"
             android:visibility="gone" />
 
-        <!-- The setup as four steps. Each row: a marker column, then the title, and in steps 2 and 4 a body
-             and a button. Step 2's body, button and (i) show only while the step is to do; step 4's body
-             stays and tells how to change a widget once the step is done. Step 3 keeps its buttons, for a
-             second widget. The bodies keep the primary text colour: the small appearance's own dimmer
-             colour measures under 4.5:1 on the light theme -->
+        <!-- The setup as four steps. Each row: a marker column, then the title. Step 1 has a button,
+             steps 2 and 4 a body and a button. Step 1's button and step 2's body, button and (i) show
+             only while the step is to do; step 4's body stays and tells how to change a widget once the
+             step is done. Step 3 keeps its buttons, for a second widget. The bodies keep the primary
+             text colour: the small appearance's own dimmer colour measures under 4.5:1 on the light theme -->
         <LinearLayout
             android:id="@+id/step_access_row"
             android:layout_width="match_parent"
