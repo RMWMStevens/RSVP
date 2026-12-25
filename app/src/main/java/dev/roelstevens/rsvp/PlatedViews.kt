@@ -35,9 +35,17 @@ class PlatedViews(
     private val plates: Plates,
     private val size: WidgetSize,
     private val images: MutableMap<Any, Bitmap>,
+    private val look: Look,
 ) {
     private val colors = plates.colors
     private val locale = context.resources.configuration.locales[0]
+
+    /** How large an event's texts are, with the phone's text size. */
+    private val textScale = look.textScale(context.resources.configuration.fontScale)
+
+    // The room above and below a card's texts, at the space that is set
+    private val cardPadding = spaced(plates.cardPadding)
+    private val shortPadding = spaced(plates.shortCardPadding)
 
     // A tight top bar gets less room around its parts, so that the date keeps a place beside a long label
     private val tight = size.widthDp < TIGHT_BAR_BELOW_DP
@@ -110,7 +118,7 @@ class PlatedViews(
     fun noDate(views: RemoteViews) = views.setInt(R.id.date_tap, "setBackgroundResource", 0)
 
     /** The date's text size at normal font size. */
-    val dateSp: Float = plates.dateSp
+    val dateSp: Float = plates.dateSp * look.dateText / 100
 
     /** Returns the width in dp of [date], as [written], at [sizeSp]. */
     fun dateWidth(date: String, sizeSp: Float): Int = when (plates.dateKind) {
@@ -248,7 +256,7 @@ class PlatedViews(
         views.setInt(R.id.paper, "setBackgroundResource", if (plates.stub) drawable else 0)
         tint(views, on, tint)
         views.show(R.id.dots, plates.stub)
-        val padding = if (oneLine) plates.shortCardPadding else plates.cardPadding
+        val padding = if (oneLine) shortPadding else cardPadding
         val narrow = size.narrow
         // A ticket's room is around its texts, in [texts]
         views.setViewPadding(
@@ -258,12 +266,12 @@ class PlatedViews(
         )
         // The first and the last card of a group stand 4 dp from what is around it
         val gap = plates.rowGap
-        val top = if (plates.grouped && event.first) 4f else gap.top
-        val bottom = if (plates.grouped && event.last) 4f else gap.bottom
+        val top = gapDp(if (plates.grouped && event.first) 4f else gap.top, look.space)
+        val bottom = gapDp(if (plates.grouped && event.last) 4f else gap.bottom, look.space)
         margins(views, R.id.card, Space(gap.start, top, gap.end, bottom))
         if (plates.todayEdge != 0) margins(views, R.id.edge, Space(gap.start, top, gap.end, bottom))
         val height = if (oneLine) plates.shortMinHeight else 56
-        views.setInt(R.id.card, "setMinimumHeight", px(height.toFloat()))
+        views.setInt(R.id.card, "setMinimumHeight", px(cardHeightDp(height, look.space, top + bottom)))
     }
 
     private fun bar(views: RemoteViews, event: PlatedEvent, oneLine: Boolean) {
@@ -272,7 +280,7 @@ class PlatedViews(
         if (bar == null) return
         val narrow = size.narrow
         views.setViewLayoutWidth(R.id.mark, if (narrow) bar.narrowWidth else bar.width, DIP)
-        val padding = if (oneLine) plates.shortCardPadding else plates.cardPadding
+        val padding = if (oneLine) shortPadding else cardPadding
         val ends = if (bar.fullHeight) 0f else padding.top + bar.inset
         margins(views, R.id.mark, Space(bar.start, ends, if (narrow) bar.narrowGap else bar.gap, ends))
         views.setImageViewResource(R.id.bar, bar.fill)
@@ -285,7 +293,7 @@ class PlatedViews(
      * goes under the time.
      */
     private fun texts(views: RemoteViews, event: PlatedEvent, roomy: Boolean, widthDp: Int) {
-        val padding = plates.cardPadding
+        val padding = cardPadding
         val detail = if (event.today) colors.detail else colors.detailLater
         val column = roomy && plates.beside && event.column.isNotEmpty()
         views.show(R.id.column, plates.stub || column)
@@ -297,7 +305,7 @@ class PlatedViews(
         }
         // A stub without a time is a plain band
         val side = if (plates.stub && column) STUB_SIDE else 0f
-        val ends = if (plates.stub) 6f else if (column) padding.top else 0f
+        val ends = if (plates.stub) paddingDp(6f, look.space) else if (column) padding.top else 0f
         views.setViewPadding(R.id.column, px(side), px(ends), px(side), px(ends))
         val width = when {
             !plates.stub -> 42f
@@ -310,10 +318,12 @@ class PlatedViews(
             val start = event.column.first()
             views.setTextViewText(R.id.column_start, styled(start, plates.headFont))
             views.setTextViewText(R.id.column_end, styled(event.column.drop(1).joinToString("\n"), plates.textFont))
+            textSize(views, R.id.column_start, TITLE_SP)
+            textSize(views, R.id.column_end, DETAIL_SP)
             for (id in listOf(R.id.column_start, R.id.column_end)) {
                 if (plates.stub) views.setTextColor(id, onColor(event.color)) else views.setColor(id, "setTextColor", detail)
                 // A maximum width, so that a last day ("Until …") wraps and leaves the title its room
-                views.setInt(id, "setMaxWidth", px(76f * context.resources.configuration.fontScale))
+                views.setInt(id, "setMaxWidth", px(76f * textScale))
             }
         }
 
@@ -333,6 +343,9 @@ class PlatedViews(
         views.show(R.id.location, event.location != null)
         views.setTextViewText(R.id.location, styled(event.location.orEmpty(), plates.textFont))
         views.setColor(R.id.location, "setTextColor", detail)
+        textSize(views, R.id.time, DETAIL_SP)
+        textSize(views, R.id.title, TITLE_SP)
+        textSize(views, R.id.location, DETAIL_SP)
         val paper = if (plates.stub) (if (size.narrow) 8f else 12f) else 0f
         views.setViewPadding(R.id.texts, px(paper), px(padding.top), px(paper), px(padding.bottom))
     }
@@ -347,11 +360,15 @@ class PlatedViews(
         // 24 dp: the list's padding and the row's. 16 dp: the label's padding, the space before it and some
         // room to spare, as a text view can measure a little wider
         val room = widthDp - 24 - plates.cardPadding.start - plates.cardPadding.end - bar - 16
-        return context.textWidthDp(time, 13f, 0f, face) + context.textWidthDp(label, 12f, 0f, face) <= room
+        val scale = look.eventText / 100f
+        return context.textWidthDp(time, DETAIL_SP * scale, 0f, face) +
+            context.textWidthDp(label, NOW_LABEL_SP * scale, 0f, face) <= room
     }
 
     private fun shortTexts(views: RemoteViews, event: PlatedEvent) {
-        val padding = plates.shortCardPadding
+        val padding = shortPadding
+        textSize(views, R.id.time, DETAIL_SP)
+        textSize(views, R.id.title, TITLE_SP)
         val shown = event.shown
         // On a stub the label is plain text in the stub's colour
         val time = if (plates.stub) listOfNotNull(shown.time, shown.label).joinToString("  ") else shown.time.orEmpty()
@@ -375,7 +392,7 @@ class PlatedViews(
         views.setInt(R.id.time, "setMinimumWidth", px(stubWidth))
         // Without a stub, a width that grows with the text, so that titles line up
         val empty = time.isEmpty() && shown.label == null
-        val lineWidth = if (plates.stub || empty) 0f else 46f * context.resources.configuration.fontScale
+        val lineWidth = if (plates.stub || empty) 0f else TIME_WIDTH_SP * textScale
         views.setInt(R.id.time_line, "setMinimumWidth", px(lineWidth))
         views.setTextViewText(R.id.title, styled(event.title, plates.titleFont, plates.titleBold))
         views.setColor(R.id.title, "setTextColor", if (event.today) colors.title else colors.titleLater)
@@ -393,6 +410,7 @@ class PlatedViews(
         views.show(id, label != null)
         if (label == null) return
         views.setTextViewText(id, styled(label, plates.textFont))
+        textSize(views, id, NOW_LABEL_SP)
         views.setColor(id, "setTextColor", if (today) colors.nowText else colors.nowTextLater)
         views.setColorStateList(id, "setBackgroundTintList", if (today) colors.nowFill else colors.nowFillLater)
         views.setViewLayoutMargin(id, RemoteViews.MARGIN_START, if (after) 6f else 0f, DIP)
@@ -420,6 +438,14 @@ class PlatedViews(
         views.setViewLayoutMargin(id, RemoteViews.MARGIN_END, space.end, DIP)
         views.setViewLayoutMargin(id, RemoteViews.MARGIN_BOTTOM, space.bottom, DIP)
     }
+
+    /** Sets an event's text in view [id] to [sp] at 100% of the set size. */
+    private fun textSize(views: RemoteViews, id: Int, sp: Float) =
+        views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * look.eventText / 100)
+
+    private fun spaced(padding: Space) = Space(
+        padding.start, paddingDp(padding.top, look.space), padding.end, paddingDp(padding.bottom, look.space),
+    )
 
     private fun px(dp: Float): Int = context.px(dp)
 

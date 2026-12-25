@@ -20,6 +20,41 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun space_at100Percent_isTheStylesOwn() {
+        assertEquals(5f, gapDp(5f, 100))
+        assertEquals(8f, paddingDp(8f, 100))
+        assertEquals(56f, cardHeightDp(56, 100, gaps = 10f))
+        assertEquals(38f, cardHeightDp(38, 100, gaps = 10f))
+    }
+
+    @Test
+    fun cardHeightDp_atEverySpace_leavesA44DpTarget() {
+        for (space in SPACE.min..SPACE.max step SPACE.step) {
+            // A full row's card takes the tap itself
+            assertTrue(cardHeightDp(56, space, 2 * gapDp(5f, space)) >= 44f)
+            // A one-line row takes it with its gaps: the smallest are Material's and Metro's
+            for ((height, gap) in listOf(38 to 5f, 45 to 1.5f, 44 to 2f)) {
+                val gaps = 2 * gapDp(gap, space)
+                assertTrue("$height at $space%", cardHeightDp(height, space, gaps) + gaps >= 44f)
+            }
+        }
+    }
+
+    @Test
+    fun gapDp_atTheLeastSpace_keepsAStylesGapAPixel() {
+        // A Material card has 1.5 dp above and below it within a day
+        assertEquals(1f, gapDp(1.5f, SPACE.min))
+        assertEquals(1f, gapDp(5f, SPACE.min))
+        assertEquals(0f, gapDp(0f, SPACE.min))
+    }
+
+    @Test
+    fun textScale_isThePhonesTimesTheSliders() {
+        assertTrue(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 130).textScale(1f)))
+        assertFalse(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 80).textScale(1.3f)))
+    }
+
+    @Test
     fun twoLines_under220Dp_isTrue() {
         assertTrue(twoLines(219, 1f))
         assertFalse(twoLines(220, 1f))

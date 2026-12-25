@@ -11,9 +11,8 @@ import kotlin.math.pow
  */
 const val BACKGROUND_COLOR = 0xFF0A0818.toInt()
 
-/** The background setting, in percent. */
+/** The most of the background setting, in percent. */
 const val MAX_BACKGROUND = 95
-const val BACKGROUND_STEP = 5
 
 /** Below this background, in percent, the text of a style without plates has a dark shadow. */
 const val SHADOW_BELOW = 65
@@ -28,7 +27,11 @@ const val HEADING_TEXT = 0xDBFFFFFF.toInt()
 const val NOW_TEXT = BACKGROUND_COLOR
 
 /** The cyan light around a drawn date. */
-const val DATE_HALO = 0x5900E5FF
+private const val DATE_HALO = 0x5900E5FF
+private const val DATE_HALO_WEAK = 0x3800E5FF
+
+/** Returns the light around a drawn date. Without the text shadow it is weaker, or a small date reads badly. */
+fun dateHalo(background: Int): Int = if (hasShadow(background)) DATE_HALO else DATE_HALO_WEAK
 
 private const val CYAN = 0xFF7FF6FF.toInt()
 
@@ -109,8 +112,27 @@ enum class WidgetStyle(
         if (this == CLASSIC && background >= SHADOW_BELOW) minOf(todayWhite, background - 51) else todayWhite
 }
 
-/** The two settings of the look. */
-data class Look(val style: WidgetStyle, val background: Int)
+/** A slider's range in percent: its least, its most, its step and where a widget starts. */
+class Percent(val min: Int, val max: Int, val step: Int, val start: Int)
+
+val BACKGROUND_RANGE = Percent(min = 0, max = MAX_BACKGROUND, step = 5, start = 0)
+
+/** The space around and in an event's card. */
+val SPACE = Percent(min = 20, max = 140, step = 10, start = 60)
+val EVENT_TEXT = Percent(min = 80, max = 130, step = 5, start = 100)
+val DATE_TEXT = Percent(min = 60, max = 130, step = 5, start = 80)
+
+/** The settings of the look. */
+data class Look(
+    val style: WidgetStyle,
+    val background: Int,
+    val space: Int = SPACE.start,
+    val eventText: Int = EVENT_TEXT.start,
+    val dateText: Int = DATE_TEXT.start,
+) {
+    /** Returns how much larger than 100% an event's texts are with the phone's [fontScale]. */
+    fun textScale(fontScale: Float): Float = fontScale * eventText / 100
+}
 
 fun hasShadow(background: Int): Boolean = background < SHADOW_BELOW
 

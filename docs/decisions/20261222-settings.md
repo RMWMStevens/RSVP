@@ -192,3 +192,22 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 20. Can you set the space between events and the text sizes?
+
+**Decision:** yes, with a slider each for the space, the events' text and the date (Roel, 2026-12-25, from a note line).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** events take too much room, and the date is a bit too big. **Undo:** easy.
+
+## 21. Where do those sliders start?
+
+**Decision:** space 60%, event text 100%, date 80%, where 100% is each style's size in version 0.1.2 (Roel, 2026-12-25, from the autopilot question).
+
+**Alternatives**
+- **60, 100 and 80% (chosen).**
+- **Close to the original widget:** 20, 90 and 70%.
+- **The sizes of 0.1.2:** 100% each.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.

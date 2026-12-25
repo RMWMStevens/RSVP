@@ -591,29 +591,45 @@ class EditActivity : Activity() {
         }
         body.addView(flow)
 
+        percentSlider(R.string.background, BACKGROUND_RANGE, settings.look.background) { value ->
+            save { copy(look = look.copy(background = value)) }
+            val needsMore = hasShadow(value) && settings.look.style.plates == null
+            say(getString(if (needsMore) R.string.background_light else R.string.background_readable, value))
+        }
+        fun size(title: Int, range: Percent, value: Int, change: Look.(Int) -> Look) =
+            percentSlider(title, range, value) {
+                save { copy(look = look.change(it)) }
+                say(getString(R.string.size_now, getString(title), it))
+            }
+        size(R.string.space_around_events, SPACE, settings.look.space) { copy(space = it) }
+        size(R.string.event_text_size, EVENT_TEXT, settings.look.eventText) { copy(eventText = it) }
+        // The today widget has no date
+        if (!isToday) size(R.string.date_text_size, DATE_TEXT, settings.look.dateText) { copy(dateText = it) }
+    }
+
+    /** Adds [title] with its value and a slider over [range]. A move tells [changed] the new value. */
+    private fun percentSlider(title: Int, range: Percent, value: Int, changed: (Int) -> Unit) {
         val line = row()
-        line.addView(heading(getString(R.string.background), 16f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        val percent = text(getString(R.string.percent, settings.look.background), 16f)
+        line.addView(heading(getString(title), 16f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val percent = text(getString(R.string.percent, value), 16f)
         line.addView(percent)
         body.addView(line)
         val slider = SeekBar(this).apply {
-            max = MAX_BACKGROUND / BACKGROUND_STEP
-            progress = settings.look.background / BACKGROUND_STEP
+            max = (range.max - range.min) / range.step
+            progress = (value - range.min) / range.step
             minHeight = dp(48)
-            contentDescription = getString(R.string.background)
-            // Else TalkBack reads the share of the slider, not the background
-            stateDescription = getString(R.string.percent, settings.look.background)
+            contentDescription = getString(title)
+            // Else TalkBack reads the share of the slider, not the value
+            stateDescription = getString(R.string.percent, value)
         }
         slider.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
                     if (!fromUser) return
-                    val value = progress * BACKGROUND_STEP
-                    percent.text = getString(R.string.percent, value)
-                    bar.stateDescription = getString(R.string.percent, value)
-                    save { copy(look = look.copy(background = value)) }
-                    val needsMore = hasShadow(value) && settings.look.style.plates == null
-                    say(getString(if (needsMore) R.string.background_light else R.string.background_readable, value))
+                    val moved = range.min + progress * range.step
+                    percent.text = getString(R.string.percent, moved)
+                    bar.stateDescription = getString(R.string.percent, moved)
+                    changed(moved)
                 }
 
                 override fun onStartTrackingTouch(bar: SeekBar) = Unit

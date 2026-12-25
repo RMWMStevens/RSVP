@@ -33,6 +33,24 @@ fun dateRoom(
     besideDp: Int = if (SHOW_REFRESH) BESIDE_DATE_DP else BESIDE_DATE_NO_REFRESH_DP,
 ): Int = widthDp - besideDp - labelDp
 
+/** The height a row needs to be tapped is 44 dp. Android cuts margins down to whole pixels, so keep 1 dp spare. */
+private const val TARGET_DP = 45
+
+/** A gap under 1 dp can be cut to no pixel at all, and two cards run into each other. */
+private const val MIN_GAP_DP = 1f
+
+/** Returns a style's gap of [base] dp above or below a card at [space] percent. */
+fun gapDp(base: Float, space: Int): Float = maxOf(base * space / 100, minOf(base, MIN_GAP_DP))
+
+/** Returns a card's room of [base] dp above or below its texts at [space] percent. Half of it always stays. */
+fun paddingDp(base: Float, space: Int): Float = base * (100 + space) / 200
+
+/**
+ * Returns the minimum height in dp of a card that is [base] dp at 100%, at [space] percent. With [gaps] dp
+ * above and below it together, the card and its gaps never get under 45 dp.
+ */
+fun cardHeightDp(base: Int, space: Int, gaps: Float): Float = maxOf(base - 12 + 12f * space / 100, TARGET_DP - gaps)
+
 /** The width from which the first widget has two lists, each then 300 dp or more. */
 private const val TWO_LISTS_WIDTH_DP = 600
 

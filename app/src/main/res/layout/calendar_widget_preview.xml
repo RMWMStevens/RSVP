@@ -28,7 +28,7 @@
             android:format12Hour="EEE, d MMM"
             android:format24Hour="EEE, d MMM"
             android:textColor="#FFFFFF"
-            android:textSize="23sp" />
+            android:textSize="18.4sp" />
     </LinearLayout>
 
     <ImageView
@@ -59,12 +59,12 @@
 
     <LinearLayout
         style="@style/PreviewCard"
-        android:layout_height="56dp">
+        android:layout_height="51dp">
 
         <!-- The pills are decoration, so TalkBack skips them -->
         <ImageView
             style="@style/PreviewPill"
-            android:layout_height="44dp"
+            android:layout_height="40dp"
             android:importantForAccessibility="no"
             android:tint="#7CD04A" />
 
@@ -86,11 +86,11 @@
 
     <LinearLayout
         style="@style/PreviewCard"
-        android:layout_height="56dp">
+        android:layout_height="51dp">
 
         <ImageView
             style="@style/PreviewPill"
-            android:layout_height="44dp"
+            android:layout_height="40dp"
             android:importantForAccessibility="no"
             android:tint="#9EE3E8" />
 
@@ -112,11 +112,11 @@
 
     <LinearLayout
         style="@style/PreviewCard"
-        android:layout_height="56dp">
+        android:layout_height="51dp">
 
         <ImageView
             style="@style/PreviewPill"
-            android:layout_height="44dp"
+            android:layout_height="40dp"
             android:importantForAccessibility="no"
             android:tint="#D6A8F7" />
 

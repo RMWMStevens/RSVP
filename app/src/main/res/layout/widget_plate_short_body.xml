@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An event on one line, for the today widget in a style with plates, under the view IDs of
-     widget_plate_row_body.xml. The row is 48 dp tall or more and takes the tap, as the card is shorter.
+     widget_plate_row_body.xml. The row takes the tap, as the card is shorter. The app sets the card's
+     margins, padding and minimum height from the space setting, and a row stays 44 dp or more.
      On a ticket the time is the stub -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
