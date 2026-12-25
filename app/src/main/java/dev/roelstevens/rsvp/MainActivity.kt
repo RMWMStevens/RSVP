@@ -42,7 +42,10 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super: the theme sets the screen's colours, and the choice is read once here
         logoed = store.rsvpColours
-        setTheme(if (logoed) R.style.Theme_Rsvp_Logoed else R.style.Theme_Rsvp)
+        // The starting window is drawn from the manifest's theme before this runs, so a cold start in the
+        // phone's light theme would flash a light screen before the navy one; the splash screen takes the choice
+        splashScreen.setSplashScreenTheme(appTheme(logoed))
+        setTheme(appTheme(logoed))
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
@@ -188,9 +191,14 @@ class MainActivity : Activity() {
         val names = listOf(getString(R.string.colours_phone), getString(R.string.colours_rsvp))
         addChoices(row, names, if (logoed) 1 else 0) { index ->
             store.rsvpColours = index == 1
+            // The next cold start's starting window is drawn before onCreate runs, so its theme is set now
+            splashScreen.setSplashScreenTheme(appTheme(index == 1))
             recreate()
         }
     }
+
+    /** The theme of the app screen: the logo's colours, or the phone's. */
+    private fun appTheme(logoed: Boolean) = if (logoed) R.style.Theme_Rsvp_Logoed else R.style.Theme_Rsvp
 
     /** Gives the screen the logo's look: the icon and the drawn title, the line, and quieter add buttons. */
     private fun styleLogoed() {
