@@ -33,7 +33,7 @@ import java.time.ZoneId
  * send them with each screenshot.
  *
  * `adb shell am broadcast -n dev.roelstevens.rsvp.debug/dev.roelstevens.rsvp.TestWidgetReceiver
- * --es style clean --ei background 40 --es wall "'#FFFFFF'" --es events mockup`
+ * --es style classic --ei background 40 --es wall "'#FFFFFF'" --es events mockup`
  */
 class TestWidgetReceiver : BroadcastReceiver() {
 

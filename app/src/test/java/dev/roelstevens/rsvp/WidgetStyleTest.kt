@@ -73,8 +73,16 @@ class WidgetStyleTest {
     }
 
     @Test
+    fun cardToday_synthAndRsvpFrom65Percent_isLessWhite() {
+        val backgrounds = listOf(0, 64, 65, 70, 75, 77, 95)
+
+        assertEquals(listOf(24, 24, 14, 19, 24, 24, 24), backgrounds.map { WidgetStyle.SYNTH.cardToday(it) })
+        assertEquals(listOf(24, 24, 12, 17, 22, 24, 24), backgrounds.map { WidgetStyle.RSVP.cardToday(it) })
+    }
+
+    @Test
     fun contrast_withoutShadow_meetsWcagOnWhiteAndBlackWallpaper() {
-        for (style in listOf(WidgetStyle.SYNTH, WidgetStyle.CLEAN, WidgetStyle.CLASSIC, WidgetStyle.RSVP)) {
+        for (style in listOf(WidgetStyle.SYNTH, WidgetStyle.CLASSIC, WidgetStyle.RSVP)) {
             for (background in SHADOW_BELOW..MAX_BACKGROUND) {
                 for (wallpaper in listOf(white, black)) {
                     val behind = (alphaOf(background) shl 24) or (style.backgroundColor and 0xFFFFFF)

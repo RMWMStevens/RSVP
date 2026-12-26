@@ -52,6 +52,11 @@ enum class WidgetStyle(
     /** The white of today's card and of a later day's card, in percent. */
     private val todayWhite: Int,
     val cardOther: Int,
+    /**
+     * From [SHADOW_BELOW] up, today's card takes at most the background minus this many percent, so that
+     * white text keeps 4.5:1 on a white wallpaper.
+     */
+    private val todayMargin: Int = 0,
     /** The colour behind the "Now" label. */
     val nowFill: Int,
     /** The background colour, which the soft image is tinted with. */
@@ -72,17 +77,8 @@ enum class WidgetStyle(
         pill = Pill.GLOWING,
         headerLine = true,
         headingLine = 0x4D00E5FF,
-        todayWhite = 12,
-        cardOther = 3,
-        nowFill = CYAN,
-    ),
-    CLEAN(
-        drawnText = true,
-        glow = true,
-        pill = Pill.NONE,
-        headerLine = false,
-        headingLine = 0x38FFFFFF,
-        todayWhite = 12,
+        todayWhite = 24,
+        todayMargin = 51,
         cardOther = 3,
         nowFill = CYAN,
     ),
@@ -93,6 +89,7 @@ enum class WidgetStyle(
         headerLine = false,
         headingLine = 0,
         todayWhite = 28,
+        todayMargin = 51,
         cardOther = 2,
         nowFill = 0xE6FFFFFF.toInt(),
     ),
@@ -108,7 +105,8 @@ enum class WidgetStyle(
         pill = Pill.GLOWING,
         headerLine = true,
         headingLine = 0x73FFA24A,
-        todayWhite = 12,
+        todayWhite = 24,
+        todayMargin = 53,
         cardOther = 3,
         nowFill = 0xFFFFA24A.toInt(),
         // Darker than the logo's navy: navy gives 4.12:1 on today's card at 65% on a white wallpaper,
@@ -134,11 +132,11 @@ enum class WidgetStyle(
     )
 
     /**
-     * Returns the white of today's card, in percent. Classic's light card takes less from 65 up to 78%
-     * background: else white text on it has too little contrast on a white wallpaper.
+     * Returns the white of today's card, in percent. From [SHADOW_BELOW] up it is at most the background
+     * minus [todayMargin]: else white text on it has too little contrast on a white wallpaper.
      */
     fun cardToday(background: Int): Int =
-        if (this == CLASSIC && background >= SHADOW_BELOW) minOf(todayWhite, background - 51) else todayWhite
+        if (background >= SHADOW_BELOW) minOf(todayWhite, background - todayMargin) else todayWhite
 
     /** Returns the light around a drawn date. Without the text shadow it is weaker, or a small date reads badly. */
     fun dateHalo(background: Int): Int = if (hasShadow(background)) halo else haloWeak

@@ -29,12 +29,32 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun settings_aWidgetSavedWithoutTheSliders_startsAtTheStartValues() {
-        preferences.edit().putInt("widget.1.labelSet", 1).putString("widget.1.style", "CLEAN").apply()
+    fun settings_aStoredCleanStyle_fallsBackToSynthAndKeepsTheOtherSettings() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
+            .putString("widget.1.style", "CLEAN")
+            .putInt("widget.1.background", 40)
+            .putInt("widget.1.space", 120)
+            .putInt("widget.1.daySpace", 80)
+            .putInt("widget.1.eventText", 110)
+            .putInt("widget.1.dateText", 90)
+            .apply()
 
         val look = store.settings(1).look
 
-        assertEquals(Look(WidgetStyle.CLEAN, 0, space = 60, daySpace = 40, eventText = 100, dateText = 80), look)
+        assertEquals(
+            Look(WidgetStyle.SYNTH, 40, space = 120, daySpace = 80, eventText = 110, dateText = 90),
+            look,
+        )
+    }
+
+    @Test
+    fun settings_aWidgetSavedWithoutTheSliders_startsAtTheStartValues() {
+        preferences.edit().putInt("widget.1.labelSet", 1).putString("widget.1.style", "CLASSIC").apply()
+
+        val look = store.settings(1).look
+
+        assertEquals(Look(WidgetStyle.CLASSIC, 0, space = 60, daySpace = 40, eventText = 100, dateText = 80), look)
     }
 
     @Test
@@ -68,13 +88,13 @@ class SettingsStoreTest {
         store.settings(2)
         change(1) { copy(calendars = setOf(5), days = 3, show = "me") }
         // The second widget still has 14 days: changing its style must not bring those back
-        change(2) { copy(look = Look(WidgetStyle.CLEAN, 20)) }
+        change(2) { copy(look = Look(WidgetStyle.CLASSIC, 20)) }
 
         val settings = store.settings(3)
 
         assertEquals(setOf(5L), settings.calendars)
         assertEquals(3, settings.days)
-        assertEquals(Look(WidgetStyle.CLEAN, 20), settings.look)
+        assertEquals(Look(WidgetStyle.CLASSIC, 20), settings.look)
         assertNull(settings.show)
     }
 
@@ -121,7 +141,7 @@ class SettingsStoreTest {
 
     @Test
     fun settings_eachStyle_comesBackByItsSavedName() {
-        val saved = listOf("SYNTH", "CLEAN", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO", "RSVP")
+        val saved = listOf("SYNTH", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO", "RSVP")
 
         // A widget takes over the style saved before it had its own, so each name gets a widget of its own
         val found = saved.mapIndexed { widget, name ->

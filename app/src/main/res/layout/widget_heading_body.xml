@@ -14,7 +14,7 @@
     android:paddingEnd="10dp"
     android:paddingBottom="3dp">
 
-    <!-- Synth, Clean and RSVP: the heading as an image. The margins put its text where the text heading has it -->
+    <!-- Synth and RSVP: the heading as an image. The margins put its text where the text heading has it -->
     <ImageView
         android:id="@+id/heading_image"
         android:layout_width="wrap_content"
