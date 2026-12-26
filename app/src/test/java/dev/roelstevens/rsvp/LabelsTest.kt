@@ -104,7 +104,7 @@ class LabelsTest {
     fun labelsInUse_noCalendarHasMeOrWork_listsNeither() {
         val picked = mapOf(1L to setOf("club"))
 
-        // "me" is still on the names, and "all" with its own name is no label
+        // "me" is the default, but no calendar has it
         assertEquals(listOf("club"), labelsInUse(calendars, picked, "me"))
     }
 

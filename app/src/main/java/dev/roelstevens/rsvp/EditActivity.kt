@@ -405,9 +405,11 @@ class EditActivity : Activity() {
     /** Returns the name of "all" in this widget's set. */
     private fun allName() = store.names(widgetId).all ?: getString(R.string.all)
 
-    /** Returns the labels that the calendars on the phone have. */
-    private fun usedLabels() =
-        labelsInUse(data.calendars.orEmpty(), store.labels(widgetId), store.names(widgetId).me)
+    /** Returns the labels that the calendars on the phone have; every saved label when they can't be read. */
+    private fun usedLabels(): Collection<String> {
+        val picked = store.labels(widgetId)
+        return data.calendars?.let { labelsInUse(it, picked, store.names(widgetId).me) } ?: picked.values.flatten()
+    }
 
     /**
      * Opens the dialog of a held [label], null for "all". [listed] are labels that an open dialog shows, so a
@@ -626,31 +628,30 @@ class EditActivity : Activity() {
 
         val holdHint = softText(getString(R.string.hold_hint))
 
-        /** Builds the list again after a rename or remove, with the labels in use and those it is given. */
-        lateinit var relist: (Collection<String>) -> Unit
-
-        /** Adds a box for [label]; holding it renames or removes the label. */
-        fun addBox(label: String): CheckBox = CheckBox(this).apply {
-            text = label
-            textSize = 16f
-            minHeight = dp(48)
-            isChecked = label in current()
-            setOnCheckedChangeListener { _, checked -> saveLabels(if (checked) current() + label else current() - label) }
-            setOnLongClickListener {
-                // A label that was unticked stays until the dialog closes, also when it is renamed
-                editName(label, boxes.keys.toList()) { relist(boxes.keys - label + listOfNotNull(it)) }
-                true
-            }
-            boxes[label] = this
-            list.addView(this)
-            holdHint.visibility = View.VISIBLE
-        }
-
-        relist = { kept ->
+        /**
+         * Shows a box for each label in use and each of [kept]; holding one renames or removes it. A label that
+         * was unticked is kept until the dialog closes, also when it is renamed.
+         */
+        fun relist(kept: Collection<String>) {
             list.removeAllViews()
             boxes.clear()
-            holdHint.visibility = View.GONE
-            sortedLabels(usedLabels() + kept, store.names(widgetId).me).forEach { addBox(it) }
+            sortedLabels(usedLabels() + kept, store.names(widgetId).me).forEach { label ->
+                boxes[label] = CheckBox(this).apply {
+                    text = label
+                    textSize = 16f
+                    minHeight = dp(48)
+                    isChecked = label in current()
+                    setOnCheckedChangeListener { _, checked ->
+                        saveLabels(if (checked) current() + label else current() - label)
+                    }
+                    setOnLongClickListener {
+                        editName(label, boxes.keys.toList()) { relist(boxes.keys - label + listOfNotNull(it)) }
+                        true
+                    }
+                    list.addView(this)
+                }
+            }
+            holdHint.visibility = if (boxes.isEmpty()) View.GONE else View.VISIBLE
         }
         relist(emptyList())
         content.addView(holdHint)
@@ -666,7 +667,8 @@ class EditActivity : Activity() {
                 input.error = faultText(fault, label)
                 return false
             }
-            (boxes[label] ?: addBox(label)).isChecked = true
+            if (label !in boxes) relist(boxes.keys + label)
+            boxes.getValue(label).isChecked = true
             input.text.clear()
             return true
         }
