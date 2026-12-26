@@ -35,27 +35,31 @@ class SettingsStoreTest {
             .putString("widget.1.style", "CLEAN")
             .putInt("widget.1.background", 40)
             .putInt("widget.1.space", 120)
+            .putInt("widget.1.daySpace", 80)
             .putInt("widget.1.eventText", 110)
             .putInt("widget.1.dateText", 90)
             .apply()
 
         val look = store.settings(1).look
 
-        assertEquals(Look(WidgetStyle.SYNTH, 40, space = 120, eventText = 110, dateText = 90), look)
+        assertEquals(
+            Look(WidgetStyle.SYNTH, 40, space = 120, daySpace = 80, eventText = 110, dateText = 90),
+            look,
+        )
     }
 
     @Test
-    fun settings_aWidgetSavedWithoutTheSliders_startsAt60And100And80() {
+    fun settings_aWidgetSavedWithoutTheSliders_startsAtTheStartValues() {
         preferences.edit().putInt("widget.1.labelSet", 1).putString("widget.1.style", "CLASSIC").apply()
 
         val look = store.settings(1).look
 
-        assertEquals(Look(WidgetStyle.CLASSIC, 0, space = 60, eventText = 100, dateText = 80), look)
+        assertEquals(Look(WidgetStyle.CLASSIC, 0, space = 60, daySpace = 40, eventText = 100, dateText = 80), look)
     }
 
     @Test
     fun save_theSliders_comeBackForThatWidgetAndStartANewOne() {
-        val sliders = Look(WidgetStyle.SYNTH, 0, space = 140, eventText = 80, dateText = 130)
+        val sliders = Look(WidgetStyle.SYNTH, 0, space = 140, daySpace = 100, eventText = 80, dateText = 130)
         store.settings(1)
         store.settings(2)
 

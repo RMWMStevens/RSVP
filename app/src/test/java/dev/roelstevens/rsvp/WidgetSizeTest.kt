@@ -49,6 +49,20 @@ class WidgetSizeTest {
     }
 
     @Test
+    fun daySpaceDp_at100Percent_is16Dp() {
+        assertEquals(16f, daySpaceDp(100))
+        assertEquals(6.4f, daySpaceDp(DAY_SPACE.start), 0.001f)
+    }
+
+    @Test
+    fun daySpaceDp_atEverySpace_keepsMoreThanTheRoomUnderAHeading() {
+        // The room under a heading is 3 dp, so a day stays easy to tell from the one before it
+        for (percent in DAY_SPACE.min..DAY_SPACE.max step DAY_SPACE.step) {
+            assertTrue("$percent%", daySpaceDp(percent) > 3f)
+        }
+    }
+
+    @Test
     fun textScale_isThePhonesTimesTheSliders() {
         assertTrue(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 130).textScale(1f)))
         assertFalse(twoLines(364, Look(WidgetStyle.SYNTH, 0, eventText = 80).textScale(1.3f)))
@@ -90,7 +104,7 @@ class WidgetSizeTest {
 
     @Test
     fun widgetSize_narrowButTall_isNotLow() {
-        // Its rows keep their location and its headings their height
+        // Its rows keep their location
         assertFalse(widgetSize(177, 558, 1f).low)
     }
 

@@ -502,14 +502,8 @@ private class WidgetPainter(
         }
         val shown = label?.let { context.getString(R.string.filtered_heading, day, it) } ?: day
         val views = plated?.heading(shown, widthDp) ?: plainHeading(shown, widthDp)
-        // In a low widget the layout's minimum height would push the next event out. A widget under 200 dp
-        // wide has the same layout when it is low and when it is not, so there a row can be drawn over the other
-        // one: the height is also set back
-        if (size.low) {
-            views.setInt(R.id.row, "setMinimumHeight", 0)
-        } else if (!size.header) {
-            views.setInt(R.id.row, "setMinimumHeight", px(44))
-        }
+        // The room above the heading follows its slider, in both heading layouts and every widget size
+        views.setViewPadding(R.id.row, px(10), context.px(daySpaceDp(look.daySpace)), px(10), px(3))
         // A pinned heading is a range: it opens today. Noon is in the day in every zone and season
         val opens = Intent()
         if (!section.pinned) {

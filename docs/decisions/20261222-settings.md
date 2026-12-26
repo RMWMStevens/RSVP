@@ -1,6 +1,6 @@
 # Settings and labels
 
-Source: the features "Settings in the widget edit screen", "Maintenance pass 2026-12-22 (2)", "Pixel findings" and "Start time on the right of the card". Only Roel's decisions are here.
+Source: the features "Settings in the widget edit screen", "Maintenance pass 2026-12-22 (2)", "Pixel findings", "Start time on the right of the card" and "Space above a day". Only Roel's decisions are here.
 
 ## 1. Where do the settings live?
 
@@ -278,3 +278,33 @@ Source: the features "Settings in the widget edit screen", "Maintenance pass 202
 - **Also the space and text sizes:** not advised, not picked: you see what a slider does while you move it.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 29. Can you set the space above a day?
+
+**Decision:** yes: a slider "Space above a day" in the Look tab, kept per widget (Roel, 2026-12-26, from his note).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** too much space between the events and the next day. **Undo:** easy.
+
+## 30. Where does that slider start?
+
+**Decision:** 40%, also for widgets placed before the update (Roel, 2026-12-26, from the autopilot question).
+
+**Alternatives**
+- **40% (chosen):** as much room above the letters as below, one more event in view.
+- **60%:** 19 dp, the same percentage as the space around events.
+- **20%:** 13 dp, the smallest, where the letters stand closer to the event above than to their own.
+
+**Why:** more compact from the start. **Undo:** easy.
+
+## 31. May a day heading be lower than 44 dp?
+
+**Decision:** yes, only day headings, and they keep their tap (Roel, 2026-12-26, from the autopilot question).
+
+**Alternatives**
+- **Lower, with the tap (chosen).**
+- **Lower and without a tap:** nothing you can tap is under 44 dp, but no day opens from its heading.
+- **Keep 44 dp:** the gap can't get smaller than in 0.1.3.
+
+**Why:** the 44 dp is what kept the gap large. **Undo:** easy.
