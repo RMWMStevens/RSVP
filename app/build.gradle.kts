@@ -63,7 +63,8 @@ kotlin {
 
 dependencies {
     constraints {
-        // The same minimums as the build classpath in the root build file, for lint's own tool classpath
+        // Minimums for lint's own tool classpath, which resolves older versions than the build classpath;
+        // jose4j and jdom2 do not resolve there, and httpclient is already new enough on the build classpath
         add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.87")
         add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.87")
         add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.87")
