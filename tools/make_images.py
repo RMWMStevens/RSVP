@@ -1,4 +1,4 @@
-"""Draws the widget's images: the neon glow (today's with a wider line, an event that is on now with a bar
+"""Draws the widget's images: the neon glow (today's with a line of 2 dp, an event that is on now with a bar
 against the card's start side, mirrored for a right-to-left language), the pill, the header line (also in
 the logo's colours) and the soft background, Sunset's edge and sun, and Ticket's stub, paper, date plate and
 dotted line.
@@ -49,20 +49,24 @@ def nine_patch(image, stretch_x, *stretch_y, padding=True):
     return out
 
 
-def fade_to_edge(size, reach_x, reach_y):
-    """1 inside, falling to 0 at the image's edge, so a glow never ends in a hard line."""
+def fade_to_edge(size, reach_x, reach_y, inset_y=0):
+    """1 inside, falling to 0 at the image's edge, so a glow never ends in a hard line. [inset_y] moves the
+    vertical zero that many pixels inside the edge: a small space setting cuts the image off there."""
     w, h = size
     out = Image.new('L', size)
-    out.putdata([round(255 * min(1, (min(x, w - 1 - x)) / reach_x) * min(1, (min(y, h - 1 - y)) / reach_y))
+    out.putdata([round(255 * min(1, (min(x, w - 1 - x)) / reach_x)
+                      * min(1, max(0, min(y, h - 1 - y) - inset_y) / reach_y))
                  for y in range(h) for x in range(w)])
     return out
 
 
-def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, mirror=False):
+def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, mirror=False, fade_inset=0):
     """The glowing border around a card, white so that the widget can tint it with the event's colour.
     [line] is the border's width in dp, [strength] the inner light's and [outer_strength] the outer
     light's ([strength] when None). [bar] is the width in dp of a solid bar against the card's start
-    side, as high as the card and cut by its round corners; [mirror] puts it on the other side."""
+    side, as high as the card and cut by its round corners; [mirror] puts it on the other side.
+    [fade_inset] is how far inside the top and bottom edge the outer light fades to 0, in dp: at the
+    default space the view cuts the image there, so the light must be gone by then."""
     core = 2 * RADIUS + 4
     size = ((core + 2 * SIDE) * S, (core + 2 * EDGE) * S)
     box = (SIDE * S, EDGE * S, size[0] - SIDE * S, size[1] - EDGE * S)
@@ -73,7 +77,7 @@ def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, m
     outer = card.filter(ImageFilter.GaussianBlur(outer_blur * S / 2))
     outer = ImageChops.multiply(scaled(outer, outer_strength if outer_strength is not None else strength),
                                 ImageChops.invert(card))
-    outer = ImageChops.multiply(outer, fade_to_edge(size, SIDE * S * 0.6, EDGE * S * 0.6))
+    outer = ImageChops.multiply(outer, fade_to_edge(size, SIDE * S * 0.6, EDGE * S * 0.6, fade_inset * S))
     inner = ImageChops.invert(inside).filter(ImageFilter.GaussianBlur(inner_blur * S / 2))
     inner = ImageChops.multiply(scaled(inner, strength), inside)
     alpha = ImageChops.lighter(ImageChops.lighter(outer, inner), border)
@@ -222,9 +226,10 @@ if __name__ == '__main__':
     res = Path(sys.argv[1])
     folder = res / 'drawable-xxhdpi'
     folder.mkdir(parents=True, exist_ok=True)
-    # Today: a line of 2 dp with more outer light than 0.1.3, the inner light unchanged. On now: the same
-    # with a bar of 6 dp against the card's start side, mirrored for a right-to-left language
-    today = dict(outer_blur=18, inner_blur=7, strength=0.6, line=2, outer_strength=0.9)
+    # Today: a line of 2 dp, the outer light stronger than the inner. On now: the same with a bar of 6 dp
+    # against the card's start side, mirrored for a right-to-left language. The outer light fades to 0
+    # 2 dp inside the image's top and bottom edge, where the view cuts it at the default space
+    today = dict(outer_blur=18, inner_blur=7, strength=0.6, line=2, outer_strength=0.9, fade_inset=2)
     images = {
         'glow_today.9': glow(**today), 'glow_now.9': glow(**today, bar=6), 'glow_other.9': glow(10, 3, 0.33),
         'pill_glow.9': pill(),
