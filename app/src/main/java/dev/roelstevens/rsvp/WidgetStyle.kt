@@ -151,6 +151,9 @@ val BACKGROUND_RANGE = Percent(min = 0, max = MAX_BACKGROUND, step = 5, start = 
 
 /** The space around and in an event's card. */
 val SPACE = Percent(min = 20, max = 140, step = 10, start = 60)
+
+/** The space above a day heading. */
+val DAY_SPACE = Percent(min = 20, max = 140, step = 10, start = 40)
 val EVENT_TEXT = Percent(min = 80, max = 130, step = 5, start = 100)
 val DATE_TEXT = Percent(min = 60, max = 130, step = 5, start = 80)
 
@@ -159,6 +162,7 @@ data class Look(
     val style: WidgetStyle,
     val background: Int,
     val space: Int = SPACE.start,
+    val daySpace: Int = DAY_SPACE.start,
     val eventText: Int = EVENT_TEXT.start,
     val dateText: Int = DATE_TEXT.start,
 ) {

@@ -713,6 +713,8 @@ class EditActivity : Activity() {
                 say(getString(R.string.size_now, getString(title), it))
             }
         size(R.string.space_around_events, SPACE, settings.look.space) { copy(space = it) }
+        // The today widget has no day headings
+        if (!isToday) size(R.string.space_above_a_day, DAY_SPACE, settings.look.daySpace) { copy(daySpace = it) }
         size(R.string.event_text_size, EVENT_TEXT, settings.look.eventText) { copy(eventText = it) }
         // The today widget has no date
         if (!isToday) size(R.string.date_text_size, DATE_TEXT, settings.look.dateText) { copy(dateText = it) }
