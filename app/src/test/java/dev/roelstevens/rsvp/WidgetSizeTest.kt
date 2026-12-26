@@ -104,7 +104,7 @@ class WidgetSizeTest {
 
     @Test
     fun widgetSize_narrowButTall_isNotLow() {
-        // Its rows keep their location and its headings their height
+        // Its rows keep their location
         assertFalse(widgetSize(177, 558, 1f).low)
     }
 
