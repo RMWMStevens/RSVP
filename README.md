@@ -52,7 +52,7 @@ Eight styles, picked per widget with a background from 0 to 95%. The background 
 
 | Style | Look |
 |---|---|
-| **Synth** (the default) | glowing borders and a pill in the event's colour, a pink-to-cyan line |
+| **Synth** (the default) | glowing borders and a pill in the event's colour, a pink-to-cyan line; today's cards lighter with a thicker border, and a bar against the card's side in place of the pill for what is on now |
 | **Classic** | a pill, but no border, glow or lines |
 | **Sunset** | plum cards, a date from yellow to pink, a sunset edge on today's cards |
 | **Ticket** | a ticket per event: a stub in the event's colour with the time, paper with the title |

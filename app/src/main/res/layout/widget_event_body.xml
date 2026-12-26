@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An event in the list: a card with a pill, and in Synth and RSVP a glowing border, both in the
-     event's colour. The app sets the card's margins, padding and minimum height from the space setting: the
-     values here are those at 100%, where the margins are the room the glow image has around its border.
+     event's colour. In Synth and RSVP an event that is on now has no pill: the glow image's bar against
+     the card's start side takes its place. The app sets the card's margins, padding and minimum height
+     from the space setting: the values here are those at 100%, where the margins are the room the glow
+     image has around its border.
      The gap around the card takes its own tap. The list skips its row click for a row that holds a
      focusable view, so the gap is a view below the root, which gets a click listener of its own.
      With the time on the left it stands above the title; on the right it stands at the end of the title's
