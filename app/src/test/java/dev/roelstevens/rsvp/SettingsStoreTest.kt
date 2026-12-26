@@ -135,18 +135,41 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun labelsSavedWithoutCapitals_readWithThem_andMeIsOneLabel() {
+    fun labels_savedWithoutCapitals_readWithThemAndMeOnce() {
         preferences.edit()
             .putInt("widget.1.labelSet", 1)
-            .putString("widget.1.show", "work")
             .putStringSet("labels.1.8", setOf("me", "work"))
             .putStringSet("labels.1.9", setOf("Me", "me"))
+            .apply()
+
+        assertEquals(mapOf(8L to setOf("Me", "Work"), 9L to setOf("Me")), store.labels(1))
+    }
+
+    @Test
+    fun names_savedWithoutCapitals_readWithThem() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
             .putString("names.1.me", "mine")
             .putString("names.1.all", "every")
             .apply()
 
-        assertEquals(mapOf(8L to setOf("Me", "Work"), 9L to setOf("Me")), store.labels(1))
         assertEquals(LabelNames("Mine", "Every"), store.names(1))
+    }
+
+    @Test
+    fun names_allSavedAsItsOwnName_isTheDefault() {
+        preferences.edit().putInt("widget.1.labelSet", 1).putString("names.1.all", "All").apply()
+
+        assertNull(store.names(1).all)
+    }
+
+    @Test
+    fun changeLabel_savedWithoutCapitals_changesCalendarsAndFilter() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
+            .putString("widget.1.show", "work")
+            .putStringSet("labels.1.8", setOf("me", "work"))
+            .apply()
         assertEquals("Work", store.settings(1).show)
 
         store.changeLabel(1, "Work", "Job")
@@ -215,14 +238,14 @@ class SettingsStoreTest {
 
     @Test
     fun ownLabels_takesTheNamesAlongAndRemoveDropsThem() {
-        store.setAllName(1, "All")
+        store.setAllName(1, "Every")
         store.changeLabel(1, "Me", "Mine")
         store.shareLabels(2, 1)
 
         store.ownLabels(2)
         store.setAllName(2, null)
 
-        assertEquals(LabelNames("Mine", "All"), store.names(1))
+        assertEquals(LabelNames("Mine", "Every"), store.names(1))
         assertEquals(LabelNames("Mine", null), store.names(2))
 
         store.remove(intArrayOf(1, 2))

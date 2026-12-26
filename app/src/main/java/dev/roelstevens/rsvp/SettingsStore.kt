@@ -26,7 +26,7 @@ private const val INVITES = "invites"
 private const val SHOW = "show"
 private const val LABEL_SET = "labelSet"
 private const val NEXT_LABEL_SET = "nextLabelSet"
-/** The ends of the keys of a set's names, lowercase as the first version saved them. */
+/** The ends of the keys of a set's names. Lowercase: saved settings have them so. */
 private const val ME_NAME = "me"
 private const val ALL_NAME = "all"
 
@@ -125,7 +125,8 @@ class SettingsStore(private val preferences: SharedPreferences) {
         // An empty name is a removed label
         LabelNames(
             me = preferences.getString(start + ME_NAME, ME)?.ifEmpty { null }?.capitalized(),
-            all = label(start + ALL_NAME),
+            // "All" saved as an own name is the default
+            all = label(start + ALL_NAME)?.takeUnless { it == ALL },
         )
     }
 

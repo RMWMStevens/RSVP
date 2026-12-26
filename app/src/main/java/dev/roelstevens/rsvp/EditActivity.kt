@@ -88,7 +88,8 @@ class EditActivity : Activity() {
      * also when no calendar has it anymore, though the widget then shows all.
      */
     private var shownLabel: String? = null
-    private val boxes = mutableMapOf<PhoneCalendar, CheckBox>()
+    /** Each calendar's box under Calendars. */
+    private val calendarBoxes = mutableMapOf<PhoneCalendar, CheckBox>()
 
     /** While the handle is dragged: the panel's height, and where the drag started. */
     private var dragHeight: Int? = null
@@ -393,7 +394,7 @@ class EditActivity : Activity() {
         showInfo.setText(getString(R.string.show_more, all))
         val names = listOf(all) + sortedLabels(filter.choices + listOfNotNull(shownLabel), filter.names.me)
         val chosen = names.indexOf(shownLabel ?: all)
-        checkBoxes()
+        updateCalendarBoxes()
         if (names == shownChoices) {
             for (index in names.indices) (showRow.getChildAt(index) as RadioButton).isChecked = index == chosen
             return
@@ -439,7 +440,8 @@ class EditActivity : Activity() {
 
         fun rename(input: String): String? {
             val names = store.names(widgetId)
-            val labels = usedLabels() + listed
+            // The label picked under Show is taken too, also when no calendar has it
+            val labels = usedLabels() + listed + listOfNotNull(shownLabel)
             // "me" is spelled as your own calendars start with it, also while no calendar has it
             val name = if (label == null) {
                 ownAllName(input)
@@ -532,7 +534,7 @@ class EditActivity : Activity() {
     private fun showTab() {
         tabs.forEachIndexed { index, button -> button.isSelected = index == tab.ordinal }
         body.removeAllViews()
-        boxes.clear()
+        calendarBoxes.clear()
         when (tab) {
             Tab.CALENDARS -> calendarsTab()
             Tab.LOOK -> lookTab()
@@ -574,11 +576,11 @@ class EditActivity : Activity() {
     private fun checked(calendar: PhoneCalendar, ticked: Set<Long>, labels: Set<String>) =
         shownLabel?.let { it in labels } ?: calendar.tickedIn(ticked)
 
-    private fun checkBoxes() {
+    private fun updateCalendarBoxes() {
         val ticked = settings.calendars
         val labels = store.labels(widgetId)
         val me = store.names(widgetId).me
-        boxes.forEach { (calendar, box) -> box.isChecked = checked(calendar, ticked, labelsOf(calendar, labels, me)) }
+        calendarBoxes.forEach { (calendar, box) -> box.isChecked = checked(calendar, ticked, labelsOf(calendar, labels, me)) }
     }
 
     /** Ticks or unticks [calendar], or with a label under Show gives it that label or takes it off. */
@@ -624,10 +626,10 @@ class EditActivity : Activity() {
             minHeight = dp(48)
             setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
             compoundDrawablePadding = dp(8)
-            // A click listener, so that checkBoxes() can set a box without saving anything
+            // A click listener, so that updateCalendarBoxes() can set a box without saving anything
             setOnClickListener { boxTapped(calendar, isChecked) }
         }
-        boxes[calendar] = box
+        calendarBoxes[calendar] = box
         line.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         val button = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
             isAllCaps = false
@@ -707,7 +709,8 @@ class EditActivity : Activity() {
 
         /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
         fun add(): Boolean {
-            val label = normalizeLabel(input.text.toString(), boxes.keys + listOfNotNull(store.names(widgetId).me))
+            val known = boxes.keys + listOfNotNull(shownLabel, store.names(widgetId).me)
+            val label = normalizeLabel(input.text.toString(), known)
             // A label that is there already is ticked, not refused
             val fault = labelFault(label, emptyList(), store.names(widgetId).all)
             if (fault != null) {
@@ -826,6 +829,8 @@ class EditActivity : Activity() {
             }
             // A label the new set has no calendar for is no longer picked
             shownLabel = shownLabel?.takeIf { it in usedLabels() }
+            // Drawing may have switched the filter off: on again when the new set has the label
+            store.setShow(widgetId, shownLabel)
             say(message)
             showTab()
         }

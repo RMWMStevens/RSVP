@@ -62,7 +62,7 @@ fun labelFault(name: String, others: Collection<String>, all: String?): NameFaul
 /** Returns the own name for "all" that [input] asks for: null, so "all" again, when it is empty or "all". */
 fun ownAllName(input: String): String? = input.trim().capitalized().takeUnless { it.isEmpty() || it == ALL }
 
-/** Returns why [name] can't be the own name for "all", null when it can: [labels] are taken, "All" is not. */
+/** Returns why [name] can't be the own name for "all", null when it can: [labels] are taken. */
 fun allNameFault(name: String?, labels: Collection<String>): NameFault? = when {
     name == null -> null
     !fits(name) -> NameFault.LENGTH

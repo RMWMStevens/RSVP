@@ -84,7 +84,7 @@ class LabelsTest {
 
     @Test
     fun allNameFault_aLabelsNameOrTooLong_isNamed() {
-        assertNull(allNameFault("All", listOf("Me")))
+        assertNull(allNameFault("Every", listOf("Me")))
         assertNull(allNameFault(null, listOf("Me")))
         assertEquals(NameFault.TAKEN, allNameFault("Me", listOf("Me")))
         assertEquals(NameFault.LENGTH, allNameFault("123456789", emptyList()))
