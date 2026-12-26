@@ -10,8 +10,6 @@ import android.graphics.Insets
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.InputFilter
-import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.DateFormat
@@ -19,7 +17,6 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -27,10 +24,8 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -84,6 +79,8 @@ class EditActivity : Activity() {
 
     private var bars: Insets = Insets.NONE
     private var dialog: AlertDialog? = null
+    /** The dialogs of a held label, which open over [dialog]. */
+    private var holdDialog: AlertDialog? = null
     private var shownChoices: List<String> = emptyList()
 
     /** While the handle is dragged: the panel's height, and where the drag started. */
@@ -95,6 +92,8 @@ class EditActivity : Activity() {
     private lateinit var handle: ImageButton
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
+    /** The (i) of Show, whose text quotes the name of "all". */
+    private lateinit var showInfo: InfoButton
     private lateinit var result: View
     private lateinit var body: LinearLayout
     private val tabs = mutableListOf<Button>()
@@ -146,6 +145,7 @@ class EditActivity : Activity() {
     }
 
     override fun onDestroy() {
+        holdDialog?.dismiss()
         dialog?.dismiss()
         super.onDestroy()
     }
@@ -169,11 +169,13 @@ class EditActivity : Activity() {
         }
         panel.addView(topBar())
         val fixed = column()
-        val showInfo = InfoButton(this, getString(R.string.show), getString(R.string.show_more))
+        // Its text comes with the choices, as it quotes the name of "all"
+        showInfo = InfoButton(this, getString(R.string.show), "")
         fixed.addView(infoRow(heading(getString(R.string.show), 16f), showInfo))
         fixed.addView(showInfo.box, panelBoxParams())
         showRow = choiceRow()
         fixed.addView(showRow)
+        fixed.addView(softText(getString(R.string.hold_hint)))
         // No visible line says what a change did. TalkBack still reads each change: a 1 dp view with only a
         // content description, the trick `widget_body.xml` has for the date. IMPORTANT_FOR_ACCESSIBILITY_YES,
         // because under AUTO the first non-empty description switches the view to YES and sends a subtree
@@ -374,7 +376,8 @@ class EditActivity : Activity() {
     /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
         val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
-        val all = getString(R.string.all)
+        val all = filter.names.all ?: getString(R.string.all)
+        showInfo.setText(getString(R.string.show_more, all))
         val names = listOf(all) + filter.choices
         val chosen = names.indexOf(filter.shown ?: all)
         if (names == shownChoices) {
@@ -389,6 +392,88 @@ class EditActivity : Activity() {
             val events = count()
             say(resources.getQuantityString(R.plurals.label_events, events, names[index], events))
         }
+        for (index in names.indices) {
+            showRow.getChildAt(index).setOnLongClickListener {
+                editName(names[index].takeIf { index > 0 })
+                true
+            }
+        }
+    }
+
+    // Holding a label renames or removes it
+
+    /** Returns the name of "all" in this widget's set. */
+    private fun allName() = store.names(widgetId).all ?: getString(R.string.all)
+
+    /** Opens the dialog of a held [label], null for "all". [changed] runs after a change. */
+    private fun editName(label: String?, changed: () -> Unit = {}) {
+        val before = label ?: allName()
+
+        fun done(message: String) {
+            namesChanged(message)
+            changed()
+        }
+
+        fun rename(input: String): String? {
+            val names = store.names(widgetId)
+            val labels = store.knownLabels(widgetId)
+            val name = if (label == null) ownAllName(input) else input.trim()
+            val fault = if (label == null) allNameFault(name, labels) else labelFault(name.orEmpty(), labels - label, names.all)
+            if (fault != null) return faultText(fault, name)
+            if (label == null) store.setAllName(widgetId, name) else store.changeLabel(widgetId, label, name)
+            done(getString(R.string.renamed, before, name ?: getString(R.string.all)))
+            return null
+        }
+
+        val remove = label?.let {
+            {
+                store.changeLabel(widgetId, it, null)
+                done(getString(R.string.removed, it))
+            }
+        }
+        holdDialog = nameDialog(
+            title = getString(R.string.rename_title, before),
+            name = before,
+            note = if (label == null) {
+                getString(R.string.all_reset_note, getString(R.string.all))
+            } else {
+                getString(R.string.remove_note)
+            },
+            rename = ::rename,
+            remove = remove,
+        )
+    }
+
+    private fun faultText(fault: NameFault, name: String?) = when (fault) {
+        NameFault.LENGTH -> getString(R.string.label_refused)
+        NameFault.TAKEN -> getString(R.string.label_taken, name)
+    }
+
+    /** Draws the new names: on the calendars' label buttons, and in Show and the widgets through [say]. */
+    private fun namesChanged(message: String) {
+        val labels = store.labels(widgetId)
+        val me = store.names(widgetId).me
+        // In place, so that the list stays where it is scrolled to
+        data.calendars?.forEach { calendar ->
+            body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labelsOf(calendar, labels, me)) }
+        }
+        say(message, store.sharing(widgetId, placed()))
+    }
+
+    /** Holds a calendar's label button: its label, or a list to pick from. False without a label: then a tap. */
+    private fun holdLabels(calendar: PhoneCalendar): Boolean {
+        val me = store.names(widgetId).me
+        val labels = sortedLabels(labelsOf(calendar, store.labels(widgetId), me), me)
+        when (labels.size) {
+            0 -> return false
+            1 -> editName(labels.single())
+            else -> holdDialog = AlertDialog.Builder(this)
+                .setTitle(R.string.pick_label)
+                .setItems(labels.toTypedArray()) { _, index -> editName(labels[index]) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        return true
     }
 
     /** Draws the widgets that changed and lets TalkBack read what the change did. */
@@ -437,12 +522,13 @@ class EditActivity : Activity() {
         if (others.isNotEmpty()) body.addView(labelSourceRow())
         val ticked = settings.calendars
         val labels = store.labels(widgetId)
+        val me = store.names(widgetId).me
         calendars.groupBy { it.account }.forEach { (account, ofAccount) ->
             body.addView(softText(account).apply {
                 isAccessibilityHeading = true
                 setPadding(0, dp(12), 0, 0)
             })
-            ofAccount.forEach { body.addView(calendarRow(it, it.tickedIn(ticked), labelsOf(it, labels))) }
+            ofAccount.forEach { body.addView(calendarRow(it, it.tickedIn(ticked), labelsOf(it, labels, me))) }
         }
     }
 
@@ -480,12 +566,13 @@ class EditActivity : Activity() {
         // The label dialog finds the button by this: the tab can be built again while the dialog is open
         button.tag = calendar.id
         button.setOnClickListener { labelsDialog(calendar) }
+        button.setOnLongClickListener { holdLabels(calendar) }
         line.addView(button)
         return line
     }
 
     private fun showLabels(button: Button, calendar: PhoneCalendar, labels: Set<String>) {
-        val names = sortedLabels(labels).joinToString()
+        val names = sortedLabels(labels, store.names(widgetId).me).joinToString()
         button.text = names.ifEmpty { getString(R.string.add_label) }
         button.contentDescription =
             getString(R.string.labels_spoken, calendar.name, names.ifEmpty { getString(R.string.none) })
@@ -505,15 +592,15 @@ class EditActivity : Activity() {
         content.addView(list)
         val boxes = mutableMapOf<String, CheckBox>()
 
-        fun current() = labelsOf(calendar, store.labels(widgetId))
+        fun current() = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
 
         fun saveLabels(labels: Set<String>) {
             // Under every ID, so that a label taken off does not come back through a copy
             calendar.ids.forEach { store.setLabels(widgetId, it, labels) }
             body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
-            val names = sortedLabels(labels)
+            val names = sortedLabels(labels, store.names(widgetId).me)
             val message = if (names.isEmpty()) {
-                getString(R.string.shows_only_all, calendar.name)
+                getString(R.string.shows_only_all, calendar.name, allName())
             } else {
                 val joined = names.reduce { first, next -> getString(R.string.label_join, first, next) }
                 getString(R.string.shows_under, calendar.name, joined)
@@ -521,49 +608,49 @@ class EditActivity : Activity() {
             say(message, store.sharing(widgetId, placed()))
         }
 
-        fun addBox(label: String): CheckBox = CheckBox(this).apply {
+        /** Adds a box for [label]; holding it renames or removes the label, and then [changed] runs. */
+        fun addBox(label: String, changed: () -> Unit): CheckBox = CheckBox(this).apply {
             text = label
             textSize = 16f
             minHeight = dp(48)
             isChecked = label in current()
             setOnCheckedChangeListener { _, checked -> saveLabels(if (checked) current() + label else current() - label) }
+            setOnLongClickListener {
+                editName(label, changed)
+                true
+            }
             boxes[label] = this
             list.addView(this)
         }
 
-        val used = store.labels(widgetId).values.flatten()
-        sortedLabels(listOf(ME, WORK) + used).forEach { addBox(it) }
-
-        val input = EditText(this).apply {
-            hint = getString(R.string.new_label)
-            // Room past the rule, so that a too long label gets its message instead of being cut
-            filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL * 3))
-            inputType = InputType.TYPE_CLASS_TEXT
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            minHeight = dp(48)
+        fun addBoxes() {
+            list.removeAllViews()
+            boxes.clear()
+            store.knownLabels(widgetId).forEach { addBox(it, ::addBoxes) }
         }
+        addBoxes()
+
+        val input = nameField().apply { hint = getString(R.string.new_label) }
 
         /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
         fun add(): Boolean {
             val label = normalizeLabel(input.text.toString(), boxes.keys)
-            if (label == null) {
-                input.error = getString(R.string.label_refused)
+            // A label that is there already is ticked, not refused
+            val fault = labelFault(label, emptyList(), store.names(widgetId).all)
+            if (fault != null) {
+                input.error = faultText(fault, label)
                 return false
             }
-            (boxes[label] ?: addBox(label)).isChecked = true
+            (boxes[label] ?: addBox(label, ::addBoxes)).isChecked = true
             input.text.clear()
             return true
         }
-        input.setOnEditorActionListener { _, _, event ->
-            // Enter on a keyboard comes here twice, when pressed and when released
-            if (event == null || event.action == KeyEvent.ACTION_DOWN) add()
-            true
-        }
+        input.onDone { add() }
         val line = row()
         line.addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         line.addView(textButton(getString(R.string.add)) { add() })
         content.addView(line)
-        val ruleInfo = InfoButton(this, getString(R.string.more_about_labels), getString(R.string.label_rule_more))
+        val ruleInfo = InfoButton(this, getString(R.string.more_about_labels), getString(R.string.label_rule_more, allName()))
         content.addView(infoRow(softText(getString(R.string.label_rule)), ruleInfo))
         content.addView(ruleInfo.box, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             topMargin = dp(12)
@@ -643,7 +730,8 @@ class EditActivity : Activity() {
 
         choice(own, null, getString(R.string.labels_own), getString(R.string.labels_own_hint))
         for (other in placed() - widgetId) {
-            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).stepped
+            val ticked = store.settings(other).calendars
+            val theirs = filterOf(calendars, ticked, store.labels(other), null, store.names(other)).stepped
             val hint = if (theirs.isEmpty()) {
                 getString(R.string.labels_empty_hint)
             } else {

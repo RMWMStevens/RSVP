@@ -91,7 +91,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
             } else {
                 val settings = store.settings(id)
                     .copy(calendars = madeUp.calendars.map { it.id }.toSet(), show = intent.getStringExtra("show"))
-                val loaded = loadedContent(data, settings, madeUp.labels, now, zone)
+                val loaded = loadedContent(data, settings, madeUp.labels, now, zone, LabelNames())
                 DrawnWidget(id, settings, loaded.filter) to loaded
             }
             val drawing = CalendarWidgetProvider.drawing(context, manager, id, loaded.content, widget, today) { views ->

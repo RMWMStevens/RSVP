@@ -59,6 +59,11 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         setOpen(false)
     }
 
+    /** Replaces the first line of the longer text. */
+    fun setText(line: String) {
+        (box.getChildAt(0) as TextView).text = line
+    }
+
     /** Shows or hides the (i). Hidden, its text closes too. */
     fun show(shown: Boolean) {
         button.visibility = if (shown) View.VISIBLE else View.GONE

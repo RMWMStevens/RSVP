@@ -27,7 +27,7 @@ class ContentTest {
     private val settings = WidgetSettings(calendars = setOf(1, 2))
 
     private fun loaded(settings: WidgetSettings = this.settings, data: CalendarData = this.data) =
-        loadedContent(data, settings, labels, noon, zone)
+        loadedContent(data, settings, labels, noon, zone, LabelNames())
 
     private fun LoadedContent.ids() =
         (content as WidgetContent.Events).agenda.sections.flatMap { it.events }.map { it.event.id }
@@ -74,7 +74,7 @@ class ContentTest {
         assertEquals(noon + RETRY_MILLIS, loaded(data = CalendarData(true, null, null)).nextChange)
         // Late in the evening midnight comes first
         val late = at("2026-12-22T23:50")
-        val result = loadedContent(CalendarData(true, null, null), settings, labels, late, zone)
+        val result = loadedContent(CalendarData(true, null, null), settings, labels, late, zone, LabelNames())
         assertEquals(at("2026-12-23T00:00"), result.nextChange)
     }
 
