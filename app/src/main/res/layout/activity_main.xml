@@ -15,7 +15,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- The name, with the app's icon beside it in the logo's look -->
+        <!-- The name, with the app's icon beside it; styleScreen shows the icon -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -31,8 +31,8 @@
                 android:src="@mipmap/ic_launcher"
                 android:visibility="gone" />
 
-            <!-- The name and the version, each centred under the other in the phone's look; the logo's
-                 look sets this to START. The title's padding gives its glow room -->
+            <!-- The name and the version, each under the other; styleScreen sets this column to START.
+                 The title's padding gives its glow room -->
             <LinearLayout
                 android:id="@+id/app_names"
                 android:layout_width="wrap_content"
@@ -61,8 +61,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- The privacy promise, directly under the version. Primary text colour, as the step bodies:
-             the small appearance's own dimmer colour measures under 4.5:1 on the light theme -->
+        <!-- The privacy promise, directly under the version. Primary text colour, as the step bodies -->
         <TextView
             android:id="@+id/app_note"
             android:layout_width="match_parent"
@@ -73,7 +72,7 @@
             android:textAppearance="?android:attr/textAppearanceSmall"
             android:textColor="?android:attr/textColorPrimary" />
 
-        <!-- The line under the header, in the logo's colours. 17 dp high with its glow -->
+        <!-- The line under the header. 17 dp high with its glow; styleScreen shows it -->
         <ImageView
             android:id="@+id/app_rule"
             android:layout_width="match_parent"
@@ -91,7 +90,7 @@
              steps 2 and 4 a body and a button. Step 1's button and step 2's body, button and (i) show
              only while the step is to do; step 4's body stays and tells how to change a widget once the
              step is done. Step 3 keeps its buttons, for a second widget. The bodies keep the primary
-             text colour: the small appearance's own dimmer colour measures under 4.5:1 on the light theme -->
+             text colour -->
         <LinearLayout
             android:id="@+id/step_access_row"
             android:layout_width="match_parent"
@@ -286,26 +285,8 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- The choice of the app's colours, below the steps. The buttons are added in code; FlowLayout
-             wraps them to a next line when they do not fit, its gap set in code -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:accessibilityHeading="true"
-            android:text="@string/colours_of_the_app"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="?android:attr/textColorPrimary" />
-
-        <dev.roelstevens.rsvp.FlowLayout
-            android:id="@+id/colours_choice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
         <!-- The credits. The title row carries the (i) that opens the reason and the name; the body keeps
-             the primary text colour: the small appearance's own dimmer colour measures under 4.5:1 on the
-             light theme -->
+             the primary text colour -->
         <dev.roelstevens.rsvp.FlowLayout
             android:id="@+id/credits_title_row"
             android:layout_width="match_parent"

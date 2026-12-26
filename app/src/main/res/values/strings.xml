@@ -75,11 +75,6 @@
     <string name="not_synced">Not synced on this phone</string>
     <string name="ended">Ended</string>
 
-    <!-- The choice of the app's colours, below the steps on the app screen -->
-    <string name="colours_of_the_app">Colours of the app</string>
-    <string name="colours_phone">Your phone’s</string>
-    <string name="colours_rsvp">RSVP’s</string>
-
     <!-- The credits at the bottom of the app screen -->
     <string name="credits">Credits</string>
     <string name="credit_based">Based on Francisco Franco’s calendar widget. Like RSVP? Please support him.</string>

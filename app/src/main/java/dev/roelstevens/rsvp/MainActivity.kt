@@ -28,9 +28,8 @@ private const val REQUEST_APP_INFO = 3
  * The app screen: name, version, the sentence that RSVP sends nothing from your phone, and the setup as
  * a list of four steps, each with its own state, whatever the others are: allow calendar access, keep
  * it (Android can take it away when the app is not used for months), add a widget, and pick its calendars.
- * At the bottom, the credits: the calendar widget RSVP is based on, with links to its maker's apps. Below
- * the steps, a choice of the app's colours: the phone's own (the start) or the logo's, which also colours
- * every widget's settings panel and their dialogs. What a widget shows is set in its own [EditActivity].
+ * At the bottom, the credits: the calendar widget RSVP is based on, with links to its maker's apps.
+ * What a widget shows is set in its own [EditActivity].
  */
 class MainActivity : Activity() {
 
@@ -38,19 +37,11 @@ class MainActivity : Activity() {
     private val widgets by lazy { getSystemService(AppWidgetManager::class.java) }
     private val store by lazy { SettingsStore(preferences(this)) }
 
-    /** Whether the screen wears the logo's colours, as chosen below the steps. */
-    private var logoed = false
-
     /** The (i) of step 2, hidden once the step is done. */
     private lateinit var keepInfo: InfoButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Before super: the theme sets the screen's colours, and the choice is read once here
-        logoed = store.rsvpColours
-        // The starting window is drawn from the manifest's theme before this runs, so a cold start in the
-        // phone's light theme would flash a light screen before the navy one; the splash screen takes the choice
-        splashScreen.setSplashScreenTheme(appTheme(logoed))
-        setTheme(appTheme(logoed))
+        // No setTheme here: the manifest's theme is the dark one, and the starting window is drawn from it
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
@@ -103,8 +94,7 @@ class MainActivity : Activity() {
             preferences(this).edit().putBoolean(ASKED_FIRST, true).apply()
             requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQUEST_ON_OPEN)
         }
-        showColoursChoice()
-        if (logoed) styleLogoed()
+        styleScreen()
     }
 
     /** The layout params of an (i) box on this screen: full width, with the room the mockup gives it. */
@@ -180,7 +170,7 @@ class MainActivity : Activity() {
 
     /**
      * Shows one step. Done: a tick and the done title. To do: its number, the to-do title, and the body
-     * and button if it has them. In the logo's look the row also gets its card and bar.
+     * and button if it has them. The row also gets its card and bar.
      */
     private fun step(
         done: Boolean, number: Int, todoTitle: Int, doneTitle: Int,
@@ -190,10 +180,10 @@ class MainActivity : Activity() {
             if (done) getString(R.string.ticked) else getString(R.string.step_number, number)
         findViewById<TextView>(title).setText(if (done) doneTitle else todoTitle)
         for (id in onlyToDo) findViewById<View>(id).visibility = if (done) View.GONE else View.VISIBLE
-        if (logoed) styleStep(done, row)
+        styleStep(done, row)
     }
 
-    /** Puts a card around a step in the logo's look: an edge, and a bar at its start in the step's colour. */
+    /** Puts a card around a step: an edge, and a bar at its start in the step's colour. */
     private fun styleStep(done: Boolean, row: Int) {
         val edge = getColor(if (done) R.color.logo_soft_white else R.color.logo_todo)
         findViewById<View>(row).apply {
@@ -218,27 +208,8 @@ class MainActivity : Activity() {
         }
     }
 
-    /**
-     * The choice of the app's colours, below the steps: the phone's own (the start) or the logo's. One
-     * choice for this screen, every widget's settings panel and their dialogs; a tap applies it at once.
-     */
-    private fun showColoursChoice() {
-        val row = findViewById<FlowLayout>(R.id.colours_choice)
-        row.gap = dp(8)
-        val names = listOf(getString(R.string.colours_phone), getString(R.string.colours_rsvp))
-        addChoices(row, names, if (logoed) 1 else 0) { index ->
-            store.rsvpColours = index == 1
-            // The next cold start's starting window is drawn before onCreate runs, so its theme is set now
-            splashScreen.setSplashScreenTheme(appTheme(index == 1))
-            recreate()
-        }
-    }
-
-    /** The theme of the app screen: the logo's colours, or the phone's. */
-    private fun appTheme(logoed: Boolean) = if (logoed) R.style.Theme_Rsvp_Logoed else R.style.Theme_Rsvp
-
-    /** Gives the screen the logo's look: the icon and the drawn title, the line, and quieter add buttons. */
-    private fun styleLogoed() {
+    /** Gives the screen its look: the icon and the drawn title, the line, and quieter add buttons. */
+    private fun styleScreen() {
         findViewById<LinearLayout>(R.id.app_column).gravity = Gravity.TOP or Gravity.START
         findViewById<LinearLayout>(R.id.app_names).gravity = Gravity.START
         findViewById<View>(R.id.app_icon).visibility = View.VISIBLE
@@ -260,7 +231,7 @@ class MainActivity : Activity() {
         }
         for (id in listOf(R.id.add_widget, R.id.add_today_widget)) {
             findViewById<Button>(id).apply {
-                setBackgroundResource(R.drawable.button_quiet_logoed)
+                setBackgroundResource(R.drawable.button_app_quiet)
                 setTextColor(getColor(R.color.logo_orange))
             }
         }

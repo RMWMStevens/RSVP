@@ -66,7 +66,7 @@ In Synth, Clean, Classic and RSVP the text stands on the wallpaper: below 65% ba
 
 Synth, Clean, RSVP and Sunset draw the date and day headings as images in Chakra Petch, because a home screen doesn't load an app's own font; Board draws its date as an image too. The PNG images come from [`tools/make_images.py`](tools/make_images.py) and are committed; run it again only to change them.
 
-The app screen has a choice **Colours of the app**, below the steps: the phone's own colours (the start) or RSVP's, Synth in the logo's colours, dark in both phone themes. The choice colours the app screen, every widget's settings panel and their dialogs, and works at once. The texts on the app screen and in the settings stay short: at most 80 characters in sight, a longer explanation behind an (i) button whose string in `strings.xml` ends in `_more` (`StringsTest` reads the file).
+The app screen, every widget's settings panel and their dialogs wear RSVP's own colours: Synth in the logo's colours, dark in both phone themes. The texts on the app screen and in the settings stay short: at most 80 characters in sight, a longer explanation behind an (i) button whose string in `strings.xml` ends in `_more` (`StringsTest` reads the file).
 
 ## Build
 
