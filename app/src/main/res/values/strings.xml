@@ -172,6 +172,7 @@
     <string name="background">Background</string>
     <string name="percent">%1$d%%</string>
     <string name="space_around_events">Space around events</string>
+    <string name="space_above_a_day">Space above a day</string>
     <string name="event_text_size">Text size of events</string>
     <string name="date_text_size">Text size of the date</string>
     <string name="size_now">%1$s %2$d%%.</string>
