@@ -39,7 +39,7 @@ fun loadWidget(
     zone: ZoneId,
 ): Pair<DrawnWidget, LoadedContent> {
     val settings = store.settings(id)
-    val loaded = loadedContent(data, settings, store.labels(id), now, zone)
+    val loaded = loadedContent(data, settings, store.labels(id), now, zone, store.names(id))
     if (data.calendars != null && settings.show != loaded.filter.shown) store.setShow(id, null)
     return DrawnWidget(id, settings, loaded.filter) to loaded
 }
@@ -54,11 +54,13 @@ fun loadedContent(
     picked: Map<Long, Set<String>>,
     now: Long,
     zone: ZoneId,
+    names: LabelNames = LabelNames(),
 ): LoadedContent {
     val ticked = settings.calendars
     val calendars = data.calendars
     // Without the calendars no label is known, so the filter stays as it is
-    val filter = calendars?.let { filterOf(it, ticked, picked, settings.show) } ?: Filter(emptyList(), null)
+    val filter = calendars?.let { filterOf(it, ticked, picked, settings.show, names) }
+        ?: Filter(emptyList(), null, me = names.me, all = names.all)
     // With the time on the right only the "Time left" switch turns the redraw each minute on
     val timeLeft = if (settings.time.right) settings.time.left else settings.time.automatic || settings.time.left
     val options = AgendaOptions(

@@ -116,7 +116,18 @@
     <string name="panel_shorter">Make the panel shorter</string>
     <string name="done">Done</string>
     <string name="show">Show</string>
-    <string name="show_more">“all” shows every calendar you ticked. A label shows only the calendars that have it. You set labels under Calendars.</string>
+    <string name="show_more">“%1$s” shows every calendar you ticked. A label shows only the calendars that have it. You set labels under Calendars.</string>
+    <!-- Under Show: holding a choice, a calendar's label button or a label in its dialog -->
+    <string name="hold_hint">Hold a label to rename or remove it.</string>
+    <string name="rename_title">Rename “%1$s”</string>
+    <string name="rename">Rename</string>
+    <string name="remove">Remove</string>
+    <string name="remove_note">Remove takes it off every calendar.</string>
+    <string name="all_reset_note">Leave it empty for “%1$s”.</string>
+    <string name="pick_label">Which label?</string>
+    <string name="label_taken">“%1$s” is taken</string>
+    <string name="renamed">“%1$s” is now “%2$s”.</string>
+    <string name="removed">“%1$s” is removed.</string>
     <string name="chosen">✓ %1$s</string>
     <string name="tab_look">Look</string>
     <string name="tab_events">Events</string>
@@ -142,10 +153,10 @@
     <string name="minus" translatable="false">−</string>
     <string name="plus" translatable="false">+</string>
     <string name="label_rule">At most 8 characters</string>
-    <string name="label_rule_more">A calendar without a label shows only under “all”.</string>
-    <string name="label_refused">Type 1 to 8 characters, not “all”</string>
+    <string name="label_rule_more">A calendar without a label shows only under “%1$s”.</string>
+    <string name="label_refused">Type 1 to 8 characters</string>
     <string name="shows_under">%1$s shows under %2$s.</string>
-    <string name="shows_only_all">%1$s shows only under all.</string>
+    <string name="shows_only_all">%1$s shows only under %2$s.</string>
     <string name="label_join">%1$s and %2$s</string>
     <string name="labels_now_own">Labels are only for this widget.</string>
     <string name="labels_now_same">Labels are the same as in “%1$s”.</string>

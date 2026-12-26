@@ -18,23 +18,23 @@ class LabelsTest {
 
     @Test
     fun labelsOf_ownCalendarWithoutAPick_isMe() {
-        assertEquals(setOf("me"), labelsOf(own, emptyMap()))
-        assertEquals(emptySet<String>(), labelsOf(none, emptyMap()))
+        assertEquals(setOf("me"), labelsOf(own, emptyMap(), "me"))
+        assertEquals(emptySet<String>(), labelsOf(none, emptyMap(), "me"))
     }
 
     @Test
     fun labelsOf_ownCalendarWithMeTakenOff_staysWithout() {
-        assertEquals(emptySet<String>(), labelsOf(own, mapOf(1L to emptySet())))
+        assertEquals(emptySet<String>(), labelsOf(own, mapOf(1L to emptySet()), "me"))
     }
 
     @Test
     fun labelsOf_sharedCalendar_takesTheLabelsOfEveryCopy() {
         val shared = calendar(1, owned = true).copy(ids = setOf(1L, 2L, 3L))
 
-        assertEquals(setOf("me"), labelsOf(shared, emptyMap()))
-        assertEquals(setOf("club", "work"), labelsOf(shared, mapOf(2L to setOf("work"), 3L to setOf("club"))))
+        assertEquals(setOf("me"), labelsOf(shared, emptyMap(), "me"))
+        assertEquals(setOf("club", "work"), labelsOf(shared, mapOf(2L to setOf("work"), 3L to setOf("club")), "me"))
         // Taken off under one ID stays off, also for a calendar of your own
-        assertEquals(emptySet<String>(), labelsOf(shared, mapOf(3L to emptySet())))
+        assertEquals(emptySet<String>(), labelsOf(shared, mapOf(3L to emptySet()), "me"))
     }
 
     @Test
@@ -53,15 +53,43 @@ class LabelsTest {
     @Test
     fun normalizeLabel_spacesAndCase_followsTheKnownSpelling() {
         assertEquals("Work", normalizeLabel("  work ", listOf("Work")))
-        assertEquals("me", normalizeLabel("Me", emptyList()))
+        assertEquals("Me", normalizeLabel("me", listOf("Me")))
         assertEquals("12345678", normalizeLabel("12345678", emptyList()))
     }
 
     @Test
-    fun normalizeLabel_emptyTooLongOrAll_isRefused() {
-        assertNull(normalizeLabel("   ", emptyList()))
-        assertNull(normalizeLabel("123456789", emptyList()))
-        assertNull(normalizeLabel(" All ", emptyList()))
+    fun labelFault_emptyTooLongTakenOrAll_isNamed() {
+        assertEquals(NameFault.LENGTH, labelFault("", emptyList(), null))
+        assertEquals(NameFault.LENGTH, labelFault("123456789", emptyList(), null))
+        assertEquals(NameFault.TAKEN, labelFault("All", emptyList(), null))
+        assertEquals(NameFault.TAKEN, labelFault("every", emptyList(), "Every"))
+        assertEquals(NameFault.TAKEN, labelFault("Work", listOf("work"), null))
+        // A change of case only: the renamed label is not among the others
+        assertNull(labelFault("Me", listOf("work"), null))
+    }
+
+    @Test
+    fun allName_emptyOrAll_isNoOwnNameAndAllWithACapitalIsOne() {
+        assertNull(ownAllName("  "))
+        assertNull(ownAllName("all"))
+        assertEquals("All", ownAllName(" All "))
+        assertNull(allNameFault("All", listOf("me")))
+        assertNull(allNameFault(null, listOf("me")))
+        assertEquals(NameFault.TAKEN, allNameFault("Me", listOf("me")))
+        assertEquals(NameFault.LENGTH, allNameFault("123456789", emptyList()))
+    }
+
+    @Test
+    fun filterOf_aRenamedOrRemovedMe_isTheDefaultOfYourOwnCalendars() {
+        val renamed = filterOf(calendars, all, picked, saved = "Mine", LabelNames(me = "Mine"))
+
+        assertEquals(listOf("Mine", "me", "work"), renamed.choices)
+        assertEquals(setOf(1L), shownCalendars(calendars, all, picked, renamed))
+
+        val removed = filterOf(calendars, all, emptyMap(), saved = "me", LabelNames(me = null))
+
+        assertEquals(emptyList<String>(), removed.choices)
+        assertNull(removed.shown)
     }
 
     @Test
