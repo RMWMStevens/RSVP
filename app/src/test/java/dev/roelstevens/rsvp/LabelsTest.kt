@@ -72,6 +72,10 @@ class LabelsTest {
     fun ownAllName_emptyOrAll_isNull() {
         assertNull(ownAllName("  "))
         assertNull(ownAllName("all"))
+    }
+
+    @Test
+    fun ownAllName_allWithACapital_isKeptTrimmed() {
         assertEquals("All", ownAllName(" All "))
     }
 
