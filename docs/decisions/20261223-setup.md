@@ -1,6 +1,6 @@
 # Setup steps
 
-Source: the features "Setup step for Pause app activity if unused" and "Pixel findings". Only Roel's decisions are here.
+Source: the features "Setup step for Pause app activity if unused", "Pixel findings" and "My links and the credits at the bottom". Only Roel's decisions are here.
 
 ## 1. How do you stop Android from taking calendar access away?
 
@@ -37,5 +37,13 @@ Source: the features "Setup step for Pause app activity if unused" and "Pixel fi
 **Alternatives**
 - **In sight in step 4, once done (chosen).**
 - **Behind an (i) in step 4:** less text, but easy to miss again.
+
+**Why:** not recorded, to fill in with Roel. **Undo:** easy.
+
+## 5. Which add button stands out?
+
+**Decision:** "Add widget" is filled, "Add today widget" keeps its outline (Roel, 2026-12-26, from a note line).
+
+**Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** not recorded, to fill in with Roel. **Undo:** easy.
