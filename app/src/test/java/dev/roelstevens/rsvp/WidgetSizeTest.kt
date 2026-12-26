@@ -58,7 +58,7 @@ class WidgetSizeTest {
     fun daySpaceDp_atEverySpace_keepsMoreThanTheRoomUnderAHeading() {
         // The room under a heading is 3 dp, so a day stays easy to tell from the one before it
         for (percent in DAY_SPACE.min..DAY_SPACE.max step DAY_SPACE.step) {
-            assertTrue("$percent%", daySpaceDp(percent) >= 3f)
+            assertTrue("$percent%", daySpaceDp(percent) > 3f)
         }
     }
 
