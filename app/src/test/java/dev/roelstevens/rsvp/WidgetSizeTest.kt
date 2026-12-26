@@ -285,4 +285,22 @@ class WidgetSizeTest {
         assertFalse(keepSize(keptCount = 1, bytesAfter = MAX_UPDATE_BYTES + 1))
         assertTrue(keepSize(keptCount = 1, bytesAfter = 300_000))
     }
+
+    @Test
+    fun keptSizes_afterADrop_theNextSizeIsKeptWhenItFits() {
+        val sizes = listOf(widgetSize(300, 558, 1f), widgetSize(500, 558, 1f), widgetSize(700, 558, 1f))
+        // With the first size kept, the second passes the limit; the third fits with the first alone
+        val bytes = mapOf(
+            listOf(0) to 100_000,
+            listOf(0, 1) to MAX_UPDATE_BYTES + 1,
+            listOf(0, 2) to 300_000,
+        )
+        assertEquals(listOf(0, 2), keptSizes(sizes) { bytes.getValue(it) })
+    }
+
+    @Test
+    fun keptSizes_firstSize_staysEvenOverTheLimit() {
+        val sizes = listOf(widgetSize(300, 558, 1f), widgetSize(500, 558, 1f))
+        assertEquals(listOf(0), keptSizes(sizes) { MAX_UPDATE_BYTES + 1 })
+    }
 }
