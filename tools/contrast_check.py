@@ -54,8 +54,8 @@ def check(image, name, box, needed):
     print(f'{verdict} {name}: {found:.2f}:1 (need {needed}) dark={dark} light={light}')
 
 
-# The app screen (boxes from a uiautomator dump; the picture predates the removal of the colours choice,
-# which stood below the checked regions)
+# The app screen (boxes from a uiautomator dump; the picture still shows the colours choice,
+# below the checked regions)
 check('20261225-r10-app-logoed-dark.png', 'app title, white on navy', (260, 200, 680, 300), 4.5)
 check('20261225-r10-app-logoed-dark.png', 'app button text, navy on orange', (250, 1575, 480, 1680), 4.5)
 check('20261225-r10-app-logoed-dark.png', 'app step body, white on card', (250, 1395, 960, 1520), 4.5)
