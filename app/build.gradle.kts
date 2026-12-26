@@ -62,5 +62,11 @@ kotlin {
 }
 
 dependencies {
+    constraints {
+        // The same minimums as the build classpath in the root build file, for lint's own tool classpath
+        add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.87")
+    }
     testImplementation("junit:junit:4.13.2")
 }
