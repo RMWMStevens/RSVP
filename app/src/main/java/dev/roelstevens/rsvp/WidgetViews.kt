@@ -128,24 +128,22 @@ fun drawTodayWidget(
 
 /**
  * Returns one drawing that holds [draw] of each of [sizes], in their order, by the size in dp that the home
- * screen gives. Android picks from them by itself. Sizes are added while the update stays within
- * [MAX_UPDATE_BYTES], measured on the parcel the update writes; the first size always stays. [draw] puts its
- * images in the map it gets, so that the drawings share them.
+ * screen gives. Android picks from them by itself. Each size is kept while the update stays within
+ * [MAX_UPDATE_BYTES], measured on the parcel the update writes; a size that would pass the limit is
+ * dropped, and the next is tried against the sizes kept so far. The first size always stays. [draw] puts
+ * its images in the map it gets, so that the drawings share them.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = HashMap<Any, Bitmap>()
     val drawings = LinkedHashMap<SizeF, WidgetDrawing>()
-    val measured = mutableListOf<Int>()
     for ((key, size) in sizes) {
         val before = HashMap(images)
         drawings[key] = draw(size, images)
-        measured += updateBytes(drawings)
-        if (keptSizeCount(measured) < measured.size) {
+        if (!keepSize(drawings.size - 1, updateBytes(drawings))) {
             // This size would push the update over the limit: drop it, and the images only it added
             drawings.remove(key)
             images.clear()
             images.putAll(before)
-            break
         }
     }
     return WidgetDrawing(

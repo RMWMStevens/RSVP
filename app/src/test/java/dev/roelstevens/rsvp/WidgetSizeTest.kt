@@ -259,23 +259,30 @@ class WidgetSizeTest {
     }
 
     @Test
-    fun keptSizeCount_firstSize_staysEvenOverTheLimit() {
-        assertEquals(1, keptSizeCount(listOf(MAX_UPDATE_BYTES + 1)))
+    fun keepSize_firstSize_staysEvenOverTheLimit() {
+        assertTrue(keepSize(keptCount = 0, bytesAfter = MAX_UPDATE_BYTES + 1))
     }
 
     @Test
-    fun keptSizeCount_worstCaseSizes_keepsOne() {
+    fun keepSize_secondWorstCaseSize_isDropped() {
         // One size measures at most 333,104 bytes with the longest texts; two of them pass the limit
-        assertEquals(1, keptSizeCount(listOf(333_104, 666_208, 999_312)))
+        assertFalse(keepSize(keptCount = 1, bytesAfter = 666_208))
     }
 
     @Test
-    fun keptSizeCount_smallerSizes_stayWhileTheUpdateFits() {
-        assertEquals(4, keptSizeCount(listOf(100_000, 200_000, 300_000, 400_000, 500_000)))
+    fun keepSize_smallerSize_staysWhileTheUpdateFits() {
+        assertTrue(keepSize(keptCount = 3, bytesAfter = 400_000))
     }
 
     @Test
-    fun keptSizeCount_atTheLimit_stays() {
-        assertEquals(2, keptSizeCount(listOf(300_000, MAX_UPDATE_BYTES)))
+    fun keepSize_atTheLimit_stays() {
+        assertTrue(keepSize(keptCount = 1, bytesAfter = MAX_UPDATE_BYTES))
+    }
+
+    @Test
+    fun keepSize_afterADrop_theNextSizeIsTriedAgainstTheKeptOnes() {
+        // A wide size that passes the limit is dropped; a narrower one after it still fits the kept set
+        assertFalse(keepSize(keptCount = 1, bytesAfter = MAX_UPDATE_BYTES + 1))
+        assertTrue(keepSize(keptCount = 1, bytesAfter = 300_000))
     }
 }

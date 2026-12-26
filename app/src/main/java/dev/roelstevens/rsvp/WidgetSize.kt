@@ -157,18 +157,12 @@ fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textSc
 const val MAX_UPDATE_BYTES = 400 * 1024
 
 /**
- * Returns how many of the sizes to keep, in draw order, when [bytesAfter] gives the size of the whole update
- * after each size is drawn. A size is dropped once the update would pass [MAX_UPDATE_BYTES]; the first size
- * always stays, because a widget needs at least one drawing.
+ * Returns whether a size drawn after [keptCount] kept sizes stays in the update, when the whole update
+ * then measures [bytesAfter] bytes. The first size always stays, because a widget needs at least one
+ * drawing. A later size is dropped once the update would pass [MAX_UPDATE_BYTES]; the next size is then
+ * tried against the sizes kept so far.
  */
-fun keptSizeCount(bytesAfter: List<Int>): Int {
-    var kept = 0
-    for (bytes in bytesAfter) {
-        if (kept > 0 && bytes > MAX_UPDATE_BYTES) break
-        kept++
-    }
-    return kept
-}
+fun keepSize(keptCount: Int, bytesAfter: Int): Boolean = keptCount == 0 || bytesAfter <= MAX_UPDATE_BYTES
 
 /**
  * Returns the indices of the sizes to draw, in the order to add them. The narrowest comes first: Android can
