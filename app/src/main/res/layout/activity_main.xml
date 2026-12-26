@@ -289,7 +289,6 @@
              not read as a step. The (i) stands after Franco's name and opens its text inside his card,
              between his line and his buttons. The bodies keep the primary text colour -->
         <TextView
-            android:id="@+id/credits_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
@@ -299,7 +298,6 @@
             android:textColor="?android:attr/textColorPrimary" />
 
         <LinearLayout
-            android:id="@+id/credit_roel_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -320,7 +318,6 @@
                 android:textSize="16sp" />
 
             <TextView
-                android:id="@+id/credit_mine_line"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
