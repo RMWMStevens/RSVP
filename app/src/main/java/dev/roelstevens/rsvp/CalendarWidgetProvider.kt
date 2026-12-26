@@ -45,12 +45,6 @@ private const val SIGNAL_REDRAW_MILLIS = 1_000L
 /** The smallest screen width in dp from which Android calls a device a tablet. */
 private const val TABLET_WIDTH_DP = 600
 
-/**
- * The most sizes that one drawing can hold. One update holds every size's views; at the measured worst case
- * of ~333 KB a size, three sizes would pass 1 MB, over which the update call fails. Two stay under it.
- */
-private const val MAX_SIZES = 2
-
 // One thread for all drawing, so that two signals never draw at the same time
 private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
 
@@ -236,8 +230,9 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             manager.getAppWidgetIds(ComponentName(context, provider))
 
         /**
-         * Draws the placed widget [id], in the way of its kind: for one size, or on a tablet or fold for each
-         * size the home screen can give it. [finish] gets the views of each size.
+         * Draws the placed widget [id], in the way of its kind: for one size, or on a tablet or fold for the
+         * sizes the home screen can give it, as many as one update holds within [MAX_UPDATE_BYTES]. [finish]
+         * gets the views of each drawn size.
          */
         fun drawing(
             context: Context,
@@ -261,7 +256,11 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             }
             val options = manager.getAppWidgetOptions(id)
             val textScale = widget.settings.look.textScale(context.resources.configuration.fontScale)
-            val sizes = if (changesSize(context)) launcherSizes(context, options, textScale) else emptyMap()
+            val sizes = if (changesSize(context)) {
+                launcherSizes(context, options, textScale, todayWidget, widget.settings.time)
+            } else {
+                emptyMap()
+            }
             return if (needDrawingEach(sizes.values, todayWidget, textScale, widget.settings.time)) {
                 drawEach(sizes, ::draw)
             } else {
@@ -285,18 +284,23 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
 
         /**
-         * Returns the sizes, in dp, that the home screen can give the widget: one per screen and rotation,
-         * the current screen's first.
+         * Returns the sizes, in dp, that the home screen can give the widget, in the order to draw them (see
+         * [pickSizes]), keyed by the size in dp that the home screen gives.
          */
-        private fun launcherSizes(context: Context, options: Bundle, textScale: Float): Map<SizeF, WidgetSize> {
+        private fun launcherSizes(
+            context: Context,
+            options: Bundle,
+            textScale: Float,
+            todayWidget: Boolean,
+            time: TimeSetting,
+        ): Map<SizeF, WidgetSize> {
             // The typed variant came with Android 13, and RSVP runs on 12
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
             val screenWidth = context.resources.configuration.screenWidthDp
-            val picked = pickSizes(sizes.map { it.width.toInt() }, screenWidth, MAX_SIZES)
-            return picked.map { sizes[it] }.associateWith {
-                widgetSize(it.width.toInt(), it.height.toInt(), textScale)
-            }
+            val widgetSizes = sizes.map { widgetSize(it.width.toInt(), it.height.toInt(), textScale) }
+            return pickSizes(widgetSizes, screenWidth, todayWidget, textScale, time)
+                .associate { index -> sizes[index] to widgetSizes[index] }
         }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {

@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Parcel
 import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
@@ -126,19 +127,40 @@ fun drawTodayWidget(
 ): WidgetDrawing = WidgetPainter(context, widget, size, images).todayWidget(content)
 
 /**
- * Returns one drawing that holds [draw] of each of [sizes], by the size in dp that the home screen gives.
- * Android picks from them by itself. [draw] puts its images in the map it gets, so that the drawings share
- * them.
+ * Returns one drawing that holds [draw] of each of [sizes], in their order, by the size in dp that the home
+ * screen gives. Android picks from them by itself. Sizes are added while the update stays within
+ * [MAX_UPDATE_BYTES], measured on the parcel the update writes; the first size always stays. [draw] puts its
+ * images in the map it gets, so that the drawings share them.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = HashMap<Any, Bitmap>()
-    val drawings = sizes.mapValues { draw(it.value, images) }
+    val drawings = LinkedHashMap<SizeF, WidgetDrawing>()
+    val measured = mutableListOf<Int>()
+    for ((key, size) in sizes) {
+        val before = HashMap(images)
+        drawings[key] = draw(size, images)
+        measured += updateBytes(drawings)
+        if (keptSizeCount(measured) < measured.size) {
+            // This size would push the update over the limit: drop it, and the images only it added
+            drawings.remove(key)
+            images.clear()
+            images.putAll(before)
+            break
+        }
+    }
     return WidgetDrawing(
         RemoteViews(drawings.mapValues { it.value.views }),
         images.values.sumOf { it.allocationByteCount },
         drawings.values.first().events,
-        sizes.values.toList(),
+        drawings.keys.map { sizes.getValue(it) },
     )
+}
+
+/** The bytes the update of [drawings] writes to a parcel, as `log` in CalendarWidgetProvider measures it. */
+private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int {
+    val parcel = Parcel.obtain()
+    RemoteViews(drawings.mapValues { it.value.views }).writeToParcel(parcel, 0)
+    return parcel.dataSize().also { parcel.recycle() }
 }
 
 private class WidgetPainter(
