@@ -75,14 +75,21 @@
     <string name="not_synced">Not synced on this phone</string>
     <string name="ended">Ended</string>
 
-    <!-- The credits at the bottom of the app screen -->
+    <!-- The credits at the bottom of the app screen: a heading, then a card per maker -->
     <string name="credits">Credits</string>
-    <string name="credit_based">Based on Francisco Franco’s calendar widget. Like RSVP? Please support him.</string>
-    <string name="credit_more">I used his widget for years and really appreciate his work. I only rebuilt it because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
     <string name="credit_author" translatable="false">Roel Stevens</string>
-    <string name="see_original_widget">See his widget on Google Play</string>
-    <string name="see_super_agenda">See Super Agenda on Google Play</string>
-    <string name="no_app_for_link">No app found to open Google Play</string>
+    <string name="credit_mine">I made this version of the widget. [RS]VP, get it??</string>
+    <string name="my_website">My website</string>
+    <string name="my_github">My GitHub</string>
+    <string name="francisco_franco" translatable="false">Francisco Franco</string>
+    <string name="credit_based">Based on his calendar widget. Like RSVP? Please support him.</string>
+    <string name="credit_more">I used his widget for years and really appreciate his work. I only rebuilt it because it no longer seems to be updated, and on my phone a tap on its top bar no longer opens Google Calendar.</string>
+    <string name="original_widget">Original Widget</string>
+    <string name="super_agenda">Super Agenda</string>
+    <!-- What TalkBack reads on Franco’s buttons: the visible text and where it opens -->
+    <string name="original_widget_play">Original Widget on Google Play</string>
+    <string name="super_agenda_play">Super Agenda on Google Play</string>
+    <string name="no_app_for_link">No app found to open this link</string>
 
     <!-- The (i) buttons: what TalkBack calls them, and whether their text is open or closed -->
     <string name="more_about">More about %1$s</string>
