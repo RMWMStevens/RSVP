@@ -231,8 +231,8 @@ if __name__ == '__main__':
     # Today: a line of 2 dp, the outer light stronger than the inner. On now: also a bar of 6 dp against the
     # card's start side, mirrored for a right-to-left language. The outer light fades to 0 2 dp inside the
     # image's top and bottom edge, where the view cuts it at the default space.
-    # line_today and line_now are the line and the bar alone: the widget draws them above the card, as the
-    # card's white would pale them
+    # line_today and line_now are the line and the bar alone: the widget draws them above the card's white,
+    # which would pale them, and under the card, so that its focus ring stays on top
     today = dict(outer_blur=18, inner_blur=7, strength=0.6, line=2, outer_strength=0.9, fade_inset=2)
     images = {
         'glow_today.9': glow(**today), 'glow_other.9': glow(10, 3, 0.33),
