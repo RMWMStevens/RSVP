@@ -3,13 +3,16 @@ package dev.roelstevens.rsvp
 // The labels of calendars and the filter on them. Plain Kotlin, so unit tests can run it without a phone.
 
 /** What the label that your own calendars start with is called, until it is renamed or removed. */
-const val ME = "me"
+const val ME = "Me"
 
 /** The choice that filters nothing, so no label can have this name. */
-const val ALL = "all"
+const val ALL = "All"
 
 /** The longest label, in characters. */
 const val MAX_LABEL = 8
+
+/** Returns [this] with a capital at its start, as every label and the name of "All" have it. */
+fun String.capitalized(): String = replaceFirstChar { it.titlecaseChar() }
 
 /**
  * What a set of labels calls "me" and "all". A "me" that was removed is null. [all] is the own name for "all",
@@ -57,7 +60,7 @@ fun labelFault(name: String, others: Collection<String>, all: String?): NameFaul
 }
 
 /** Returns the own name for "all" that [input] asks for: null, so "all" again, when it is empty or "all". */
-fun ownAllName(input: String): String? = input.trim().takeUnless { it.isEmpty() || it == ALL }
+fun ownAllName(input: String): String? = input.trim().capitalized().takeUnless { it.isEmpty() || it == ALL }
 
 /** Returns why [name] can't be the own name for "all", null when it can: [labels] are taken, "All" is not. */
 fun allNameFault(name: String?, labels: Collection<String>): NameFault? = when {
@@ -67,9 +70,9 @@ fun allNameFault(name: String?, labels: Collection<String>): NameFault? = when {
     else -> null
 }
 
-/** Returns [input] as a label: trimmed, and as an earlier one in [known] spells it. */
+/** Returns [input] as a label: trimmed, with a capital, and as an earlier one in [known] spells it. */
 fun normalizeLabel(input: String, known: Collection<String>): String {
-    val label = input.trim()
+    val label = input.trim().capitalized()
     return known.firstOrNull { it.equals(label, ignoreCase = true) } ?: label
 }
 
