@@ -10,8 +10,6 @@ import android.graphics.Insets
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.InputFilter
-import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.DateFormat
@@ -19,7 +17,6 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -27,10 +24,8 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -97,8 +92,8 @@ class EditActivity : Activity() {
     private lateinit var handle: ImageButton
     private lateinit var move: ImageButton
     private lateinit var showRow: FlowLayout
-    /** The text behind the (i) of Show, which quotes the name of "all". */
-    private lateinit var showHelp: TextView
+    /** The (i) of Show, whose text quotes the name of "all". */
+    private lateinit var showInfo: InfoButton
     private lateinit var result: View
     private lateinit var body: LinearLayout
     private val tabs = mutableListOf<Button>()
@@ -174,8 +169,8 @@ class EditActivity : Activity() {
         }
         panel.addView(topBar())
         val fixed = column()
-        val showInfo = InfoButton(this, getString(R.string.show), getString(R.string.show_more, getString(R.string.all)))
-        showHelp = showInfo.box.getChildAt(0) as TextView
+        // Its text comes with the choices, as it quotes the name of "all"
+        showInfo = InfoButton(this, getString(R.string.show), "")
         fixed.addView(infoRow(heading(getString(R.string.show), 16f), showInfo))
         fixed.addView(showInfo.box, panelBoxParams())
         showRow = choiceRow()
@@ -381,8 +376,8 @@ class EditActivity : Activity() {
     /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
         val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
-        val all = filter.all ?: getString(R.string.all)
-        showHelp.text = getString(R.string.show_more, all)
+        val all = filter.names.all ?: getString(R.string.all)
+        showInfo.setText(getString(R.string.show_more, all))
         val names = listOf(all) + filter.choices
         val chosen = names.indexOf(filter.shown ?: all)
         if (names == shownChoices) {
@@ -424,11 +419,7 @@ class EditActivity : Activity() {
             val labels = store.knownLabels(widgetId)
             val name = if (label == null) ownAllName(input) else input.trim()
             val fault = if (label == null) allNameFault(name, labels) else labelFault(name.orEmpty(), labels - label, names.all)
-            when (fault) {
-                NameFault.LENGTH -> return getString(R.string.label_refused)
-                NameFault.TAKEN -> return getString(R.string.label_taken, name)
-                null -> Unit
-            }
+            if (fault != null) return faultText(fault, name)
             if (label == null) store.setAllName(widgetId, name) else store.changeLabel(widgetId, label, name)
             done(getString(R.string.renamed, before, name ?: getString(R.string.all)))
             return null
@@ -451,6 +442,11 @@ class EditActivity : Activity() {
             rename = ::rename,
             remove = remove,
         )
+    }
+
+    private fun faultText(fault: NameFault, name: String?) = when (fault) {
+        NameFault.LENGTH -> getString(R.string.label_refused)
+        NameFault.TAKEN -> getString(R.string.label_taken, name)
     }
 
     /** Draws the new names: on the calendars' label buttons, and in Show and the widgets through [say]. */
@@ -634,14 +630,7 @@ class EditActivity : Activity() {
         }
         addBoxes()
 
-        val input = EditText(this).apply {
-            hint = getString(R.string.new_label)
-            // Room past the rule, so that a too long label gets its message instead of being cut
-            filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL * 3))
-            inputType = InputType.TYPE_CLASS_TEXT
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            minHeight = dp(48)
-        }
+        val input = nameField().apply { hint = getString(R.string.new_label) }
 
         /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
         fun add(): Boolean {
@@ -649,22 +638,14 @@ class EditActivity : Activity() {
             // A label that is there already is ticked, not refused
             val fault = labelFault(label, emptyList(), store.names(widgetId).all)
             if (fault != null) {
-                input.error = if (fault == NameFault.LENGTH) {
-                    getString(R.string.label_refused)
-                } else {
-                    getString(R.string.label_taken, label)
-                }
+                input.error = faultText(fault, label)
                 return false
             }
             (boxes[label] ?: addBox(label, ::addBoxes)).isChecked = true
             input.text.clear()
             return true
         }
-        input.setOnEditorActionListener { _, _, event ->
-            // Enter on a keyboard comes here twice, when pressed and when released
-            if (event == null || event.action == KeyEvent.ACTION_DOWN) add()
-            true
-        }
+        input.onDone { add() }
         val line = row()
         line.addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         line.addView(textButton(getString(R.string.add)) { add() })
@@ -749,7 +730,8 @@ class EditActivity : Activity() {
 
         choice(own, null, getString(R.string.labels_own), getString(R.string.labels_own_hint))
         for (other in placed() - widgetId) {
-            val theirs = filterOf(calendars, store.settings(other).calendars, store.labels(other), null).stepped
+            val ticked = store.settings(other).calendars
+            val theirs = filterOf(calendars, ticked, store.labels(other), null, store.names(other)).stepped
             val hint = if (theirs.isEmpty()) {
                 getString(R.string.labels_empty_hint)
             } else {

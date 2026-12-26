@@ -336,7 +336,7 @@ private class WidgetPainter(
         val there = filter.stepped.isNotEmpty() || filter.shown != null
         views.show(R.id.label, there)
         if (!there) return 0
-        val all = filter.all ?: context.getString(R.string.all)
+        val all = filter.names.all ?: context.getString(R.string.all)
         val shown = filter.shown ?: all
         val next = filter.next ?: all
         views.setTextViewText(R.id.label_text, shown)
@@ -422,7 +422,7 @@ private class WidgetPainter(
             val headingId = -(section.firstDay.toEpochDay() * 100_000 + section.lastDay.toEpochDay())
             // Without a header the first heading names the filter, so that it is not a surprise, and an own name
             // for "all" when there are labels to filter on
-            val label = (filter.shown ?: filter.all?.takeIf { filter.stepped.isNotEmpty() })
+            val label = (filter.shown ?: filter.names.all?.takeIf { filter.stepped.isNotEmpty() })
                 .takeIf { index == 0 && !size.header && first }
             items.addItem(headingId, heading(section, today, zone, widthDp, label))
             for ((place, item) in section.events.withIndex()) {

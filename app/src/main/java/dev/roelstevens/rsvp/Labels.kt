@@ -2,10 +2,10 @@ package dev.roelstevens.rsvp
 
 // The labels of calendars and the filter on them. Plain Kotlin, so unit tests can run it without a phone.
 
-/** The label that a calendar of your own starts with. */
+/** What the label that your own calendars start with is called, until it is renamed or removed. */
 const val ME = "me"
 
-/** A label that the Edit screen always offers. */
+/** A label that the Edit screen offers, until it is renamed or removed. */
 const val WORK = "work"
 
 /** The choice that filters nothing, so no label can have this name. */
@@ -75,14 +75,13 @@ fun normalizeLabel(input: String, known: Collection<String>): String {
 /**
  * The filter of a widget: every label a calendar on the phone has ([choices]), the one that is on ([shown],
  * null for all), and the labels the widget's own button steps through ([stepped]): only those of ticked
- * calendars. [me] and [all] are its set's names for "me" and "all", as in [LabelNames].
+ * calendars. [names] are those of its set of labels.
  */
 data class Filter(
     val choices: List<String>,
     val shown: String?,
     val stepped: List<String> = choices,
-    val me: String? = ME,
-    val all: String? = null,
+    val names: LabelNames = LabelNames(),
 ) {
     /**
      * The choice after the one that is on: all, then each stepped label, then all again.
@@ -101,12 +100,12 @@ fun filterOf(
     ticked: Set<Long>,
     picked: Map<Long, Set<String>>,
     saved: String?,
-    names: LabelNames = LabelNames(),
+    names: LabelNames,
 ): Filter {
     fun labels(of: List<PhoneCalendar>) = sortedLabels(of.flatMap { labelsOf(it, picked, names.me) }, names.me)
     val choices = labels(calendars)
     val stepped = labels(calendars.filter { it.tickedIn(ticked) })
-    return Filter(choices, saved?.takeIf { it in choices }, stepped, names.me, names.all)
+    return Filter(choices, saved?.takeIf { it in choices }, stepped, names)
 }
 
 /** Returns the ticked calendars that the [filter] lets through, by the ID that stays: never a copy's. */
@@ -117,6 +116,6 @@ fun shownCalendars(
     filter: Filter,
 ): Set<Long> {
     val label = filter.shown
-    return calendars.filter { it.tickedIn(ticked) && (label == null || label in labelsOf(it, picked, filter.me)) }
+    return calendars.filter { it.tickedIn(ticked) && (label == null || label in labelsOf(it, picked, filter.names.me)) }
         .map { it.id }.toSet()
 }

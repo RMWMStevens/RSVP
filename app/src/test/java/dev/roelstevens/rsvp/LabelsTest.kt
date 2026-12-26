@@ -42,7 +42,7 @@ class LabelsTest {
         val shared = listOf(calendar(1).copy(ids = setOf(1L, 2L)))
         val labels = mapOf(2L to setOf("work"))
 
-        val filter = filterOf(shared, ticked = setOf(2L), labels, saved = "work")
+        val filter = filterOf(shared, ticked = setOf(2L), labels, saved = "work", LabelNames())
 
         assertEquals(listOf("work"), filter.stepped)
         // The ID that stays, so that the copy's events are not listed too
@@ -69,10 +69,14 @@ class LabelsTest {
     }
 
     @Test
-    fun allName_emptyOrAll_isNoOwnNameAndAllWithACapitalIsOne() {
+    fun ownAllName_emptyOrAll_isNull() {
         assertNull(ownAllName("  "))
         assertNull(ownAllName("all"))
         assertEquals("All", ownAllName(" All "))
+    }
+
+    @Test
+    fun allNameFault_aLabelsNameOrTooLong_isNamed() {
         assertNull(allNameFault("All", listOf("me")))
         assertNull(allNameFault(null, listOf("me")))
         assertEquals(NameFault.TAKEN, allNameFault("Me", listOf("me")))
@@ -94,7 +98,7 @@ class LabelsTest {
 
     @Test
     fun filterOf_tickedCalendars_offersEachLabelOnceWithMeFirst() {
-        val filter = filterOf(calendars, all, picked + (3L to setOf("club")), saved = "work")
+        val filter = filterOf(calendars, all, picked + (3L to setOf("club")), saved = "work", LabelNames())
 
         assertEquals(listOf("me", "club", "work"), filter.choices)
         assertEquals(listOf("me", "club", "work"), filter.stepped)
@@ -103,7 +107,7 @@ class LabelsTest {
 
     @Test
     fun filterOf_labelOfAnUntickedCalendarOnly_isOfferedAndStaysOn() {
-        val filter = filterOf(calendars, setOf(1L, 3L), picked, saved = "work")
+        val filter = filterOf(calendars, setOf(1L, 3L), picked, saved = "work", LabelNames())
 
         assertEquals(listOf("me", "work"), filter.choices)
         assertEquals("work", filter.shown)

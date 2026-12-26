@@ -90,6 +90,15 @@ class SettingsStore(private val preferences: SharedPreferences) {
         preferences.edit().putString(prefix(widget) + SHOW, label).apply()
     }
 
+    /**
+     * Switches [widget]'s filter off when it still is [label]: a rename on another thread may have saved a new
+     * name since [label] was read.
+     */
+    fun clearShow(widget: Int, label: String?) = synchronized(preferences) {
+        ensure(widget)
+        if (preferences.getString(prefix(widget) + SHOW, null) == label) setShow(widget, null)
+    }
+
     /** Returns the labels picked per calendar in [widget]'s set. */
     fun labels(widget: Int): Map<Long, Set<String>> = synchronized(preferences) {
         ensure(widget)

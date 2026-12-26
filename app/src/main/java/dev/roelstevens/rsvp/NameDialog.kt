@@ -2,6 +2,7 @@ package dev.roelstevens.rsvp
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.text.InputFilter
 import android.text.InputType
 import android.view.KeyEvent
@@ -24,13 +25,8 @@ fun Activity.nameDialog(
     rename: (String) -> String?,
     remove: (() -> Unit)?,
 ): AlertDialog {
-    val input = EditText(this).apply {
+    val input = nameField().apply {
         setText(name)
-        // Room past the rule, so that a too long name gets its message instead of being cut
-        filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL * 3))
-        inputType = InputType.TYPE_CLASS_TEXT
-        imeOptions = EditorInfo.IME_ACTION_DONE
-        minHeight = dp(48)
         setSelectAllOnFocus(true)
     }
     val content = LinearLayout(this).apply {
@@ -59,11 +55,23 @@ fun Activity.nameDialog(
     }
     // Set after show(), so that the dialog stays open on a name that can't be used
     shown.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { done() }
-    input.setOnEditorActionListener { _, _, event ->
-        // Enter on a keyboard comes here twice, when pressed and when released
-        if (event == null || event.action == KeyEvent.ACTION_DOWN) done()
-        true
-    }
+    input.onDone { done() }
     input.requestFocus()
     return shown
+}
+
+/** Returns a one-line field to type a label or the name of "all" in. */
+fun Context.nameField() = EditText(this).apply {
+    // Room past the rule, so that a too long name gets its message instead of being cut
+    filters = arrayOf(InputFilter.LengthFilter(MAX_LABEL * 3))
+    inputType = InputType.TYPE_CLASS_TEXT
+    imeOptions = EditorInfo.IME_ACTION_DONE
+    minHeight = dp(48)
+}
+
+/** Calls [done] on the keyboard's Done and on Enter. */
+fun EditText.onDone(done: () -> Unit) = setOnEditorActionListener { _, _, event ->
+    // Enter on a keyboard comes here twice, when pressed and when released
+    if (event == null || event.action == KeyEvent.ACTION_DOWN) done()
+    true
 }

@@ -155,6 +155,18 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun clearShow_filterRenamedSinceItWasRead_keepsTheNewName() {
+        val store = SettingsStore(FakePreferences())
+        store.setShow(1, "Me")
+
+        store.clearShow(1, "me")
+        assertEquals("Me", store.settings(1).show)
+
+        store.clearShow(1, "Me")
+        assertNull(store.settings(1).show)
+    }
+
+    @Test
     fun changeLabel_me_followsAsTheDefaultOrEndsIt() {
         store.setShow(1, "me")
 
