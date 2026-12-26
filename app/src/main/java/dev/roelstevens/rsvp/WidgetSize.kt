@@ -165,14 +165,14 @@ const val MAX_UPDATE_BYTES = 400 * 1024
 fun keepSize(keptCount: Int, bytesAfter: Int): Boolean = keptCount == 0 || bytesAfter <= MAX_UPDATE_BYTES
 
 /**
- * Returns the indices of the sizes of [sizes] that stay in one update, in their order. [measure] returns
- * the bytes the update holds with exactly the sizes at the indices it is given. A size stays while the
- * update with it keeps within [MAX_UPDATE_BYTES], as [keepSize] decides; a size that would pass the limit
- * is dropped, and the next is tried against the sizes kept so far. The first size always stays.
+ * Returns the indices of the sizes that stay in one update, in their order, out of [sizeCount] sizes.
+ * [measure] returns the bytes the update holds with exactly the sizes at the indices it is given. A size
+ * stays while the update with it keeps within [MAX_UPDATE_BYTES], as [keepSize] decides; a size that would
+ * pass the limit is dropped, and the next is tried against the sizes kept so far. The first size always stays.
  */
-fun keptSizes(sizes: List<WidgetSize>, measure: (List<Int>) -> Int): List<Int> {
+fun keptSizes(sizeCount: Int, measure: (List<Int>) -> Int): List<Int> {
     val kept = mutableListOf<Int>()
-    for (index in sizes.indices) {
+    for (index in 0 until sizeCount) {
         if (keepSize(kept.size, measure(kept + index))) kept += index
     }
     return kept

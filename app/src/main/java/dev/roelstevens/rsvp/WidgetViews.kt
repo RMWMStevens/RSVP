@@ -137,7 +137,6 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, B
     val images = HashMap<Any, Bitmap>()
     val drawn = HashMap<SizeF, WidgetDrawing>()
     val entries = sizes.entries.toList()
-    val tried = mutableListOf<WidgetSize>()
     // The bytes of a set of sizes do not change once its sizes are drawn, so each set is measured once
     val measured = HashMap<List<Int>, Int>()
     fun measure(candidate: List<Int>): Int = measured.getOrPut(candidate) {
@@ -147,11 +146,10 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, B
     for ((index, entry) in entries.withIndex()) {
         val before = HashMap(images)
         drawn[entry.key] = draw(entry.value, images)
-        tried += entry.value
         // keptSizes tries the sizes in order and measures the same drawings at every step, so its verdict
         // for an earlier size is the same each time. Only the new size's verdict is used here, to roll
         // back a dropped size's images before the next size is drawn
-        kept = keptSizes(tried, ::measure)
+        kept = keptSizes(index + 1, ::measure)
         if (index !in kept) {
             // This size would push the update over the limit: drop the images only it added
             images.clear()
