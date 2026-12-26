@@ -24,6 +24,28 @@
             android:importantForAccessibility="no"
             android:scaleType="fitXY" />
 
+        <!-- The card's white, and above it today's line and the bar of an event on now, which the white would
+             pale. Both lie under the card, so that its focus ring stays on top. The app gives the white the
+             card's margins -->
+        <ImageView
+            android:id="@+id/card_fill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="@drawable/card"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/today_line"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/card"
             android:layout_width="match_parent"
@@ -32,7 +54,6 @@
             android:layout_marginTop="5dp"
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="5dp"
-            android:background="@drawable/card"
             android:baselineAligned="false"
             android:focusable="true"
             android:foreground="@drawable/tap_ripple"
@@ -113,14 +134,5 @@
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- Today's line, and the bar of an event on now, above the card: under it, its white pales them -->
-        <ImageView
-            android:id="@+id/today_line"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:visibility="gone" />
     </FrameLayout>
 </merge>

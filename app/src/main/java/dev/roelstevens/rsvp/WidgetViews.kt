@@ -654,14 +654,13 @@ private class WidgetPainter(
         )
         sizeCard(views, oneLine)
         val card = white(if (today) style.cardToday(look.background) else style.cardOther)
-        views.setColorStateList(R.id.card, "setBackgroundTintList", ColorStateList.valueOf(card))
+        views.setColorStateList(R.id.card_fill, "setBackgroundTintList", ColorStateList.valueOf(card))
         views.show(R.id.glow, style.glow)
-        val lit = today || onNow
-        views.show(R.id.today_line, style.glow && lit)
+        views.show(R.id.today_line, style.glow && today)
         if (style.glow) {
-            views.setImageViewResource(R.id.glow, if (lit) R.drawable.glow_today else R.drawable.glow_other)
+            views.setImageViewResource(R.id.glow, if (today) R.drawable.glow_today else R.drawable.glow_other)
             views.setInt(R.id.glow, "setColorFilter", color)
-            if (lit) {
+            if (today) {
                 views.setImageViewResource(R.id.today_line, if (onNow) R.drawable.line_now else R.drawable.line_today)
                 views.setInt(R.id.today_line, "setColorFilter", color)
             }
@@ -718,8 +717,9 @@ private class WidgetPainter(
         val gap = gapDp(CARD_GAP, look.space)
         for (side in listOf(RemoteViews.MARGIN_TOP, RemoteViews.MARGIN_BOTTOM)) {
             views.setViewLayoutMargin(R.id.card, side, gap, TypedValue.COMPLEX_UNIT_DIP)
-            // The glow's border stands 5 dp inside its image, so the image keeps that far around the card.
-            // Today's line is drawn from the same image, above the card
+            views.setViewLayoutMargin(R.id.card_fill, side, gap, TypedValue.COMPLEX_UNIT_DIP)
+            // The glow's border stands 5 dp inside its image, so the image keeps that far around the card. The
+            // image of today's line has the same room around it
             views.setViewLayoutMargin(R.id.glow, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
             views.setViewLayoutMargin(R.id.today_line, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
         }
