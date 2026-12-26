@@ -121,7 +121,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     val calendars = listOf("Own", "Work", "Others", "Birthdays", "Sports").mapIndexed { index, name ->
         PhoneCalendar(index + 1L, name, "made up", synced = true, owned = index == 0)
     }
-    val labels = mapOf(2L to setOf(ME, WORK), 3L to setOf("others"))
+    val labels = mapOf(2L to setOf(ME, "work"), 3L to setOf("others"))
 
     fun data(events: List<CalendarEvent>) = CalendarData(true, calendars, events)
 

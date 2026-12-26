@@ -5,9 +5,6 @@ package dev.roelstevens.rsvp
 /** What the label that your own calendars start with is called, until it is renamed or removed. */
 const val ME = "me"
 
-/** A label that the Edit screen offers, until it is renamed or removed. */
-const val WORK = "work"
-
 /** The choice that filters nothing, so no label can have this name. */
 const val ALL = "all"
 
@@ -15,10 +12,10 @@ const val ALL = "all"
 const val MAX_LABEL = 8
 
 /**
- * What a set of labels calls "me", "work" and "all". A "me" or "work" that was removed is null. [all] is the
- * own name for "all", null without one.
+ * What a set of labels calls "me" and "all". A "me" that was removed is null. [all] is the own name for "all",
+ * null without one.
  */
-data class LabelNames(val me: String? = ME, val work: String? = WORK, val all: String? = null)
+data class LabelNames(val me: String? = ME, val all: String? = null)
 
 /**
  * Returns a calendar's labels: the ones picked under any of its IDs, or [me] for a calendar of your own that
@@ -37,6 +34,10 @@ fun labelsOf(calendar: PhoneCalendar, picked: Map<Long, Set<String>>, me: String
 /** Returns [labels] with [me] first, then by name. */
 fun sortedLabels(labels: Collection<String>, me: String?): List<String> =
     labels.distinct().sortedWith(compareBy<String> { it != me }.thenBy(String.CASE_INSENSITIVE_ORDER) { it })
+
+/** Returns every label that one of [calendars] has, [me] first: what Show and the label dialog list. */
+fun labelsInUse(calendars: List<PhoneCalendar>, picked: Map<Long, Set<String>>, me: String?): List<String> =
+    sortedLabels(calendars.flatMap { labelsOf(it, picked, me) }, me)
 
 /** Why a name can't be used. */
 enum class NameFault { LENGTH, TAKEN }
@@ -102,9 +103,8 @@ fun filterOf(
     saved: String?,
     names: LabelNames,
 ): Filter {
-    fun labels(of: List<PhoneCalendar>) = sortedLabels(of.flatMap { labelsOf(it, picked, names.me) }, names.me)
-    val choices = labels(calendars)
-    val stepped = labels(calendars.filter { it.tickedIn(ticked) })
+    val choices = labelsInUse(calendars, picked, names.me)
+    val stepped = labelsInUse(calendars.filter { it.tickedIn(ticked) }, picked, names.me)
     return Filter(choices, saved?.takeIf { it in choices }, stepped, names)
 }
 
