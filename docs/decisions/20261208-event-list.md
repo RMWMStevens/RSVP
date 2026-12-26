@@ -37,3 +37,5 @@ Source: the feature "Events slice". Only Roel's decisions are here.
 **Why:** the widget shows what is still to come. **Undo:** easy.
 
 **Built (2026-12-22):** still the default; a widget's settings can keep today's ended events in the list.
+
+**Replaced by** [record 19 of the look page](20261208-look.md#19-how-does-today-stand-out-in-synth-and-rsvp) (2026-12-26): today's cards stand out more, and what is on now most of all; an event still leaves the list right after it ends.

@@ -610,7 +610,7 @@ private class WidgetPainter(
             )
             row.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
             row
-        } ?: plainRow(title, shown, location, color, today, oneLine, timeAtRight)
+        } ?: plainRow(title, shown, location, color, today, item.onNow, oneLine, timeAtRight)
         // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
         if (oneLine) {
             views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
@@ -646,6 +646,7 @@ private class WidgetPainter(
         location: String?,
         color: Int,
         today: Boolean,
+        onNow: Boolean,
         oneLine: Boolean,
         timeAtRight: Boolean,
     ): RemoteViews {
@@ -662,15 +663,20 @@ private class WidgetPainter(
         views.setColorStateList(R.id.card, "setBackgroundTintList", ColorStateList.valueOf(card))
         views.show(R.id.glow, style.glow)
         if (style.glow) {
-            views.setImageViewResource(R.id.glow, if (today) R.drawable.glow_today else R.drawable.glow_other)
+            val image = when {
+                onNow -> R.drawable.glow_now
+                today -> R.drawable.glow_today
+                else -> R.drawable.glow_other
+            }
+            views.setImageViewResource(R.id.glow, image)
             views.setInt(R.id.glow, "setColorFilter", color)
         }
-        views.show(R.id.pill, style.pill != Pill.NONE)
-        if (style.pill != Pill.NONE) {
-            val pill = if (style.pill == Pill.GLOWING) R.drawable.pill_glow else R.drawable.pill_plain
-            views.setImageViewResource(R.id.pill, pill)
-            views.setInt(R.id.pill, "setColorFilter", color)
-        }
+        // The bar of `glow_now` takes the pill's place and keeps its room, so the texts stay where they
+        // are. Classic has no glow image, so its pill stays visible. Set in every case: rows are reused
+        views.setViewVisibility(R.id.pill, if (onNow && style.glow) View.INVISIBLE else View.VISIBLE)
+        val pill = if (style.pill == Pill.GLOWING) R.drawable.pill_glow else R.drawable.pill_plain
+        views.setImageViewResource(R.id.pill, pill)
+        views.setInt(R.id.pill, "setColorFilter", color)
         val shownTime: CharSequence = when {
             shown.label == null -> shown.time.orEmpty()
             shown.time == null -> filledLabel(shown.label)
@@ -696,16 +702,11 @@ private class WidgetPainter(
 
     /**
      * Gives a plain row's card the space that is set, and its texts their size. A narrow row's text gets 14 dp
-     * more room than `widget_event_body.xml` gives: 8 at the start and 6 at the end. Without a pill the text
-     * keeps 10 dp from the card's edge, and gets 8 dp more.
+     * more room than `widget_event_body.xml` gives: 8 at the start and 6 at the end.
      */
     private fun sizeCard(views: RemoteViews, oneLine: Boolean) {
         val narrow = size.narrow
-        val start = when {
-            !narrow -> CARD_START
-            style.pill == Pill.NONE -> 8f
-            else -> 2f
-        }
+        val start = if (narrow) 2f else CARD_START
         val end = when {
             oneLine -> SHORT_END
             narrow -> 8f

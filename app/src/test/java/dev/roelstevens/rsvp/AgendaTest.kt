@@ -542,6 +542,15 @@ class AgendaTest {
     }
 
     @Test
+    fun agenda_noTimeLeftShown_looksAgainAtTheStart() {
+        val event = timed("Call", "2026-12-22T13:00", "2026-12-22T14:00")
+
+        val without = build(AgendaOptions(timeLeft = false), event)
+
+        assertEquals(at("2026-12-22T13:00"), without.nextChange)
+    }
+
+    @Test
     fun rowTime_choose_showsOnlyWhatIsOnAtAnyWidth() {
         val item = build(timed("Call", "2026-12-22T11:00", "2026-12-22T13:00")).sections.single().events.single()
         fun shown(start: Boolean, end: Boolean, left: Boolean, narrow: Boolean = false) = rowTime(

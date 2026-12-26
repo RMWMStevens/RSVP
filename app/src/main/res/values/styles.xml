@@ -83,7 +83,7 @@
         <item name="android:layout_marginTop">3dp</item>
         <item name="android:layout_marginBottom">3dp</item>
         <item name="android:background">@drawable/card</item>
-        <item name="android:backgroundTint">#1FFFFFFF</item>
+        <item name="android:backgroundTint">#3DFFFFFF</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">6dp</item>
         <item name="android:paddingEnd">12dp</item>

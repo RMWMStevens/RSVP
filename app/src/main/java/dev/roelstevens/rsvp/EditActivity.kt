@@ -681,7 +681,6 @@ class EditActivity : Activity() {
             getString(
                 when (it) {
                     WidgetStyle.SYNTH -> R.string.style_synth
-                    WidgetStyle.CLEAN -> R.string.style_clean
                     WidgetStyle.CLASSIC -> R.string.style_classic
                     WidgetStyle.SUNSET -> R.string.style_sunset
                     WidgetStyle.TICKET -> R.string.style_ticket

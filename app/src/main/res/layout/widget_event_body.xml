@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An event in the list: a card with a pill, and in Synth, Clean and RSVP a glowing border, both in the
+<!-- An event in the list: a card with a pill, and in Synth and RSVP a glowing border, both in the
      event's colour. The app sets the card's margins, padding and minimum height from the space setting: the
      values here are those at 100%, where the margins are the room the glow image has around its border.
      The gap around the card takes its own tap. The list skips its row click for a row that holds a
