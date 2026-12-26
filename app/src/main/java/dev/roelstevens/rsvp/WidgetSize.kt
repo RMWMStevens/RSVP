@@ -84,22 +84,26 @@ fun widgetSize(widthDp: Int, heightDp: Int, textScale: Float): WidgetSize = Widg
 )
 
 /**
+ * The features of a size that its drawing depends on. Two sizes with the same list draw the same, so one
+ * drawing serves both.
+ */
+private fun drawingKey(size: WidgetSize, todayWidget: Boolean, textScale: Float, time: TimeSetting): List<Boolean> =
+    if (todayWidget) {
+        // One line per event, and whether its time shows the length, follow the width. The maximum width
+        // of a one-line row's time also follows the width, but the narrowest width's value works in all
+        listOf(size.narrow, showsLength(!twoLines(size.widthDp, textScale), size.widthDp, textScale, time))
+    } else {
+        // The time stands at the right of the title's first line only where the list has room for it
+        val listWidth = if (size.twoLists) size.widthDp / 2 else size.widthDp
+        listOf(size.low, size.header, size.narrow, size.twoLists, time.right && timeOnRight(listWidth, textScale, time.length))
+    }
+
+/**
  * Returns whether widgets of these [sizes] can't all take the same drawing, with text at [textScale] and
  * the time set as [time] says.
  */
-fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean, textScale: Float, time: TimeSetting): Boolean = sizes
-    .map { size ->
-        if (todayWidget) {
-            // One line per event, and whether its time shows the length, follow the width. The maximum width
-            // of a one-line row's time also follows the width, but the narrowest width's value works in all
-            listOf(size.narrow, showsLength(!twoLines(size.widthDp, textScale), size.widthDp, textScale, time))
-        } else {
-            // The time stands at the right of the title's first line only where the list has room for it
-            val listWidth = if (size.twoLists) size.widthDp / 2 else size.widthDp
-            listOf(size.low, size.header, size.narrow, size.twoLists, time.right && timeOnRight(listWidth, textScale, time.length))
-        }
-    }
-    .distinct().size > 1
+fun needDrawingEach(sizes: Collection<WidgetSize>, todayWidget: Boolean, textScale: Float, time: TimeSetting): Boolean =
+    sizes.map { drawingKey(it, todayWidget, textScale, time) }.distinct().size > 1
 
 /** The text scale from which one line shows too little. */
 private const val LARGE_TEXT = 1.3f
@@ -143,3 +147,58 @@ fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1
+
+/**
+ * The most bytes one widget update may hold. From about 0.5 MB one update can make Android drop the home
+ * screen as listener, and then the widgets of all apps stop updating; over 1 MB the update call fails. One
+ * size measures at most 333,104 bytes (100 events with the longest texts), so this stays well under 0.5 MB
+ * with room for one such size.
+ */
+const val MAX_UPDATE_BYTES = 400 * 1024
+
+/**
+ * Returns whether a size drawn after [keptCount] kept sizes stays in the update, when the whole update
+ * then measures [bytesAfter] bytes. The first size always stays, because a widget needs at least one
+ * drawing. A later size is dropped once the update would pass [MAX_UPDATE_BYTES]; the next size is then
+ * tried against the sizes kept so far.
+ */
+fun keepSize(keptCount: Int, bytesAfter: Int): Boolean = keptCount == 0 || bytesAfter <= MAX_UPDATE_BYTES
+
+/**
+ * Returns the indices of the sizes that stay in one update, in their order, out of [sizeCount] sizes.
+ * [measure] returns the bytes the update holds with exactly the sizes at the indices it is given. A size
+ * stays while the update with it keeps within [MAX_UPDATE_BYTES], as [keepSize] decides; a size that would
+ * pass the limit is dropped, and the next is tried against the sizes kept so far. The first size always stays.
+ */
+fun keptSizes(sizeCount: Int, measure: (List<Int>) -> Int): List<Int> {
+    val kept = mutableListOf<Int>()
+    for (index in 0 until sizeCount) {
+        if (keepSize(kept.size, measure(kept + index))) kept += index
+    }
+    return kept
+}
+
+/**
+ * Returns the indices of the sizes to draw, in the order to add them. The narrowest comes first: Android can
+ * show its layout on any screen that is tall enough, also after a fold or turn the home screen does not tell
+ * RSVP about. Then the current screen's size, the widest that fits [screenWidthDp], then the others from
+ * narrow to wide. A size that would draw the same as one already picked is left out, as [needDrawingEach]
+ * compares them.
+ */
+fun pickSizes(
+    sizes: List<WidgetSize>,
+    screenWidthDp: Int,
+    todayWidget: Boolean,
+    textScale: Float,
+    time: TimeSetting,
+): List<Int> {
+    val byWidth = sizes.indices.sortedBy { sizes[it].widthDp }
+    val current = sizes.indices.filter { sizes[it].widthDp <= screenWidthDp }.maxByOrNull { sizes[it].widthDp }
+    val order = (listOfNotNull(byWidth.firstOrNull(), current) + byWidth).distinct()
+    val picked = mutableListOf<Int>()
+    val keys = HashSet<List<Boolean>>()
+    for (index in order) {
+        if (keys.add(drawingKey(sizes[index], todayWidget, textScale, time))) picked += index
+    }
+    return picked
+}

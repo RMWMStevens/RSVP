@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Parcel
 import android.provider.CalendarContract
 import android.text.Layout
 import android.text.SpannableStringBuilder
@@ -126,19 +127,49 @@ fun drawTodayWidget(
 ): WidgetDrawing = WidgetPainter(context, widget, size, images).todayWidget(content)
 
 /**
- * Returns one drawing that holds [draw] of each of [sizes], by the size in dp that the home screen gives.
- * Android picks from them by itself. [draw] puts its images in the map it gets, so that the drawings share
- * them.
+ * Returns one drawing that holds [draw] of each of [sizes], in their order, by the size in dp that the home
+ * screen gives. Android picks from them by itself. [keptSizes] decides which sizes stay in the update:
+ * each is kept while the update stays within [MAX_UPDATE_BYTES], measured on the parcel the update writes;
+ * a size that would pass the limit is dropped, and the next is tried against the sizes kept so far. The
+ * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = HashMap<Any, Bitmap>()
-    val drawings = sizes.mapValues { draw(it.value, images) }
+    val drawn = HashMap<SizeF, WidgetDrawing>()
+    val entries = sizes.entries.toList()
+    // The bytes of a set of sizes do not change once its sizes are drawn, so each set is measured once
+    val measured = HashMap<List<Int>, Int>()
+    fun measure(candidate: List<Int>): Int = measured.getOrPut(candidate) {
+        updateBytes(candidate.associate { index -> entries[index].key to drawn.getValue(entries[index].key) })
+    }
+    var kept = emptyList<Int>()
+    for ((index, entry) in entries.withIndex()) {
+        val before = HashMap(images)
+        drawn[entry.key] = draw(entry.value, images)
+        // keptSizes tries the sizes in order and measures the same drawings at every step, so its verdict
+        // for an earlier size is the same each time. Only the new size's verdict is used here, to roll
+        // back a dropped size's images before the next size is drawn
+        kept = keptSizes(index + 1, ::measure)
+        if (index !in kept) {
+            // This size would push the update over the limit: drop the images only it added
+            images.clear()
+            images.putAll(before)
+        }
+    }
+    val staying = kept.map { entries[it] }
     return WidgetDrawing(
-        RemoteViews(drawings.mapValues { it.value.views }),
+        RemoteViews(staying.associate { it.key to drawn.getValue(it.key).views }),
         images.values.sumOf { it.allocationByteCount },
-        drawings.values.first().events,
-        sizes.values.toList(),
+        drawn.getValue(staying.first().key).events,
+        staying.map { it.value },
     )
+}
+
+/** The bytes the update of [drawings] writes to a parcel, as `log` in CalendarWidgetProvider measures it. */
+private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int {
+    val parcel = Parcel.obtain()
+    RemoteViews(drawings.mapValues { it.value.views }).writeToParcel(parcel, 0)
+    return parcel.dataSize().also { parcel.recycle() }
 }
 
 private class WidgetPainter(
