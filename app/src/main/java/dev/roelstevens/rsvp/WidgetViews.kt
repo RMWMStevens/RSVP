@@ -656,17 +656,18 @@ private class WidgetPainter(
         val card = white(if (today) style.cardToday(look.background) else style.cardOther)
         views.setColorStateList(R.id.card, "setBackgroundTintList", ColorStateList.valueOf(card))
         views.show(R.id.glow, style.glow)
+        val lit = today || onNow
+        views.show(R.id.today_line, style.glow && lit)
         if (style.glow) {
-            val image = when {
-                onNow -> R.drawable.glow_now
-                today -> R.drawable.glow_today
-                else -> R.drawable.glow_other
-            }
-            views.setImageViewResource(R.id.glow, image)
+            views.setImageViewResource(R.id.glow, if (lit) R.drawable.glow_today else R.drawable.glow_other)
             views.setInt(R.id.glow, "setColorFilter", color)
+            if (lit) {
+                views.setImageViewResource(R.id.today_line, if (onNow) R.drawable.line_now else R.drawable.line_today)
+                views.setInt(R.id.today_line, "setColorFilter", color)
+            }
         }
-        // The bar of `glow_now` takes the pill's place and keeps its room, so the texts stay where they
-        // are. Classic has no glow image, so its pill stays visible. Set in every case: rows are reused
+        // The bar of `line_now` takes the pill's place and keeps its room, so the texts stay where they
+        // are. Classic has no bar image, so its pill stays visible. Set in every case: rows are reused
         views.setViewVisibility(R.id.pill, if (onNow && style.glow) View.INVISIBLE else View.VISIBLE)
         val pill = if (style.pill == Pill.GLOWING) R.drawable.pill_glow else R.drawable.pill_plain
         views.setImageViewResource(R.id.pill, pill)
@@ -717,8 +718,10 @@ private class WidgetPainter(
         val gap = gapDp(CARD_GAP, look.space)
         for (side in listOf(RemoteViews.MARGIN_TOP, RemoteViews.MARGIN_BOTTOM)) {
             views.setViewLayoutMargin(R.id.card, side, gap, TypedValue.COMPLEX_UNIT_DIP)
-            // The glow's border stands 5 dp inside its image, so the image keeps that far around the card
+            // The glow's border stands 5 dp inside its image, so the image keeps that far around the card.
+            // Today's line is drawn from the same image, above the card
             views.setViewLayoutMargin(R.id.glow, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutMargin(R.id.today_line, side, gap - CARD_GAP, TypedValue.COMPLEX_UNIT_DIP)
         }
         // With the time on the right a full row's card may be lower: the row with its gaps is 44 dp, and the
         // pill no longer holds the card up

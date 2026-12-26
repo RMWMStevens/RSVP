@@ -1,7 +1,7 @@
-"""Draws the widget's images: the neon glow (today's with a line of 2 dp, an event that is on now with a bar
-against the card's start side, mirrored for a right-to-left language), the pill, the header line (also in
-the logo's colours) and the soft background, Sunset's edge and sun, and Ticket's stub, paper, date plate and
-dotted line.
+"""Draws the widget's images: the neon glow (today's with a line of 2 dp), today's line on its own, and with
+the bar against the card's start side for an event that is on now (mirrored for a right-to-left language),
+the pill, the header line (also in the logo's colours) and the soft background, Sunset's edge and sun, and
+Ticket's stub, paper, date plate and dotted line.
 
 Run from the repo root: python tools/make_images.py app/src/main/res (needs Pillow). The images are for
 density xxhdpi (3 px per dp), and are committed: the build does not run this.
@@ -60,13 +60,15 @@ def fade_to_edge(size, reach_x, reach_y, inset_y=0):
     return out
 
 
-def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, mirror=False, fade_inset=0):
+def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, mirror=False, fade_inset=0,
+         light=True):
     """The glowing border around a card, white so that the widget can tint it with the event's colour.
     [line] is the border's width in dp, [strength] the inner light's and [outer_strength] the outer
     light's ([strength] when None). [bar] is the width in dp of a solid bar against the card's start
     side, as high as the card and cut by its round corners; [mirror] puts it on the other side.
     [fade_inset] is how far inside the top and bottom edge the outer light fades to 0, in dp: at the
-    default space the view cuts the image there, so the light must be gone by then."""
+    default space the view cuts the image there, so the light must be gone by then. Without [light]
+    the image holds the border and the bar alone."""
     core = 2 * RADIUS + 4
     size = ((core + 2 * SIDE) * S, (core + 2 * EDGE) * S)
     box = (SIDE * S, EDGE * S, size[0] - SIDE * S, size[1] - EDGE * S)
@@ -80,7 +82,7 @@ def glow(outer_blur, inner_blur, strength, line=1, outer_strength=None, bar=0, m
     outer = ImageChops.multiply(outer, fade_to_edge(size, SIDE * S * 0.6, EDGE * S * 0.6, fade_inset * S))
     inner = ImageChops.invert(inside).filter(ImageFilter.GaussianBlur(inner_blur * S / 2))
     inner = ImageChops.multiply(scaled(inner, strength), inside)
-    alpha = ImageChops.lighter(ImageChops.lighter(outer, inner), border)
+    alpha = ImageChops.lighter(ImageChops.lighter(outer, inner), border) if light else border
     if bar:
         strip = Image.new('L', size, 0)
         ImageDraw.Draw(strip).rectangle([box[0], box[1], box[0] + bar * S - 1, box[3]], fill=255)
@@ -226,12 +228,15 @@ if __name__ == '__main__':
     res = Path(sys.argv[1])
     folder = res / 'drawable-xxhdpi'
     folder.mkdir(parents=True, exist_ok=True)
-    # Today: a line of 2 dp, the outer light stronger than the inner. On now: the same with a bar of 6 dp
-    # against the card's start side, mirrored for a right-to-left language. The outer light fades to 0
-    # 2 dp inside the image's top and bottom edge, where the view cuts it at the default space
+    # Today: a line of 2 dp, the outer light stronger than the inner. On now: also a bar of 6 dp against the
+    # card's start side, mirrored for a right-to-left language. The outer light fades to 0 2 dp inside the
+    # image's top and bottom edge, where the view cuts it at the default space.
+    # line_today and line_now are the line and the bar alone: the widget draws them above the card, as the
+    # card's white would pale them
     today = dict(outer_blur=18, inner_blur=7, strength=0.6, line=2, outer_strength=0.9, fade_inset=2)
     images = {
-        'glow_today.9': glow(**today), 'glow_now.9': glow(**today, bar=6), 'glow_other.9': glow(10, 3, 0.33),
+        'glow_today.9': glow(**today), 'glow_other.9': glow(10, 3, 0.33),
+        'line_today.9': glow(**today, light=False), 'line_now.9': glow(**today, bar=6, light=False),
         'pill_glow.9': pill(),
         'soft_background.9': soft_background(), 'header_line': header_line(),
         'header_line_logo': header_line(((255, 162, 74), (255, 112, 64), (255, 77, 66))),
@@ -244,6 +249,6 @@ if __name__ == '__main__':
         print(f'{name}.png', image.size, (folder / f'{name}.png').stat().st_size, 'bytes')
     rtl = res / 'drawable-ldrtl-xxhdpi'
     rtl.mkdir(parents=True, exist_ok=True)
-    mirrored = glow(**today, bar=6, mirror=True)
-    mirrored.save(rtl / 'glow_now.9.png', optimize=True)
-    print('drawable-ldrtl-xxhdpi/glow_now.9.png', mirrored.size, (rtl / 'glow_now.9.png').stat().st_size, 'bytes')
+    mirrored = glow(**today, bar=6, mirror=True, light=False)
+    mirrored.save(rtl / 'line_now.9.png', optimize=True)
+    print('drawable-ldrtl-xxhdpi/line_now.9.png', mirrored.size, (rtl / 'line_now.9.png').stat().st_size, 'bytes')

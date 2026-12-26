@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An event in the list: a card with a pill, and in Synth and RSVP a glowing border, both in the
-     event's colour. In Synth and RSVP an event that is on now has no pill: the glow image's bar against
+     event's colour. In Synth and RSVP an event that is on now has no pill: the bar of `today_line` against
      the card's start side takes its place. The app sets the card's margins, padding and minimum height
      from the space setting: the values here are those at 100%, where the margins are the room the glow
      image has around its border.
@@ -113,5 +113,14 @@
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Today's line, and the bar of an event on now, above the card: under it, its white pales them -->
+        <ImageView
+            android:id="@+id/today_line"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
     </FrameLayout>
 </merge>

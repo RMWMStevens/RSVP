@@ -87,5 +87,14 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <!-- Today's line, and the bar of an event on now, above the card: under it, its white pales them -->
+        <ImageView
+            android:id="@+id/today_line"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
     </FrameLayout>
 </merge>
