@@ -3,22 +3,22 @@ package dev.roelstevens.rsvp
 // The labels of calendars and the filter on them. Plain Kotlin, so unit tests can run it without a phone.
 
 /** What the label that your own calendars start with is called, until it is renamed or removed. */
-const val ME = "me"
-
-/** A label that the Edit screen offers, until it is renamed or removed. */
-const val WORK = "work"
+const val ME = "Me"
 
 /** The choice that filters nothing, so no label can have this name. */
-const val ALL = "all"
+const val ALL = "All"
 
 /** The longest label, in characters. */
 const val MAX_LABEL = 8
 
+/** Returns [this] with a capital at its start, as every label and the name of "All" have it. */
+fun String.capitalized(): String = replaceFirstChar { it.titlecaseChar() }
+
 /**
- * What a set of labels calls "me", "work" and "all". A "me" or "work" that was removed is null. [all] is the
- * own name for "all", null without one.
+ * What a set of labels calls "me" and "all". A "me" that was removed is null. [all] is the own name for "all",
+ * null without one.
  */
-data class LabelNames(val me: String? = ME, val work: String? = WORK, val all: String? = null)
+data class LabelNames(val me: String? = ME, val all: String? = null)
 
 /**
  * Returns a calendar's labels: the ones picked under any of its IDs, or [me] for a calendar of your own that
@@ -38,6 +38,10 @@ fun labelsOf(calendar: PhoneCalendar, picked: Map<Long, Set<String>>, me: String
 fun sortedLabels(labels: Collection<String>, me: String?): List<String> =
     labels.distinct().sortedWith(compareBy<String> { it != me }.thenBy(String.CASE_INSENSITIVE_ORDER) { it })
 
+/** Returns every label that one of [calendars] has, [me] first: what Show and the label dialog list. */
+fun labelsInUse(calendars: List<PhoneCalendar>, picked: Map<Long, Set<String>>, me: String?): List<String> =
+    sortedLabels(calendars.flatMap { labelsOf(it, picked, me) }, me)
+
 /** Why a name can't be used. */
 enum class NameFault { LENGTH, TAKEN }
 
@@ -56,9 +60,9 @@ fun labelFault(name: String, others: Collection<String>, all: String?): NameFaul
 }
 
 /** Returns the own name for "all" that [input] asks for: null, so "all" again, when it is empty or "all". */
-fun ownAllName(input: String): String? = input.trim().takeUnless { it.isEmpty() || it == ALL }
+fun ownAllName(input: String): String? = input.trim().capitalized().takeUnless { it.isEmpty() || it == ALL }
 
-/** Returns why [name] can't be the own name for "all", null when it can: [labels] are taken, "All" is not. */
+/** Returns why [name] can't be the own name for "all", null when it can: [labels] are taken. */
 fun allNameFault(name: String?, labels: Collection<String>): NameFault? = when {
     name == null -> null
     !fits(name) -> NameFault.LENGTH
@@ -66,9 +70,9 @@ fun allNameFault(name: String?, labels: Collection<String>): NameFault? = when {
     else -> null
 }
 
-/** Returns [input] as a label: trimmed, and as an earlier one in [known] spells it. */
+/** Returns [input] as a label: trimmed, with a capital, and as an earlier one in [known] spells it. */
 fun normalizeLabel(input: String, known: Collection<String>): String {
-    val label = input.trim()
+    val label = input.trim().capitalized()
     return known.firstOrNull { it.equals(label, ignoreCase = true) } ?: label
 }
 
@@ -102,9 +106,8 @@ fun filterOf(
     saved: String?,
     names: LabelNames,
 ): Filter {
-    fun labels(of: List<PhoneCalendar>) = sortedLabels(of.flatMap { labelsOf(it, picked, names.me) }, names.me)
-    val choices = labels(calendars)
-    val stepped = labels(calendars.filter { it.tickedIn(ticked) })
+    val choices = labelsInUse(calendars, picked, names.me)
+    val stepped = labelsInUse(calendars.filter { it.tickedIn(ticked) }, picked, names.me)
     return Filter(choices, saved?.takeIf { it in choices }, stepped, names)
 }
 

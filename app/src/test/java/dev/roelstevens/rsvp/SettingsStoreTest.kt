@@ -86,7 +86,7 @@ class SettingsStoreTest {
     fun settings_aNewWidget_startsWithWhatChangedLastWithoutTheFilter() {
         store.settings(1)
         store.settings(2)
-        change(1) { copy(calendars = setOf(5), days = 3, show = "me") }
+        change(1) { copy(calendars = setOf(5), days = 3, show = "Me") }
         // The second widget still has 14 days: changing its style must not bring those back
         change(2) { copy(look = Look(WidgetStyle.CLASSIC, 20)) }
 
@@ -100,67 +100,110 @@ class SettingsStoreTest {
 
     @Test
     fun setLabels_aNewWidget_doesNotGetThem() {
-        store.setLabels(1, 9, setOf("work"))
+        store.setLabels(1, 9, setOf("Work"))
 
         assertEquals(emptyMap<Long, Set<String>>(), store.labels(2))
     }
 
     @Test
     fun shareLabels_aChange_showsInBothAndOwnAgainKeepsACopy() {
-        store.setLabels(1, 9, setOf("work"))
+        store.setLabels(1, 9, setOf("Work"))
         store.shareLabels(2, 1)
-        store.setLabels(2, 8, setOf("club"))
+        store.setLabels(2, 8, setOf("Club"))
 
-        assertEquals(mapOf(9L to setOf("work"), 8L to setOf("club")), store.labels(1))
+        assertEquals(mapOf(9L to setOf("Work"), 8L to setOf("Club")), store.labels(1))
         assertEquals(listOf(1, 2), store.sharing(1, listOf(1, 2, 3)))
 
         store.ownLabels(2)
         store.setLabels(2, 9, emptySet())
 
-        assertEquals(setOf("work"), store.labels(1)[9])
-        assertEquals(setOf("club"), store.labels(2)[8])
+        assertEquals(setOf("Work"), store.labels(1)[9])
+        assertEquals(setOf("Club"), store.labels(2)[8])
         assertEquals(listOf(2), store.sharing(2, listOf(1, 2)))
     }
 
     @Test
-    fun names_ofSettingsSavedBeforeNames_areMeWorkAndAll() {
+    fun names_ofSettingsSavedBeforeNames_areMeAndAll() {
         preferences.edit()
             .putInt("widget.1.labelSet", 1)
-            .putString("widget.1.show", "me")
-            .putStringSet("labels.1.9", setOf("club"))
+            .putString("widget.1.show", "Me")
+            .putStringSet("labels.1.9", setOf("Club"))
             .apply()
 
-        assertEquals(LabelNames("me", "work", null), store.names(1))
-        assertEquals(listOf("me", "club", "work"), store.knownLabels(1))
-        assertEquals("me", store.settings(1).show)
+        assertEquals(LabelNames("Me", null), store.names(1))
+        assertEquals("Me", store.settings(1).show)
+    }
+
+    @Test
+    fun labels_savedWithoutCapitals_readWithThemAndMeOnce() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
+            .putStringSet("labels.1.8", setOf("me", "work"))
+            .putStringSet("labels.1.9", setOf("Me", "me"))
+            .apply()
+
+        assertEquals(mapOf(8L to setOf("Me", "Work"), 9L to setOf("Me")), store.labels(1))
+    }
+
+    @Test
+    fun names_savedWithoutCapitals_readWithThem() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
+            .putString("names.1.me", "mine")
+            .putString("names.1.all", "every")
+            .apply()
+
+        assertEquals(LabelNames("Mine", "Every"), store.names(1))
+    }
+
+    @Test
+    fun names_allSavedAsItsOwnName_isTheDefault() {
+        preferences.edit().putInt("widget.1.labelSet", 1).putString("names.1.all", "All").apply()
+
+        assertNull(store.names(1).all)
+    }
+
+    @Test
+    fun changeLabel_savedWithoutCapitals_changesCalendarsAndFilter() {
+        preferences.edit()
+            .putInt("widget.1.labelSet", 1)
+            .putString("widget.1.show", "work")
+            .putStringSet("labels.1.8", setOf("me", "work"))
+            .apply()
+        assertEquals("Work", store.settings(1).show)
+
+        store.changeLabel(1, "Work", "Job")
+
+        assertEquals(setOf("Me", "Job"), store.labels(1)[8])
+        assertEquals("Job", store.settings(1).show)
     }
 
     @Test
     fun changeLabel_rename_changesEveryCalendarAndFilterOfTheWidgetsThatShare() {
-        store.setLabels(1, 9, setOf("work", "club"))
-        store.setLabels(1, 8, setOf("club"))
+        store.setLabels(1, 9, setOf("Work", "Club"))
+        store.setLabels(1, 8, setOf("Club"))
         store.shareLabels(2, 1)
-        store.setLabels(3, 9, setOf("work"))
-        store.setShow(2, "work")
-        store.setShow(3, "work")
+        store.setLabels(3, 9, setOf("Work"))
+        store.setShow(2, "Work")
+        store.setShow(3, "Work")
 
-        store.changeLabel(1, "work", "Job")
+        store.changeLabel(1, "Work", "Job")
 
-        assertEquals(mapOf(9L to setOf("Job", "club"), 8L to setOf("club")), store.labels(2))
+        assertEquals(mapOf(9L to setOf("Job", "Club"), 8L to setOf("Club")), store.labels(2))
         assertEquals("Job", store.settings(2).show)
-        assertEquals("Job", store.names(2).work)
         // A widget with labels of its own stays as it is
-        assertEquals(setOf("work"), store.labels(3)[9])
-        assertEquals("work", store.settings(3).show)
+        assertEquals(setOf("Work"), store.labels(3)[9])
+        assertEquals("Work", store.settings(3).show)
     }
 
     @Test
     fun clearShow_filterRenamedSinceItWasRead_keepsTheNewName() {
         val store = SettingsStore(FakePreferences())
-        store.setShow(1, "Me")
+        store.setShow(1, "Mine")
 
-        store.clearShow(1, "me")
-        assertEquals("Me", store.settings(1).show)
+        store.clearShow(1, "Me")
+        assertEquals("Mine", store.settings(1).show)
+        store.setShow(1, "Me")
 
         store.clearShow(1, "Me")
         assertNull(store.settings(1).show)
@@ -168,43 +211,42 @@ class SettingsStoreTest {
 
     @Test
     fun changeLabel_me_followsAsTheDefaultOrEndsIt() {
-        store.setShow(1, "me")
+        store.setShow(1, "Me")
 
-        store.changeLabel(1, "me", "Me")
+        store.changeLabel(1, "Me", "ME")
 
-        assertEquals("Me", store.names(1).me)
-        assertEquals("Me", store.settings(1).show)
+        assertEquals("ME", store.names(1).me)
+        assertEquals("ME", store.settings(1).show)
 
-        store.changeLabel(1, "Me", null)
+        store.changeLabel(1, "ME", null)
 
         assertNull(store.names(1).me)
         assertNull(store.settings(1).show)
-        assertEquals(listOf("work"), store.knownLabels(1))
     }
 
     @Test
     fun changeLabel_remove_comesOffEveryCalendarAndItsFilter() {
-        store.setLabels(1, 9, setOf("club", "work"))
-        store.setLabels(1, 8, setOf("club"))
-        store.setShow(1, "club")
+        store.setLabels(1, 9, setOf("Club", "Work"))
+        store.setLabels(1, 8, setOf("Club"))
+        store.setShow(1, "Club")
 
-        store.changeLabel(1, "club", null)
+        store.changeLabel(1, "Club", null)
 
-        assertEquals(mapOf(9L to setOf("work"), 8L to emptySet()), store.labels(1))
+        assertEquals(mapOf(9L to setOf("Work"), 8L to emptySet()), store.labels(1))
         assertNull(store.settings(1).show)
     }
 
     @Test
     fun ownLabels_takesTheNamesAlongAndRemoveDropsThem() {
-        store.setAllName(1, "All")
-        store.changeLabel(1, "me", "Mine")
+        store.setAllName(1, "Every")
+        store.changeLabel(1, "Me", "Mine")
         store.shareLabels(2, 1)
 
         store.ownLabels(2)
         store.setAllName(2, null)
 
-        assertEquals(LabelNames("Mine", "work", "All"), store.names(1))
-        assertEquals(LabelNames("Mine", "work", null), store.names(2))
+        assertEquals(LabelNames("Mine", "Every"), store.names(1))
+        assertEquals(LabelNames("Mine", null), store.names(2))
 
         store.remove(intArrayOf(1, 2))
 
@@ -213,12 +255,12 @@ class SettingsStoreTest {
 
     @Test
     fun remove_oneOfTwoThatShare_keepsTheLabelsUntilBothAreGone() {
-        store.setLabels(1, 9, setOf("work"))
+        store.setLabels(1, 9, setOf("Work"))
         store.shareLabels(2, 1)
 
         store.remove(intArrayOf(1))
 
-        assertEquals(setOf("work"), store.labels(2)[9])
+        assertEquals(setOf("Work"), store.labels(2)[9])
         assertFalse(preferences.all.keys.any { it.startsWith("widget.1.") })
 
         store.remove(intArrayOf(2))

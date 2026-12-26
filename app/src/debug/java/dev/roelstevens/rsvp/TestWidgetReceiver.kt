@@ -23,7 +23,7 @@ import java.time.ZoneId
  *   100 events whose title, location and calendar name go through [cutText] at full length, with letters that
  *   take 3 bytes each in UTF-8, the most per character, to measure the largest update) shows made-up events
  *   instead of the calendar, in five made-up calendars with the labels
- *   me, work and others.
+ *   Me, Work and Others.
  *   Run `today` between 01:00 and 20:30: later, its 20:30 event is on or over; earlier, the event that is on
  *   began yesterday;
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
@@ -121,7 +121,7 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     val calendars = listOf("Own", "Work", "Others", "Birthdays", "Sports").mapIndexed { index, name ->
         PhoneCalendar(index + 1L, name, "made up", synced = true, owned = index == 0)
     }
-    val labels = mapOf(2L to setOf(ME, WORK), 3L to setOf("others"))
+    val labels = mapOf(2L to setOf(ME, "Work"), 3L to setOf("Others"))
 
     fun data(events: List<CalendarEvent>) = CalendarData(true, calendars, events)
 

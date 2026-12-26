@@ -26,6 +26,9 @@ private const val INVITES = "invites"
 private const val SHOW = "show"
 private const val LABEL_SET = "labelSet"
 private const val NEXT_LABEL_SET = "nextLabelSet"
+/** The ends of the keys of a set's names. Lowercase: saved settings have them so. */
+private const val ME_NAME = "me"
+private const val ALL_NAME = "all"
 
 /** The most days after today that a widget can list. */
 const val MAX_DAYS = 30
@@ -70,7 +73,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
     /** Returns the settings of [widget]. The first call for a widget saves the template for it. */
     fun settings(widget: Int): WidgetSettings = synchronized(preferences) {
         ensure(widget)
-        read(prefix(widget)).copy(show = preferences.getString(prefix(widget) + SHOW, null))
+        read(prefix(widget)).copy(show = label(prefix(widget) + SHOW))
     }
 
     /** Saves [settings] for [widget]. What changed also becomes the start for new widgets. */
@@ -96,7 +99,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
      */
     fun clearShow(widget: Int, label: String?) = synchronized(preferences) {
         ensure(widget)
-        if (preferences.getString(prefix(widget) + SHOW, null) == label) setShow(widget, null)
+        if (label(prefix(widget) + SHOW) == label) setShow(widget, null)
     }
 
     /** Returns the labels picked per calendar in [widget]'s set. */
@@ -104,7 +107,8 @@ class SettingsStore(private val preferences: SharedPreferences) {
         ensure(widget)
         val start = labelPrefix(labelSet(widget))
         preferences.all.keys.filter { it.startsWith(start) }.associate { key ->
-            key.removePrefix(start).toLong() to preferences.getStringSet(key, null).orEmpty().toSet()
+            key.removePrefix(start).toLong() to
+                preferences.getStringSet(key, null).orEmpty().map { it.capitalized() }.toSet()
         }
     }
 
@@ -114,22 +118,16 @@ class SettingsStore(private val preferences: SharedPreferences) {
         preferences.edit().putStringSet("${labelPrefix(labelSet(widget))}$calendar", labels).apply()
     }
 
-    /** Returns what [widget]'s set calls "me", "work" and "all". */
+    /** Returns what [widget]'s set calls "me" and "all". */
     fun names(widget: Int): LabelNames = synchronized(preferences) {
         ensure(widget)
         val start = namePrefix(labelSet(widget))
         // An empty name is a removed label
         LabelNames(
-            me = preferences.getString(start + ME, ME)?.ifEmpty { null },
-            work = preferences.getString(start + WORK, WORK)?.ifEmpty { null },
-            all = preferences.getString(start + ALL, null),
+            me = preferences.getString(start + ME_NAME, ME)?.ifEmpty { null }?.capitalized(),
+            // "All" saved as an own name is the default
+            all = label(start + ALL_NAME)?.takeUnless { it == ALL },
         )
-    }
-
-    /** Returns every label [widget]'s set offers: those of its calendars, and its "me" and "work". */
-    fun knownLabels(widget: Int): List<String> = synchronized(preferences) {
-        val names = names(widget)
-        sortedLabels(listOfNotNull(names.me, names.work) + labels(widget).values.flatten(), names.me)
     }
 
     /**
@@ -143,12 +141,11 @@ class SettingsStore(private val preferences: SharedPreferences) {
         labels(widget).filterValues { label in it }.forEach { (calendar, picked) ->
             editor.putStringSet("${labelPrefix(set)}$calendar", picked - label + listOfNotNull(name))
         }
-        if (names.me == label) editor.putString(namePrefix(set) + ME, name.orEmpty())
-        if (names.work == label) editor.putString(namePrefix(set) + WORK, name.orEmpty())
+        if (names.me == label) editor.putString(namePrefix(set) + ME_NAME, name.orEmpty())
         preferences.all
             .filter { (key, value) -> key.endsWith(".$LABEL_SET") && value == set }
             .map { (key, _) -> key.removeSuffix(LABEL_SET) + SHOW }
-            .filter { preferences.getString(it, null) == label }
+            .filter { label(it) == label }
             .forEach { editor.putString(it, name) }
         editor.apply()
     }
@@ -156,7 +153,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
     /** Saves the own name for "all" in [widget]'s set, null for "all". */
     fun setAllName(widget: Int, name: String?) = synchronized(preferences) {
         ensure(widget)
-        preferences.edit().putString(namePrefix(labelSet(widget)) + ALL, name).apply()
+        preferences.edit().putString(namePrefix(labelSet(widget)) + ALL_NAME, name).apply()
     }
 
     /** Returns [widget] and those of [placed] that share its labels. */
@@ -197,6 +194,9 @@ class SettingsStore(private val preferences: SharedPreferences) {
     }
 
     private fun prefix(widget: Int) = "widget.$widget."
+
+    /** Returns the label or name saved under [key]: with a capital, also one that was saved without. */
+    private fun label(key: String) = preferences.getString(key, null)?.capitalized()
 
     private fun labelPrefix(set: Int) = "labels.$set."
 

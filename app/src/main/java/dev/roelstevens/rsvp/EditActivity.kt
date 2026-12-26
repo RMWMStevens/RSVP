@@ -44,6 +44,7 @@ import kotlin.math.abs
 private const val TAB = "tab"
 private const val TOP = "top"
 private const val TALL = "tall"
+private const val SHOWN_LABEL = "shownLabel"
 
 /** The share of the screen's height that the panel takes, at normal and at large text. */
 private const val PANEL_SHARE = 0.54f
@@ -82,6 +83,13 @@ class EditActivity : Activity() {
     /** The dialogs of a held label, which open over [dialog]. */
     private var holdDialog: AlertDialog? = null
     private var shownChoices: List<String> = emptyList()
+    /**
+     * The label picked under Show, which the boxes under Calendars stand for; null for all. The screen keeps it
+     * also when no calendar has it anymore, though the widget then shows all.
+     */
+    private var shownLabel: String? = null
+    /** Each calendar's box under Calendars. */
+    private val calendarBoxes = mutableMapOf<PhoneCalendar, CheckBox>()
 
     /** While the handle is dragged: the panel's height, and where the drag started. */
     private var dragHeight: Int? = null
@@ -116,6 +124,7 @@ class EditActivity : Activity() {
             tab = Tab.entries[it.getInt(TAB)]
             atTop = it.getBoolean(TOP)
             tall = it.getBoolean(TALL)
+            shownLabel = it.getString(SHOWN_LABEL)
         }
         // Up to Android 14 a window stays clear of the system bars unless asked; from 15 it never does
         @Suppress("DEPRECATION")
@@ -131,6 +140,8 @@ class EditActivity : Activity() {
             return
         }
         data = CalendarWidgetProvider.read(this, System.currentTimeMillis(), zone, MAX_DAYS)
+        val filter = filter()
+        shownLabel = filter.shown ?: shownLabel?.takeIf { it !in filter.choices }
         showChoices()
         showTab()
         // Every widget: access that was just given here is for all of them, and nothing else tells them
@@ -142,6 +153,7 @@ class EditActivity : Activity() {
         outState.putInt(TAB, tab.ordinal)
         outState.putBoolean(TOP, atTop)
         outState.putBoolean(TALL, tall)
+        outState.putString(SHOWN_LABEL, shownLabel)
     }
 
     override fun onDestroy() {
@@ -373,13 +385,16 @@ class EditActivity : Activity() {
         return bar
     }
 
+    private fun filter() = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
+
     /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
-        val filter = loadWidget(store, data, widgetId, System.currentTimeMillis(), zone).first.filter
+        val filter = filter()
         val all = filter.names.all ?: getString(R.string.all)
         showInfo.setText(getString(R.string.show_more, all))
-        val names = listOf(all) + filter.choices
-        val chosen = names.indexOf(filter.shown ?: all)
+        val names = listOf(all) + sortedLabels(filter.choices + listOfNotNull(shownLabel), filter.names.me)
+        val chosen = names.indexOf(shownLabel ?: all)
+        updateCalendarBoxes()
         if (names == shownChoices) {
             for (index in names.indices) (showRow.getChildAt(index) as RadioButton).isChecked = index == chosen
             return
@@ -387,8 +402,8 @@ class EditActivity : Activity() {
         shownChoices = names
         showRow.removeAllViews()
         addChoices(showRow, names, chosen) { index ->
-            val label = names[index].takeIf { index > 0 }
-            store.setShow(widgetId, label)
+            shownLabel = names[index].takeIf { index > 0 }
+            store.setShow(widgetId, shownLabel)
             val events = count()
             say(resources.getQuantityString(R.plurals.label_events, events, names[index], events))
         }
@@ -405,30 +420,51 @@ class EditActivity : Activity() {
     /** Returns the name of "all" in this widget's set. */
     private fun allName() = store.names(widgetId).all ?: getString(R.string.all)
 
-    /** Opens the dialog of a held [label], null for "all". [changed] runs after a change. */
-    private fun editName(label: String?, changed: () -> Unit = {}) {
+    /** Returns the labels that the calendars on the phone have; every saved label when they can't be read. */
+    private fun usedLabels(): Collection<String> {
+        val picked = store.labels(widgetId)
+        return data.calendars?.let { labelsInUse(it, picked, store.names(widgetId).me) } ?: picked.values.flatten()
+    }
+
+    /**
+     * Opens the dialog of a held [label], null for "all". [listed] are labels that an open dialog shows, so a
+     * new name can't be one of them either. [changed] runs after a change with the new name, null when removed.
+     */
+    private fun editName(label: String?, listed: Collection<String> = emptyList(), changed: (String?) -> Unit = {}) {
         val before = label ?: allName()
 
-        fun done(message: String) {
+        fun done(message: String, name: String?) {
             namesChanged(message)
-            changed()
+            changed(name)
         }
 
         fun rename(input: String): String? {
             val names = store.names(widgetId)
-            val labels = store.knownLabels(widgetId)
-            val name = if (label == null) ownAllName(input) else input.trim()
-            val fault = if (label == null) allNameFault(name, labels) else labelFault(name.orEmpty(), labels - label, names.all)
+            // The label picked under Show is taken too, also when no calendar has it
+            val labels = usedLabels() + listed + listOfNotNull(shownLabel)
+            // "me" is spelled as your own calendars start with it, also while no calendar has it
+            val name = if (label == null) {
+                ownAllName(input)
+            } else {
+                normalizeLabel(input, listOfNotNull(names.me?.takeIf { it != label }))
+            }
+            val fault = if (label == null) {
+                allNameFault(name, labels + listOfNotNull(names.me))
+            } else {
+                labelFault(name.orEmpty(), labels.filter { it != label }, names.all)
+            }
             if (fault != null) return faultText(fault, name)
             if (label == null) store.setAllName(widgetId, name) else store.changeLabel(widgetId, label, name)
-            done(getString(R.string.renamed, before, name ?: getString(R.string.all)))
+            if (label != null && label == shownLabel) shownLabel = name
+            done(getString(R.string.renamed, before, name ?: getString(R.string.all)), name)
             return null
         }
 
         val remove = label?.let {
             {
                 store.changeLabel(widgetId, it, null)
-                done(getString(R.string.removed, it))
+                if (it == shownLabel) shownLabel = null
+                done(getString(R.string.removed, it), null)
             }
         }
         holdDialog = nameDialog(
@@ -498,6 +534,7 @@ class EditActivity : Activity() {
     private fun showTab() {
         tabs.forEachIndexed { index, button -> button.isSelected = index == tab.ordinal }
         body.removeAllViews()
+        calendarBoxes.clear()
         when (tab) {
             Tab.CALENDARS -> calendarsTab()
             Tab.LOOK -> lookTab()
@@ -528,27 +565,71 @@ class EditActivity : Activity() {
                 isAccessibilityHeading = true
                 setPadding(0, dp(12), 0, 0)
             })
-            ofAccount.forEach { body.addView(calendarRow(it, it.tickedIn(ticked), labelsOf(it, labels, me))) }
+            ofAccount.forEach {
+                val has = labelsOf(it, labels, me)
+                body.addView(calendarRow(it, checked(it, ticked, has), has))
+            }
         }
     }
 
-    private fun calendarRow(calendar: PhoneCalendar, ticked: Boolean, labels: Set<String>): View {
+    /** Whether [calendar]'s box is checked: ticked when Show is all, else when it has the label Show picks. */
+    private fun checked(calendar: PhoneCalendar, ticked: Set<Long>, labels: Set<String>) =
+        shownLabel?.let { it in labels } ?: calendar.tickedIn(ticked)
+
+    private fun updateCalendarBoxes() {
+        val ticked = settings.calendars
+        val labels = store.labels(widgetId)
+        val me = store.names(widgetId).me
+        calendarBoxes.forEach { (calendar, box) -> box.isChecked = checked(calendar, ticked, labelsOf(calendar, labels, me)) }
+    }
+
+    /** Ticks or unticks [calendar], or with a label under Show gives it that label or takes it off. */
+    private fun boxTapped(calendar: PhoneCalendar, on: Boolean) {
+        val label = shownLabel
+        if (label == null) {
+            save { copy(calendars = if (on) calendars + calendar.ids else calendars - calendar.ids) }
+            val message = if (on) R.plurals.calendar_on else R.plurals.calendar_off
+            val events = count()
+            say(resources.getQuantityString(message, events, calendar.name, events))
+            return
+        }
+        // A calendar that gets the label is ticked too, else its events would not show
+        if (on) save { copy(calendars = calendars + calendar.ids) }
+        val now = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
+        saveLabels(calendar, if (on) now + label else now - label)
+    }
+
+    /** Saves [labels] for [calendar], and says under which labels it shows now. */
+    private fun saveLabels(calendar: PhoneCalendar, labels: Set<String>) {
+        // Under every ID, so that a label taken off does not come back through a copy
+        calendar.ids.forEach { store.setLabels(widgetId, it, labels) }
+        // Drawing switches the filter off when no calendar has its label: back on when one has it again
+        shownLabel?.let { store.setShow(widgetId, it) }
+        body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
+        val names = sortedLabels(labels, store.names(widgetId).me)
+        val message = if (names.isEmpty()) {
+            getString(R.string.shows_only_all, calendar.name, allName())
+        } else {
+            val joined = names.reduce { first, next -> getString(R.string.label_join, first, next) }
+            getString(R.string.shows_under, calendar.name, joined)
+        }
+        say(message, store.sharing(widgetId, placed()))
+    }
+
+    private fun calendarRow(calendar: PhoneCalendar, checked: Boolean, labels: Set<String>): View {
         val line = row()
         val box = CheckBox(this).apply {
             text = if (calendar.synced) calendar.name else twoLines(calendar.name, getString(R.string.not_synced))
             textSize = 16f
             setTextColor(colour(R.attr.editText))
-            isChecked = ticked
+            isChecked = checked
             minHeight = dp(48)
             setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
             compoundDrawablePadding = dp(8)
-            setOnCheckedChangeListener { _, checked ->
-                save { copy(calendars = if (checked) calendars + calendar.ids else calendars - calendar.ids) }
-                val message = if (checked) R.plurals.calendar_on else R.plurals.calendar_off
-                val events = count()
-                say(resources.getQuantityString(message, events, calendar.name, events))
-            }
+            // A click listener, so that updateCalendarBoxes() can set a box without saving anything
+            setOnClickListener { boxTapped(calendar, isChecked) }
         }
+        calendarBoxes[calendar] = box
         line.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         val button = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
             isAllCaps = false
@@ -594,54 +675,50 @@ class EditActivity : Activity() {
 
         fun current() = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
 
-        fun saveLabels(labels: Set<String>) {
-            // Under every ID, so that a label taken off does not come back through a copy
-            calendar.ids.forEach { store.setLabels(widgetId, it, labels) }
-            body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
-            val names = sortedLabels(labels, store.names(widgetId).me)
-            val message = if (names.isEmpty()) {
-                getString(R.string.shows_only_all, calendar.name, allName())
-            } else {
-                val joined = names.reduce { first, next -> getString(R.string.label_join, first, next) }
-                getString(R.string.shows_under, calendar.name, joined)
-            }
-            say(message, store.sharing(widgetId, placed()))
-        }
+        val holdHint = softText(getString(R.string.hold_hint))
 
-        /** Adds a box for [label]; holding it renames or removes the label, and then [changed] runs. */
-        fun addBox(label: String, changed: () -> Unit): CheckBox = CheckBox(this).apply {
-            text = label
-            textSize = 16f
-            minHeight = dp(48)
-            isChecked = label in current()
-            setOnCheckedChangeListener { _, checked -> saveLabels(if (checked) current() + label else current() - label) }
-            setOnLongClickListener {
-                editName(label, changed)
-                true
-            }
-            boxes[label] = this
-            list.addView(this)
-        }
-
-        fun addBoxes() {
+        /**
+         * Shows a box for each label in use and each of [kept]; holding one renames or removes it. A label that
+         * was unticked is kept until the dialog closes, also when it is renamed.
+         */
+        fun relist(kept: Collection<String>) {
             list.removeAllViews()
             boxes.clear()
-            store.knownLabels(widgetId).forEach { addBox(it, ::addBoxes) }
+            sortedLabels(usedLabels() + kept, store.names(widgetId).me).forEach { label ->
+                boxes[label] = CheckBox(this).apply {
+                    text = label
+                    textSize = 16f
+                    minHeight = dp(48)
+                    isChecked = label in current()
+                    setOnCheckedChangeListener { _, checked ->
+                        saveLabels(calendar, if (checked) current() + label else current() - label)
+                    }
+                    setOnLongClickListener {
+                        editName(label, boxes.keys.toList()) { relist(boxes.keys - label + listOfNotNull(it)) }
+                        true
+                    }
+                    list.addView(this)
+                }
+            }
+            holdHint.visibility = if (boxes.isEmpty()) View.GONE else View.VISIBLE
         }
-        addBoxes()
+        relist(emptyList())
+        content.addView(holdHint)
 
         val input = nameField().apply { hint = getString(R.string.new_label) }
 
         /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
         fun add(): Boolean {
-            val label = normalizeLabel(input.text.toString(), boxes.keys)
+            val known = boxes.keys + listOfNotNull(shownLabel, store.names(widgetId).me)
+            val label = normalizeLabel(input.text.toString(), known)
             // A label that is there already is ticked, not refused
             val fault = labelFault(label, emptyList(), store.names(widgetId).all)
             if (fault != null) {
                 input.error = faultText(fault, label)
                 return false
             }
-            (boxes[label] ?: addBox(label, ::addBoxes)).isChecked = true
+            if (label !in boxes) relist(boxes.keys + label)
+            boxes.getValue(label).isChecked = true
             input.text.clear()
             return true
         }
@@ -750,6 +827,10 @@ class EditActivity : Activity() {
                 store.shareLabels(widgetId, other)
                 getString(R.string.labels_now_same, names[other])
             }
+            // A label the new set has no calendar for is no longer picked
+            shownLabel = shownLabel?.takeIf { it in usedLabels() }
+            // Drawing may have switched the filter off: on again when the new set has the label
+            store.setShow(widgetId, shownLabel)
             say(message)
             showTab()
         }

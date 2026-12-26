@@ -17,7 +17,7 @@ class ContentTest {
         PhoneCalendar(1, "Own", "account", synced = true, owned = true),
         PhoneCalendar(2, "Work", "account", synced = true),
     )
-    private val labels = mapOf(2L to setOf("me", "work"))
+    private val labels = mapOf(2L to setOf("Me", "Work"))
 
     private fun event(id: Long, calendar: Long) = CalendarEvent(
         id, calendar, "Calendar", "Event $id", 0, at("2026-12-22T14:00"), at("2026-12-22T15:00"), allDay = false,
@@ -35,8 +35,8 @@ class ContentTest {
     @Test
     fun loadedContent_calendarWithSeveralLabels_showsUnderEachAndNeverTwice() {
         assertEquals(listOf(1L, 2L), loaded().ids())
-        assertEquals(listOf(1L, 2L), loaded(settings.copy(show = "me")).ids())
-        assertEquals(listOf(2L), loaded(settings.copy(show = "work")).ids())
+        assertEquals(listOf(1L, 2L), loaded(settings.copy(show = "Me")).ids())
+        assertEquals(listOf(2L), loaded(settings.copy(show = "Work")).ids())
     }
 
     @Test
@@ -51,9 +51,9 @@ class ContentTest {
 
     @Test
     fun loadedContent_nothingUnderALabel_namesTheLabelAndTheDays() {
-        val result = loaded(settings.copy(days = 7, show = "work"), CalendarData(true, calendars, emptyList()))
+        val result = loaded(settings.copy(days = 7, show = "Work"), CalendarData(true, calendars, emptyList()))
 
-        assertEquals(WidgetContent.Message(Reason.NO_EVENTS, 7, "work"), result.content)
+        assertEquals(WidgetContent.Message(Reason.NO_EVENTS, 7, "Work"), result.content)
     }
 
     @Test
@@ -92,31 +92,31 @@ class ContentTest {
     @Test
     fun loadWidget_storageNotAnswering_keepsTheLabel() {
         val store = SettingsStore(FakePreferences())
-        store.save(1, settings.copy(show = "work"))
+        store.save(1, settings.copy(show = "Work"))
 
         loadWidget(store, CalendarData(true, null, null), 1, noon, zone)
 
-        assertEquals("work", store.settings(1).show)
+        assertEquals("Work", store.settings(1).show)
     }
 
     @Test
     fun loadedContent_labelOfAnUntickedCalendarOnly_saysNoEventsForIt() {
-        // Only calendar 2 has the label "work", and it is not ticked
-        val result = loaded(WidgetSettings(calendars = setOf(1), show = "work"))
+        // Only calendar 2 has the label "Work", and it is not ticked
+        val result = loaded(WidgetSettings(calendars = setOf(1), show = "Work"))
 
-        assertEquals(WidgetContent.Message(Reason.NO_EVENTS, 14, "work"), result.content)
+        assertEquals(WidgetContent.Message(Reason.NO_EVENTS, 14, "Work"), result.content)
     }
 
     @Test
     fun loadWidget_labelOfAnUntickedCalendarOnly_staysOn() {
         val store = SettingsStore(FakePreferences())
-        store.setLabels(1, 2, setOf("me", "work"))
-        store.save(1, WidgetSettings(calendars = setOf(1), show = "work"))
+        store.setLabels(1, 2, setOf("Me", "Work"))
+        store.save(1, WidgetSettings(calendars = setOf(1), show = "Work"))
 
         val (widget, _) = loadWidget(store, data, 1, noon, zone)
 
-        assertEquals("work", widget.filter.shown)
-        assertEquals("work", store.settings(1).show)
+        assertEquals("Work", widget.filter.shown)
+        assertEquals("Work", store.settings(1).show)
     }
 
     @Test
