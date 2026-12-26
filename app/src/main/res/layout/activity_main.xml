@@ -285,48 +285,135 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- The credits. The title row carries the (i) that opens the reason and the name; the body keeps
-             the primary text colour -->
-        <dev.roelstevens.rsvp.FlowLayout
-            android:id="@+id/credits_title_row"
+        <!-- The credits at the bottom: a heading, then a card per maker. A card has no bar, so it does
+             not read as a step. The (i) stands after Franco's name and opens its text inside his card,
+             between his line and his buttons. The bodies keep the primary text colour -->
+        <TextView
+            android:id="@+id/credits_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:accessibilityHeading="true"
+            android:text="@string/credits"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="?android:attr/textColorPrimary" />
+
+        <LinearLayout
+            android:id="@+id/credit_roel_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/credit_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="@string/credits"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="?android:attr/textColorPrimary" />
-        </dev.roelstevens.rsvp.FlowLayout>
+                android:text="@string/credit_author"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp" />
 
-        <TextView
-            android:id="@+id/credits_line"
+            <TextView
+                android:id="@+id/credit_mine_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/credit_mine"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <!-- Side by side where they fit, on a next line when they do not. FlowLayout takes no child
+                 margins, so the space above the buttons is its own and the gap is set in code -->
+            <dev.roelstevens.rsvp.FlowLayout
+                android:id="@+id/my_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <Button
+                    android:id="@+id/my_website"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/globe_icon"
+                    android:drawablePadding="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/my_website" />
+
+                <Button
+                    android:id="@+id/my_github"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/github_icon"
+                    android:drawablePadding="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/my_github" />
+            </dev.roelstevens.rsvp.FlowLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/credit_franco_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/credit_based"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/credit_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
 
-        <Button
-            android:id="@+id/see_original_widget"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:layout_marginTop="12dp"
-            android:minHeight="48dp"
-            android:text="@string/see_original_widget" />
+            <!-- The title and its (i): FlowLayout keeps the (i) right after the title and wraps it to a
+                 next line when they do not fit, so that nothing is cut off at large text -->
+            <dev.roelstevens.rsvp.FlowLayout
+                android:id="@+id/franco_title_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-        <Button
-            android:id="@+id/see_super_agenda"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:layout_marginTop="12dp"
-            android:minHeight="48dp"
-            android:text="@string/see_super_agenda" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/francisco_franco"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="16sp" />
+            </dev.roelstevens.rsvp.FlowLayout>
+
+            <TextView
+                android:id="@+id/franco_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/credit_based"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <dev.roelstevens.rsvp.FlowLayout
+                android:id="@+id/franco_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <Button
+                    android:id="@+id/original_widget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/original_widget_play"
+                    android:minHeight="48dp"
+                    android:text="@string/original_widget" />
+
+                <Button
+                    android:id="@+id/super_agenda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/super_agenda_play"
+                    android:minHeight="48dp"
+                    android:text="@string/super_agenda" />
+            </dev.roelstevens.rsvp.FlowLayout>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

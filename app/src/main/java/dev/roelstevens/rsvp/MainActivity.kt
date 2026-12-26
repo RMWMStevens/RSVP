@@ -28,7 +28,8 @@ private const val REQUEST_APP_INFO = 3
  * The app screen: name, version, the sentence that RSVP sends nothing from your phone, and the setup as
  * a list of four steps, each with its own state, whatever the others are: allow calendar access, keep
  * it (Android can take it away when the app is not used for months), add a widget, and pick its calendars.
- * At the bottom, the credits: the calendar widget RSVP is based on, with links to its maker's apps.
+ * At the bottom, the credits: a card for Roel with his website and GitHub, then a card for Francisco
+ * Franco, whose calendar widget RSVP is based on, with links to his apps.
  * What a widget shows is set in its own [EditActivity].
  */
 class MainActivity : Activity() {
@@ -59,7 +60,7 @@ class MainActivity : Activity() {
         }
         findViewById<FlowLayout>(R.id.widget_buttons).gap = px(10f)
 
-        // The (i) of step 2 and of the credits: the button after its title, the box under the short line
+        // The (i) of step 2 and of Franco's card: the button after its title, the box under the short line
         keepInfo = InfoButton(this, getString(R.string.more_about_keeping_access), getString(R.string.step_keep_more))
         findViewById<FlowLayout>(R.id.step_keep_title_row).apply {
             gap = dp(2)
@@ -71,12 +72,14 @@ class MainActivity : Activity() {
             this, getString(R.string.more_about_why_rsvp_exists),
             getString(R.string.credit_more), getString(R.string.credit_author),
         )
-        findViewById<FlowLayout>(R.id.credits_title_row).apply {
+        findViewById<FlowLayout>(R.id.franco_title_row).apply {
             gap = dp(2)
             addView(creditsInfo.button)
         }
-        val column = findViewById<LinearLayout>(R.id.app_column)
-        column.addView(creditsInfo.box, column.indexOfChild(findViewById(R.id.credits_line)) + 1, boxParams())
+        val francoCard = findViewById<LinearLayout>(R.id.credit_franco_card)
+        francoCard.addView(creditsInfo.box, francoCard.indexOfChild(findViewById(R.id.franco_line)) + 1, boxParams())
+        findViewById<FlowLayout>(R.id.my_buttons).gap = px(10f)
+        findViewById<FlowLayout>(R.id.franco_buttons).gap = px(10f)
 
         findViewById<View>(R.id.allow_access).setOnClickListener { access.ask() }
         findViewById<View>(R.id.open_app_info).setOnClickListener {
@@ -85,8 +88,10 @@ class MainActivity : Activity() {
             startActivityForResult(appInfoPage(this), REQUEST_APP_INFO)
         }
         mapOf(
-            R.id.see_original_widget to "https://play.google.com/store/apps/details?id=com.franco.agenda",
-            R.id.see_super_agenda to "https://play.google.com/store/apps/details?id=com.franco.superagenda",
+            R.id.my_website to "https://roelstevens.dev",
+            R.id.my_github to "https://github.com/RMWMStevens",
+            R.id.original_widget to "https://play.google.com/store/apps/details?id=com.franco.agenda",
+            R.id.super_agenda to "https://play.google.com/store/apps/details?id=com.franco.superagenda",
         ).forEach { (button, link) ->
             findViewById<View>(button).setOnClickListener { openLink(link) }
         }
@@ -208,7 +213,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Gives the screen its look: the icon and the drawn title, the line, and quieter add buttons. */
+    /** Gives the screen its look: the icon and the drawn title, the line, and the quiet buttons. */
     private fun styleScreen() {
         findViewById<LinearLayout>(R.id.app_column).gravity = Gravity.TOP or Gravity.START
         findViewById<LinearLayout>(R.id.app_names).gravity = Gravity.START
@@ -229,7 +234,12 @@ class MainActivity : Activity() {
                 (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
             }
         }
-        for (id in listOf(R.id.add_widget, R.id.add_today_widget)) {
+        // The quiet buttons: an orange outline, no fill. The first add button keeps the theme's filled
+        // look; the today one and the four credit buttons are quiet
+        for (id in listOf(
+            R.id.add_today_widget,
+            R.id.my_website, R.id.my_github, R.id.original_widget, R.id.super_agenda,
+        )) {
             findViewById<Button>(id).apply {
                 setBackgroundResource(R.drawable.button_app_quiet)
                 setTextColor(getColor(R.color.logo_orange))
