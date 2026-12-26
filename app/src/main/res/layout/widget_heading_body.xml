@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A day heading in the list, with its line. The app sets the row's padding from the space above a day
-     setting: the values here are those at 100%. The row keeps no smallest height, so a low widget still
-     fits a heading and an event under it -->
+     setting: the values here are those at 100%. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     android:layout_width="match_parent"
