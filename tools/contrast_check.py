@@ -12,10 +12,8 @@ Run: python tools/contrast_check.py [folder with the pictures]
 The pictures are the Zenfone screenshots of the app screen, the settings panel and a dialog, kept outside
 the repo. The default folder is the pixel-findings built/ folder for Roel, whose lasting copies carry
 date-prefixed names (20261225-r10-*), so the checks below use those names; pass a folder to check other
-copies. Since 2026-12-26 the app has no colours choice and no phone look, so the checks of that choice
-and of the phone's look are gone; the regions that remain are unchanged in these pictures. Pictures of
-the current screens are made with each screen change (the autopilot's screens.json lists them); point
-this script at their lasting copies once they have one.
+copies. The checks below use the 2026-12-25 pictures; the regions they measure are unchanged in the
+current screens.
 Exits with status 1 when any pair measures under the needed contrast, so a caller (CI, the autopilot) can
 read the exit code; it prints FAIL for each such pair either way.
 """
