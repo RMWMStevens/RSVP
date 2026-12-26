@@ -232,7 +232,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         /**
          * Draws the placed widget [id], in the way of its kind: for one size, or on a tablet or fold for the
          * sizes the home screen can give it, as many as one update holds within [MAX_UPDATE_BYTES]. [finish]
-         * gets the views of each drawn size.
+         * gets the views of each size as it is drawn, also of one the update then drops for the byte limit.
          */
         fun drawing(
             context: Context,
