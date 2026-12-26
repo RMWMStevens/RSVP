@@ -405,30 +405,46 @@ class EditActivity : Activity() {
     /** Returns the name of "all" in this widget's set. */
     private fun allName() = store.names(widgetId).all ?: getString(R.string.all)
 
-    /** Opens the dialog of a held [label], null for "all". [changed] runs after a change. */
-    private fun editName(label: String?, changed: () -> Unit = {}) {
+    /** Returns the labels that the calendars on the phone have. */
+    private fun usedLabels() =
+        labelsInUse(data.calendars.orEmpty(), store.labels(widgetId), store.names(widgetId).me)
+
+    /**
+     * Opens the dialog of a held [label], null for "all". [listed] are labels that an open dialog shows, so a
+     * new name can't be one of them either. [changed] runs after a change with the new name, null when removed.
+     */
+    private fun editName(label: String?, listed: Collection<String> = emptyList(), changed: (String?) -> Unit = {}) {
         val before = label ?: allName()
 
-        fun done(message: String) {
+        fun done(message: String, name: String?) {
             namesChanged(message)
-            changed()
+            changed(name)
         }
 
         fun rename(input: String): String? {
             val names = store.names(widgetId)
-            val labels = store.knownLabels(widgetId)
-            val name = if (label == null) ownAllName(input) else input.trim()
-            val fault = if (label == null) allNameFault(name, labels) else labelFault(name.orEmpty(), labels - label, names.all)
+            val labels = usedLabels() + listed
+            // "me" is spelled as your own calendars start with it, also while no calendar has it
+            val name = if (label == null) {
+                ownAllName(input)
+            } else {
+                normalizeLabel(input, listOfNotNull(names.me?.takeIf { it != label }))
+            }
+            val fault = if (label == null) {
+                allNameFault(name, labels + listOfNotNull(names.me))
+            } else {
+                labelFault(name.orEmpty(), labels.filter { it != label }, names.all)
+            }
             if (fault != null) return faultText(fault, name)
             if (label == null) store.setAllName(widgetId, name) else store.changeLabel(widgetId, label, name)
-            done(getString(R.string.renamed, before, name ?: getString(R.string.all)))
+            done(getString(R.string.renamed, before, name ?: getString(R.string.all)), name)
             return null
         }
 
         val remove = label?.let {
             {
                 store.changeLabel(widgetId, it, null)
-                done(getString(R.string.removed, it))
+                done(getString(R.string.removed, it), null)
             }
         }
         holdDialog = nameDialog(
@@ -608,40 +624,49 @@ class EditActivity : Activity() {
             say(message, store.sharing(widgetId, placed()))
         }
 
-        /** Adds a box for [label]; holding it renames or removes the label, and then [changed] runs. */
-        fun addBox(label: String, changed: () -> Unit): CheckBox = CheckBox(this).apply {
+        val holdHint = softText(getString(R.string.hold_hint))
+
+        /** Builds the list again after a rename or remove, with the labels in use and those it is given. */
+        lateinit var relist: (Collection<String>) -> Unit
+
+        /** Adds a box for [label]; holding it renames or removes the label. */
+        fun addBox(label: String): CheckBox = CheckBox(this).apply {
             text = label
             textSize = 16f
             minHeight = dp(48)
             isChecked = label in current()
             setOnCheckedChangeListener { _, checked -> saveLabels(if (checked) current() + label else current() - label) }
             setOnLongClickListener {
-                editName(label, changed)
+                // A label that was unticked stays until the dialog closes, also when it is renamed
+                editName(label, boxes.keys.toList()) { relist(boxes.keys - label + listOfNotNull(it)) }
                 true
             }
             boxes[label] = this
             list.addView(this)
+            holdHint.visibility = View.VISIBLE
         }
 
-        fun addBoxes() {
+        relist = { kept ->
             list.removeAllViews()
             boxes.clear()
-            store.knownLabels(widgetId).forEach { addBox(it, ::addBoxes) }
+            holdHint.visibility = View.GONE
+            sortedLabels(usedLabels() + kept, store.names(widgetId).me).forEach { addBox(it) }
         }
-        addBoxes()
+        relist(emptyList())
+        content.addView(holdHint)
 
         val input = nameField().apply { hint = getString(R.string.new_label) }
 
         /** Ticks the typed label. Returns false, with the reason at the field, when it is not allowed. */
         fun add(): Boolean {
-            val label = normalizeLabel(input.text.toString(), boxes.keys)
+            val label = normalizeLabel(input.text.toString(), boxes.keys + listOfNotNull(store.names(widgetId).me))
             // A label that is there already is ticked, not refused
             val fault = labelFault(label, emptyList(), store.names(widgetId).all)
             if (fault != null) {
                 input.error = faultText(fault, label)
                 return false
             }
-            (boxes[label] ?: addBox(label, ::addBoxes)).isChecked = true
+            (boxes[label] ?: addBox(label)).isChecked = true
             input.text.clear()
             return true
         }

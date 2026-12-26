@@ -101,6 +101,29 @@ class LabelsTest {
     }
 
     @Test
+    fun labelsInUse_noCalendarHasMeOrWork_listsNeither() {
+        val picked = mapOf(1L to setOf("club"))
+
+        // "me" is still on the names, and "all" with its own name is no label
+        assertEquals(listOf("club"), labelsInUse(calendars, picked, "me"))
+    }
+
+    @Test
+    fun labelsInUse_afterARename_hasTheNewNameOnly() {
+        val store = SettingsStore(FakePreferences())
+        store.setLabels(1, 2, setOf("me", "work"))
+        store.shareLabels(2, 1)
+
+        store.changeLabel(1, "me", "Mine")
+        store.changeLabel(1, "work", "Job")
+
+        // Both widgets of the set, and your own calendar through its default
+        listOf(1, 2).forEach { widget ->
+            assertEquals(listOf("Mine", "Job"), labelsInUse(calendars, store.labels(widget), store.names(widget).me))
+        }
+    }
+
+    @Test
     fun filterOf_tickedCalendars_offersEachLabelOnceWithMeFirst() {
         val filter = filterOf(calendars, all, picked + (3L to setOf("club")), saved = "work", LabelNames())
 

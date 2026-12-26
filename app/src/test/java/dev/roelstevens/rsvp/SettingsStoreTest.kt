@@ -123,15 +123,14 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun names_ofSettingsSavedBeforeNames_areMeWorkAndAll() {
+    fun names_ofSettingsSavedBeforeNames_areMeAndAll() {
         preferences.edit()
             .putInt("widget.1.labelSet", 1)
             .putString("widget.1.show", "me")
             .putStringSet("labels.1.9", setOf("club"))
             .apply()
 
-        assertEquals(LabelNames("me", "work", null), store.names(1))
-        assertEquals(listOf("me", "club", "work"), store.knownLabels(1))
+        assertEquals(LabelNames("me", null), store.names(1))
         assertEquals("me", store.settings(1).show)
     }
 
@@ -148,7 +147,6 @@ class SettingsStoreTest {
 
         assertEquals(mapOf(9L to setOf("Job", "club"), 8L to setOf("club")), store.labels(2))
         assertEquals("Job", store.settings(2).show)
-        assertEquals("Job", store.names(2).work)
         // A widget with labels of its own stays as it is
         assertEquals(setOf("work"), store.labels(3)[9])
         assertEquals("work", store.settings(3).show)
@@ -179,7 +177,6 @@ class SettingsStoreTest {
 
         assertNull(store.names(1).me)
         assertNull(store.settings(1).show)
-        assertEquals(listOf("work"), store.knownLabels(1))
     }
 
     @Test
@@ -203,8 +200,8 @@ class SettingsStoreTest {
         store.ownLabels(2)
         store.setAllName(2, null)
 
-        assertEquals(LabelNames("Mine", "work", "All"), store.names(1))
-        assertEquals(LabelNames("Mine", "work", null), store.names(2))
+        assertEquals(LabelNames("Mine", "All"), store.names(1))
+        assertEquals(LabelNames("Mine", null), store.names(2))
 
         store.remove(intArrayOf(1, 2))
 
