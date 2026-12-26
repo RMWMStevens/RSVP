@@ -51,12 +51,12 @@ enum class WidgetStyle(
     val headingLine: Int,
     /** The white of today's card and of a later day's card, in percent. */
     private val todayWhite: Int,
+    val cardOther: Int,
     /**
      * From [SHADOW_BELOW] up, today's card takes at most the background minus this many percent, so that
-     * white text keeps 4.5:1 on a white wallpaper. 0 for no limit.
+     * white text keeps 4.5:1 on a white wallpaper.
      */
     private val todayMargin: Int = 0,
-    val cardOther: Int,
     /** The colour behind the "Now" label. */
     val nowFill: Int,
     /** The background colour, which the soft image is tinted with. */
@@ -136,8 +136,7 @@ enum class WidgetStyle(
      * minus [todayMargin]: else white text on it has too little contrast on a white wallpaper.
      */
     fun cardToday(background: Int): Int =
-        if (todayMargin > 0 && background >= SHADOW_BELOW) minOf(todayWhite, background - todayMargin)
-        else todayWhite
+        if (background >= SHADOW_BELOW) minOf(todayWhite, background - todayMargin) else todayWhite
 
     /** Returns the light around a drawn date. Without the text shadow it is weaker, or a small date reads badly. */
     fun dateHalo(background: Int): Int = if (hasShadow(background)) halo else haloWeak
