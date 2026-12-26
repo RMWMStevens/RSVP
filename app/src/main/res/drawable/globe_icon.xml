@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A globe, drawn as strokes after the mockup's path: a circle, the equator and two meridians.
-     White, like the GitHub logo: GitHub allows its logo on a button only in white or black -->
+     White as the mockup draws it on the navy, matching the GitHub mark beside it -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="18dp"
     android:height="18dp"
