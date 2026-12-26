@@ -12,8 +12,9 @@ import java.time.ZoneId
 /**
  * Debug builds only: draws the widgets for checks on a phone, so that a screenshot needs no wallpaper and
  * no calendar of the phone's owner. All extras are optional:
- * - `style` (a name of [WidgetStyle], such as metro), `background` (0 to 95), `space` (20 to 140), `text` (80 to
- *   130) and `date` (60 to 130), the sliders of the look, are saved for every widget;
+ * - `style` (a name of [WidgetStyle], such as metro), `background` (0 to 95), `space` (20 to 140), `day` (20 to
+ *   140, the space above a day heading), `text` (80 to 130) and `date` (60 to 130), the sliders of the look,
+ *   are saved for every widget;
  * - `place` (left or right) and `length` (0 or 1) are the place of the time and whether its length shows, saved
  *   for every widget like the sliders; any other value fails, as for `events`;
  * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
@@ -76,6 +77,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
                 style,
                 intent.getIntExtra("background", saved.look.background),
                 intent.getIntExtra("space", saved.look.space),
+                intent.getIntExtra("day", saved.look.daySpace),
                 intent.getIntExtra("text", saved.look.eventText),
                 intent.getIntExtra("date", saved.look.dateText),
             )

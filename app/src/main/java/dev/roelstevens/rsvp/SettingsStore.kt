@@ -9,6 +9,7 @@ private const val CALENDARS = "calendars"
 private const val STYLE = "style"
 private const val BACKGROUND = "background"
 private const val SPACE_PERCENT = "space"
+private const val DAY_SPACE_PERCENT = "daySpace"
 private const val EVENT_TEXT_PERCENT = "eventText"
 private const val DATE_TEXT_PERCENT = "dateText"
 private const val DAYS = "days"
@@ -174,6 +175,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
                 ?: WidgetStyle.SYNTH,
             preferences.getInt(prefix + BACKGROUND, BACKGROUND_RANGE.start),
             preferences.getInt(prefix + SPACE_PERCENT, SPACE.start),
+            preferences.getInt(prefix + DAY_SPACE_PERCENT, DAY_SPACE.start),
             preferences.getInt(prefix + EVENT_TEXT_PERCENT, EVENT_TEXT.start),
             preferences.getInt(prefix + DATE_TEXT_PERCENT, DATE_TEXT.start),
         ),
@@ -207,6 +209,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
         if (changed { it.look.style }) editor.putString(prefix + STYLE, settings.look.style.name)
         if (changed { it.look.background }) editor.putInt(prefix + BACKGROUND, settings.look.background)
         if (changed { it.look.space }) editor.putInt(prefix + SPACE_PERCENT, settings.look.space)
+        if (changed { it.look.daySpace }) editor.putInt(prefix + DAY_SPACE_PERCENT, settings.look.daySpace)
         if (changed { it.look.eventText }) editor.putInt(prefix + EVENT_TEXT_PERCENT, settings.look.eventText)
         if (changed { it.look.dateText }) editor.putInt(prefix + DATE_TEXT_PERCENT, settings.look.dateText)
         if (changed { it.days }) editor.putInt(prefix + DAYS, settings.days)

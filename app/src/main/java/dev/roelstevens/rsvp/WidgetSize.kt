@@ -42,6 +42,16 @@ private const val MIN_GAP_DP = 1f
 /** Returns a style's gap of [base] dp above or below a card at [space] percent. */
 fun gapDp(base: Float, space: Int): Float = maxOf(base * space / 100, minOf(base, MIN_GAP_DP))
 
+/**
+ * The room above a day heading at 100%, in dp: about the gap of 0.1.3, which the row's padding and its
+ * smallest height of 44 dp made. One room replaces both, so every step of the slider moves the heading
+ * the same way.
+ */
+private const val HEAD_ROOM_DP = 16f
+
+/** Returns the room above a day heading at [percent] of [HEAD_ROOM_DP]. */
+fun daySpaceDp(percent: Int): Float = HEAD_ROOM_DP * percent / 100
+
 /** Returns a card's room of [base] dp above or below its texts at [space] percent. Half of it always stays. */
 fun paddingDp(base: Float, space: Int): Float = base * (100 + space) / 200
 
