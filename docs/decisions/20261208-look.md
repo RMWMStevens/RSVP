@@ -149,6 +149,8 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 
 **Why:** the app screen did not match the widget's look. **Undo:** easy: it is a setting.
 
+**Replaced by** [record 18](#18-which-look-has-the-apps-own-screen) (2026-12-26): the choice is gone; the app always wears RSVP's colours.
+
 ## 14. Does the widget get the logo's colours too?
 
 **Decision:** yes, as a ninth style "RSVP", last in the list: Synth with the line, the date's glow, the day lines, the time-left label and the background in the logo's colours; events keep their calendar's colour, and Synth stays the start (Roel, 2026-12-25, from the autopilot question).
@@ -189,3 +191,13 @@ Source: the features "Three styles", "Maintenance pass 2026-12-22", "More look o
 - **The (i) at the right edge:** all in one column, but further from its title and next to a slider's value.
 
 **Why:** his rule that text on screen stays short. **Undo:** easy.
+
+## 18. Which look has the app's own screen?
+
+**Decision:** RSVP's own colours, always, for everyone: the app screen, every widget's settings panel and their dialogs (Roel, 2026-12-26, from a note line). **Replaces** [record 13](#13-which-look-has-the-apps-own-screen).
+
+**Alternatives**
+- **RSVP's colours, always (chosen).**
+- The choice of record 13, starting at the phone's (0.1.3).
+
+**Why:** it looks much better. **Undo:** medium: the choice and the phone's themes would come back.

@@ -3,7 +3,6 @@ package dev.roelstevens.rsvp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsStoreTest {
@@ -169,19 +168,5 @@ class SettingsStoreTest {
             TimeSetting(automatic = false, start = true, end = false, left = false, length = true),
             store.settings(1).time,
         )
-    }
-
-    @Test
-    fun rsvpColours_notSaved_startsOnThePhonesColours() {
-        assertFalse(store.rsvpColours)
-    }
-
-    @Test
-    fun rsvpColours_saved_isKeptForTheWholeApp() {
-        store.rsvpColours = true
-
-        assertTrue(store.rsvpColours)
-        // One choice for the app, not per widget: a new store over the same preferences reads it
-        assertTrue(SettingsStore(preferences).rsvpColours)
     }
 }

@@ -25,7 +25,6 @@ private const val INVITES = "invites"
 private const val SHOW = "show"
 private const val LABEL_SET = "labelSet"
 private const val NEXT_LABEL_SET = "nextLabelSet"
-private const val RSVP_COLOURS = "rsvpColours"
 
 /** The most days after today that a widget can list. */
 const val MAX_DAYS = 30
@@ -66,13 +65,6 @@ data class WidgetSettings(
  * own. Safe to use from the drawing thread and the screen at once.
  */
 class SettingsStore(private val preferences: SharedPreferences) {
-
-    /** Whether the app screen, the settings panels and their dialogs use the logo's colours, not the phone's. */
-    var rsvpColours: Boolean
-        get() = synchronized(preferences) { preferences.getBoolean(RSVP_COLOURS, false) }
-        set(on) {
-            synchronized(preferences) { preferences.edit().putBoolean(RSVP_COLOURS, on).apply() }
-        }
 
     /** Returns the settings of [widget]. The first call for a widget saves the template for it. */
     fun settings(widget: Int): WidgetSettings = synchronized(preferences) {

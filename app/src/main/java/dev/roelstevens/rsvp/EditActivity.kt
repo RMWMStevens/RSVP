@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Insets
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -83,8 +82,6 @@ class EditActivity : Activity() {
     private var atTop = false
     private var tall = false
 
-    /** Whether the screen wears the logo's colours, as chosen on the app screen. Read once, in onCreate. */
-    private var logoed = false
     private var bars: Insets = Insets.NONE
     private var dialog: AlertDialog? = null
     private var shownChoices: List<String> = emptyList()
@@ -108,9 +105,6 @@ class EditActivity : Activity() {
     private val settings get() = store.settings(widgetId)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Before super: the theme sets the screen's colours, and the choice is read once here
-        logoed = store.rsvpColours
-        setTheme(if (logoed) R.style.Theme_Rsvp_Edit_Logoed else R.style.Theme_Rsvp_Edit)
         super.onCreate(savedInstanceState)
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId !in placed()) {
@@ -242,19 +236,13 @@ class EditActivity : Activity() {
         )
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
         handle.contentDescription = getString(if (tall) R.string.panel_shorter else R.string.panel_taller)
-        // The system bar over the light theme's panel takes dark icons, the one over the wallpaper white ones.
-        // Null until the panel is in the window: the insets call this again then. The logo's panel is always
-        // dark, so it takes white icons in both phone themes
-        val night = logoed || resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-            Configuration.UI_MODE_NIGHT_YES
-        val status = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-        val navigation = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        val dark = when {
-            night -> 0
-            atTop -> status
-            else -> navigation
-        }
-        panel.windowInsetsController?.setSystemBarsAppearance(dark, status or navigation)
+        // The panel is always dark, so the system bars take light icons in both phone themes.
+        // Null until the panel is in the window: the insets call this again then
+        panel.windowInsetsController?.setSystemBarsAppearance(
+            0,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+        )
     }
 
     /** The panel's height in pixels, low or pulled up, clear of the system bars. */

@@ -6,8 +6,8 @@ import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.widget.RadioButton
 
-// The choice buttons both screens build in code, and the colour reader they share. The colours come from
-// the theme's edit… attributes, so the phone's look and the logo's look use the same code.
+// The choice buttons the Edit screen builds in code, and the colour readers both screens share.
+// The colours come from the theme's edit… attributes.
 
 /** Returns the colour of a theme attribute, such as one of the edit… colours. */
 fun Context.colour(attribute: Int): Int = obtainStyledAttributes(intArrayOf(attribute)).let {

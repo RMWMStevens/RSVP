@@ -104,18 +104,6 @@ class WidgetStyleTest {
     }
 
     @Test
-    fun contrast_editScreen_meetsWcagInBothThemes() {
-        for (theme in listOf("values", "values-night")) {
-            val colors = colors(theme, file = "edit_colors.xml")
-            val needed = mapOf("edit_text" to 4.5, "edit_text_soft" to 4.5, "edit_accent" to 4.5, "edit_outline" to 3.0)
-            for ((name, limit) in needed) {
-                val found = contrast(colors.getValue(name), over(colors.getValue("edit_surface"), black))
-                assertTrue("$theme: $name has $found on edit_surface", found >= limit)
-            }
-        }
-    }
-
-    @Test
     fun contrast_logoColours_meetWcagOnTheNavy() {
         val colors = colors("values", file = "colors.xml")
         val navy = over(colors.getValue("logo_navy"), black)

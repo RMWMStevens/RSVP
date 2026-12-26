@@ -7,7 +7,7 @@
     <!-- The colour of a press: a layout that shows one needs a theme that sets it -->
     <attr name="widgetRipple" format="color" />
 
-    <!-- The Edit screen's colours: the theme sets them, so that the logo's colours can replace the phone's -->
+    <!-- The screens' colours: each theme sets them -->
     <attr name="editSurface" format="color" />
     <attr name="editText" format="color" />
     <attr name="editTextSoft" format="color" />

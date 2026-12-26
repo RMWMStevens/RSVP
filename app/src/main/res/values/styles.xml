@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The phone's own light or dark look, without a title bar: the screen shows the name itself -->
-    <style name="Theme.Rsvp" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <!-- Dark system bar icons on the light theme: from Android 15 the bars are see-through -->
-        <item name="android:windowLightStatusBar">?android:attr/isLightTheme</item>
-        <item name="android:windowLightNavigationBar">?android:attr/isLightTheme</item>
-        <!-- The choice buttons read the edit… colours; in the phone's look they are the phone's own -->
-        <item name="editText">?android:attr/textColorPrimary</item>
-        <item name="editTextSoft">?android:attr/textColorSecondary</item>
-        <item name="editAccent">?android:attr/colorAccent</item>
-        <item name="editOutline">?android:attr/textColorSecondary</item>
-    </style>
-
-    <!-- The app screen in the logo's colours: Synth, always dark, whatever the phone's theme -->
-    <style name="Theme.Rsvp.Logoed" parent="@android:style/Theme.DeviceDefault">
+    <!-- The app screen: Synth in the logo's colours, always dark, whatever the phone's theme.
+         Without a title bar: the screen shows the name itself -->
+    <style name="Theme.Rsvp" parent="@android:style/Theme.DeviceDefault">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/logo_navy</item>
@@ -26,39 +13,24 @@
         <item name="android:colorAccent">@color/logo_orange</item>
         <item name="android:textColorPrimary">@color/logo_white</item>
         <item name="android:textColorSecondary">@color/logo_soft_white</item>
-        <item name="android:buttonStyle">@style/Widget.Rsvp.Button.Logoed</item>
-        <!-- The choice buttons read the edit… colours: the logo's, as on the settings panel -->
+        <item name="android:buttonStyle">@style/Widget.Rsvp.Button</item>
+        <!-- The (i) buttons and their boxes read the edit… colours: the logo's, as on the settings panel -->
         <item name="editText">@color/logo_white</item>
         <item name="editTextSoft">@color/logo_soft_white</item>
         <item name="editAccent">@color/logo_orange</item>
         <item name="editOutline">@color/logo_outline</item>
     </style>
 
-    <!-- A button on the app screen in the logo's colours: orange with navy text -->
-    <style name="Widget.Rsvp.Button.Logoed" parent="@android:style/Widget.DeviceDefault.Button">
-        <item name="android:background">@drawable/button_logoed</item>
+    <!-- A button on the app screen: orange with navy text -->
+    <style name="Widget.Rsvp.Button" parent="@android:style/Widget.DeviceDefault.Button">
+        <item name="android:background">@drawable/button_app</item>
         <item name="android:textColor">@color/logo_navy</item>
     </style>
 
-    <!-- The Edit screen: see-through, so that the widget behind the panel shows -->
-    <style name="Theme.Rsvp.Edit">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:colorAccent">@color/edit_accent</item>
-        <!-- The wallpaper shows behind both system bars, as on the home screen. From Android 15 it always does -->
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="editSurface">@color/edit_surface</item>
-        <item name="editText">@color/edit_text</item>
-        <item name="editTextSoft">@color/edit_text_soft</item>
-        <item name="editAccent">@color/edit_accent</item>
-        <item name="editOutline">@color/edit_outline</item>
-    </style>
-
-    <!-- The Edit screen in the logo's colours: always dark, whatever the phone's theme -->
-    <style name="Theme.Rsvp.Edit.Logoed" parent="@android:style/Theme.DeviceDefault">
+    <!-- The Edit screen: see-through, so that the widget behind the panel shows; always dark, whatever
+         the phone's theme. The wallpaper shows behind both system bars, as on the home screen. From
+         Android 15 it always does -->
+    <style name="Theme.Rsvp.Edit" parent="@android:style/Theme.DeviceDefault">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsTranslucent">true</item>
@@ -75,12 +47,12 @@
         <item name="editAccent">@color/logo_orange</item>
         <item name="editOutline">@color/logo_outline</item>
         <!-- A dialog takes its own theme, not the activity's: without this it keeps the phone's accent -->
-        <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Logoed.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Dialog</item>
     </style>
 
-    <!-- The dialogs of the Edit screen in the logo's colours. No windowBackground: the standard rounded
-         dialog shape takes colorBackground, which is the navy here -->
-    <style name="Theme.Rsvp.Edit.Logoed.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+    <!-- The dialogs of the Edit screen. No windowBackground: the standard rounded dialog shape takes
+         colorBackground, which is the navy here -->
+    <style name="Theme.Rsvp.Edit.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
         <item name="android:colorAccent">@color/logo_orange</item>
         <item name="android:colorBackground">@color/logo_navy</item>
         <item name="android:textColorPrimary">@color/logo_white</item>
