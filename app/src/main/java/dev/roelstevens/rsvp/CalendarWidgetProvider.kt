@@ -45,8 +45,11 @@ private const val SIGNAL_REDRAW_MILLIS = 1_000L
 /** The smallest screen width in dp from which Android calls a device a tablet. */
 private const val TABLET_WIDTH_DP = 600
 
-/** The most sizes that one drawing can hold. */
-private const val MAX_SIZES = 16
+/**
+ * The most sizes that one drawing can hold. One update holds every size's views; at the measured worst case
+ * of ~333 KB a size, three sizes would pass 1 MB, over which the update call fails. Two stay under it.
+ */
+private const val MAX_SIZES = 2
 
 // One thread for all drawing, so that two signals never draw at the same time
 private val drawer = Handler(HandlerThread("drawing").apply { start() }.looper)
@@ -258,7 +261,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             }
             val options = manager.getAppWidgetOptions(id)
             val textScale = widget.settings.look.textScale(context.resources.configuration.fontScale)
-            val sizes = if (changesSize(context)) launcherSizes(options, textScale) else emptyMap()
+            val sizes = if (changesSize(context)) launcherSizes(context, options, textScale) else emptyMap()
             return if (needDrawingEach(sizes.values, todayWidget, textScale, widget.settings.time)) {
                 drawEach(sizes, ::draw)
             } else {
@@ -281,12 +284,19 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             context.resources.configuration.smallestScreenWidthDp >= TABLET_WIDTH_DP ||
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
 
-        /** Returns the sizes, in dp, that the home screen can give the widget: one per screen and rotation. */
-        private fun launcherSizes(options: Bundle, textScale: Float): Map<SizeF, WidgetSize> {
+        /**
+         * Returns the sizes, in dp, that the home screen can give the widget: one per screen and rotation,
+         * the current screen's first.
+         */
+        private fun launcherSizes(context: Context, options: Bundle, textScale: Float): Map<SizeF, WidgetSize> {
             // The typed variant came with Android 13, and RSVP runs on 12
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
-            return sizes.take(MAX_SIZES).associateWith { widgetSize(it.width.toInt(), it.height.toInt(), textScale) }
+            val screenWidth = context.resources.configuration.screenWidthDp
+            val picked = pickSizes(sizes.map { it.width.toInt() }, screenWidth, MAX_SIZES)
+            return picked.map { sizes[it] }.associateWith {
+                widgetSize(it.width.toInt(), it.height.toInt(), textScale)
+            }
         }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {

@@ -219,4 +219,17 @@ class WidgetSizeTest {
     fun dateRoom_withMoreBesideTheDate_isThatMuchLess() {
         assertEquals(listOf(171, 91, 41), listOf(dateRoom(200, 0), dateRoom(200, 0, 109), dateRoom(200, 50, 109)))
     }
+
+    @Test
+    fun pickSizes_currentScreenFirst_atMostMaxSizes() {
+        // A fold reports sizes for both the folded and the unfolded screen
+        val widths = listOf(350, 300, 600, 550, 250)
+        // On the folded screen (400 dp wide), the sizes that fit come first, the widest first
+        assertEquals(listOf(0, 1), pickSizes(widths, screenWidthDp = 400, maxSizes = 2))
+        // On the unfolded screen (700 dp wide), all fit: the widest come first
+        assertEquals(listOf(2, 3), pickSizes(widths, screenWidthDp = 700, maxSizes = 2))
+        // At most maxSizes are picked, also when fewer sizes are reported
+        assertEquals(listOf(0), pickSizes(listOf(350), screenWidthDp = 400, maxSizes = 2))
+        assertEquals(emptyList<Int>(), pickSizes(emptyList(), screenWidthDp = 400, maxSizes = 2))
+    }
 }

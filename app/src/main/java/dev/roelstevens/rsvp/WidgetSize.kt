@@ -143,3 +143,14 @@ fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1
+
+/**
+ * Returns the indices of the sizes to draw, at most [maxSizes], the current screen's first. A widget can't
+ * be wider than the screen it is on, so the sizes that fit the current screen come first, the widest first;
+ * then the sizes for a wider screen, so that an unfold still has its drawing. One update holds every size's
+ * views, and over 1 MB the call fails, so few sizes are drawn.
+ */
+fun pickSizes(widths: List<Int>, screenWidthDp: Int, maxSizes: Int): List<Int> =
+    widths.indices.sortedWith(
+        compareBy<Int> { widths[it] > screenWidthDp }.thenByDescending { widths[it] },
+    ).take(maxSizes)
