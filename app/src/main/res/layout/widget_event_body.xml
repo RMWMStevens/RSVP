@@ -58,7 +58,6 @@
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="5dp"
             android:baselineAligned="false"
-            android:clipChildren="false"
             android:focusable="true"
             android:foreground="@drawable/tap_ripple"
             android:minHeight="56dp"
@@ -85,7 +84,6 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:clipChildren="false"
                 android:orientation="vertical">
 
                 <!-- Each text has an image beside it for a style with `ownFont`, with margins that take away
@@ -107,7 +105,6 @@
                     android:id="@+id/first_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clipChildren="false"
                     android:orientation="horizontal">
 
                     <!-- Takes the line like the title, so that the time stays at its end -->
@@ -116,7 +113,6 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:clipChildren="false"
                         android:visibility="gone">
 
                         <ImageView

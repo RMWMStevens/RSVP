@@ -54,7 +54,6 @@
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="5dp"
             android:baselineAligned="false"
-            android:clipChildren="false"
             android:duplicateParentState="true"
             android:foreground="@drawable/tap_ripple"
             android:gravity="center_vertical"
@@ -98,7 +97,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:clipChildren="false"
                 android:visibility="gone">
 
                 <ImageView

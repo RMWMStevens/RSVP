@@ -17,7 +17,8 @@ import java.time.ZoneId
  *   are saved for every widget;
  * - `place` (left or right) and `length` (0 or 1) are the place of the time and whether its length shows, saved
  *   for every widget like the sliders; any other value fails, as for `events`;
- * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
+ * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget, also in the widget that an open
+ *   [AppEditActivity] draws;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
  *   event colours that are hard to see on a card, ranges: events of several days that start later, long:
  *   100 events whose title, location and calendar name go through [cutText] at full length, with letters that
@@ -102,6 +103,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
                 }
             }
             manager.updateAppWidget(id, drawing.views)
+            CalendarWidgetProvider.onDrawn?.invoke(id, drawing.views)
             val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
             CalendarWidgetProvider.log(id, look, drawing, millis)
         }
