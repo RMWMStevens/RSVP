@@ -76,7 +76,7 @@ data class WidgetSize(val widthDp: Int, val low: Boolean) {
 }
 
 /** The width of a widget of which the home screen tells no size. */
-private const val DEFAULT_WIDTH_DP = 250
+const val DEFAULT_WIDTH_DP = 250
 
 /**
  * Returns the size of a widget [widthDp] by [heightDp] with text at [textScale]. Each is 0 when the home

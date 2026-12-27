@@ -73,14 +73,14 @@
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY" />
 
-            <!-- The app gives it a minimum width that grows with the text, so that titles line up, except after a
-                 time left. And a maximum, so that a long time takes more lines and leaves the title its room -->
             <!-- Each text has an image beside it, as in widget_event_body.xml -->
             <ImageView
                 android:id="@+id/time_image"
                 style="@style/DrawnText"
                 android:layout_marginStart="3dp" />
 
+            <!-- The app gives it a minimum width that grows with the text, so that titles line up, except after a
+                 time left. And a maximum, so that a long time takes more lines and leaves the title its room -->
             <TextView
                 android:id="@+id/time"
                 android:layout_width="wrap_content"

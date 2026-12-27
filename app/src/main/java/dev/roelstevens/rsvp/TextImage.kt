@@ -20,7 +20,7 @@ import android.view.View
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** How an event's text, the label button and a message lay out: as a text view would lay them out. */
+/** How an event's text lays out in its image, as its text view would. The defaults: any number of lines, no hyphen. */
 data class TextLines(
     /** The most lines, the last one ending in "…" when the text is longer. */
     val maxLines: Int = Int.MAX_VALUE,
@@ -88,6 +88,8 @@ fun textImage(
     }
     val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
         .setIncludePad(false)
+        // As a text view: a line with letters of the phone's font gets the height that they need
+        .setUseLineSpacingFromFallbacks(true)
         .setTextDirection(textDirection)
         .setAlignment(alignment)
         .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)

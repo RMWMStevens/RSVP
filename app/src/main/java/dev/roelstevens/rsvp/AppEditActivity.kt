@@ -15,8 +15,7 @@ import android.widget.FrameLayout
 /** The room between the drawn widget and the status or navigation bar, in dp. */
 private const val WIDGET_GAP = 8
 
-/** The size in dp that the drawing takes when the home screen told none. */
-private const val UNKNOWN_WIDTH_DP = 250
+/** The height in dp that the drawing takes when the home screen told none. */
 private const val UNKNOWN_HEIGHT_DP = 300
 
 /**
@@ -89,6 +88,6 @@ class AppEditActivity : EditActivity() {
         val height = options.getInt(
             if (upright) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,
         )
-        return (width.takeIf { it > 0 } ?: UNKNOWN_WIDTH_DP) to (height.takeIf { it > 0 } ?: UNKNOWN_HEIGHT_DP)
+        return (width.takeIf { it > 0 } ?: DEFAULT_WIDTH_DP) to (height.takeIf { it > 0 } ?: UNKNOWN_HEIGHT_DP)
     }
 }

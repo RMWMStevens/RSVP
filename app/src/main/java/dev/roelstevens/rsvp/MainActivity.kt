@@ -241,9 +241,11 @@ class MainActivity : Activity() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
         val today = widgets.getAppWidgetIds(ComponentName(this, TodayWidgetProvider::class.java)).toSet()
         val cards = findViewById<LinearLayout>(R.id.widget_cards)
-        cards.removeAllViews()
+        // Cards stay, so that the button that was tapped keeps the focus, for TalkBack and keyboard users
+        while (cards.childCount > placed.size) cards.removeViewAt(cards.childCount - 1)
         for ((id, number) in widgetNumbers(placed.toList())) {
-            val card = layoutInflater.inflate(R.layout.app_widget_card, cards, false) as FlowLayout
+            val card = cards.getChildAt(number - 1) as FlowLayout?
+                ?: (layoutInflater.inflate(R.layout.app_widget_card, cards, false) as FlowLayout).also(cards::addView)
             card.gap = dp(12)
             card.lastAtEnd = true
             val name = getString(R.string.numbered_widget, number)
@@ -256,7 +258,6 @@ class MainActivity : Activity() {
                 contentDescription = getString(R.string.edit_widget, name)
                 setOnClickListener { editWidget(id) }
             }
-            cards.addView(card)
         }
         val any = placed.isNotEmpty()
         findViewById<View>(R.id.widgets_heading).visibility = if (any) View.VISIBLE else View.GONE

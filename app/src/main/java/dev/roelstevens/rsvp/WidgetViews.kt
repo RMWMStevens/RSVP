@@ -137,7 +137,8 @@ fun drawTodayWidget(
  * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
-    val images = HashMap<Any, Bitmap>()
+    // In the order they are added: the painter drops the last ones when they pass their limit
+    val images = LinkedHashMap<Any, Bitmap>()
     val drawn = HashMap<SizeF, WidgetDrawing>()
     val entries = sizes.entries.toList()
     // The bytes of a set of sizes do not change once its sizes are drawn, so each set is measured once
@@ -147,7 +148,7 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, B
     }
     var kept = emptyList<Int>()
     for ((index, entry) in entries.withIndex()) {
-        val before = HashMap(images)
+        val before = LinkedHashMap(images)
         drawn[entry.key] = draw(entry.value, images)
         // keptSizes tries the sizes in order and measures the same drawings at every step, so its verdict
         // for an earlier size is the same each time. Only the new size's verdict is used here, to roll
@@ -233,13 +234,16 @@ private class WidgetPainter(
     private fun drawn(views: RemoteViews) =
         WidgetDrawing(views, images.values.sumOf { it.allocationByteCount }, events, listOf(size))
 
+    /** The room in dp at each side of a message. */
+    private fun messageSide(): Int = if (size.narrow) 8 else 18
+
     /**
-     * Sets the message's padding, small in a narrow widget: a long message at large text needs the room there.
-     * The wide values are those of `widget_message.xml`.
+     * Sets a message's padding, [less] dp of it, small in a narrow widget: a long message at large text needs
+     * the room there. The wide values are those of `widget_message.xml`.
      */
-    private fun padMessage(views: RemoteViews) {
-        val side = px(if (size.narrow) 8 else 18)
-        views.setViewPadding(R.id.message, side, px(if (size.narrow) 4 else 14), side, 0)
+    private fun padMessage(views: RemoteViews, id: Int, less: Int = 0) {
+        val side = px(messageSide() - less)
+        views.setViewPadding(id, side, px((if (size.narrow) 4 else 14) - less), side, 0)
     }
 
     /** Returns the widget's layout with its background, before the list or a message is in it. */
@@ -286,7 +290,7 @@ private class WidgetPainter(
         if (style.ownFont) {
             drawnMessage(views, text)
         } else if (plated == null) {
-            padMessage(views)
+            padMessage(views, R.id.message)
             views.setTextViewText(R.id.message, text)
         } else {
             plated.message(views, text)
@@ -296,10 +300,8 @@ private class WidgetPainter(
 
     /** Puts the message in as an image, with the text view's padding less the room that the image has. */
     private fun drawnMessage(views: RemoteViews, text: CharSequence) {
-        val side = if (size.narrow) 8 else 18
-        val top = if (size.narrow) 4 else 14
-        views.setViewPadding(R.id.message_drawn, px(side - 3), px(top - 3), px(side - 3), 0)
-        val width = px(size.widthDp - 2 * side)
+        padMessage(views, R.id.message_drawn, less = 3)
+        val width = px(size.widthDp - 2 * messageSide())
         views.setImageViewBitmap(R.id.message_image, textImage(context, images, text, MESSAGE_SP, 0f, TEXT, width, shadow))
         views.setContentDescription(R.id.message_drawn, text)
     }
@@ -441,8 +443,9 @@ private class WidgetPainter(
         widthDp: Int,
         first: Boolean,
     ): RemoteViews.RemoteCollectionItems.Builder {
-        // Seven: more than the row layouts one list can get (heading, event, narrow event and the space after the
-        // last row), also after a change of width. Another look has a widget layout, and so a list, of its own
+        // Seven: more than the row layouts one list can get (heading, event and narrow event, both also as `_drawn`,
+        // and the space after the last row), also after a change of width. Another look has a widget layout, and so
+        // a list, of its own
         val items = items(viewTypes = 7)
         for ((index, section) in sections.withIndex()) {
             // Headings have negative IDs, so that they never match an event's
@@ -469,8 +472,9 @@ private class WidgetPainter(
     }
 
     private fun todayList(views: RemoteViews, today: List<AgendaEvent>) {
-        // Seven: more than the rows of one line, of two, narrow ones and the space after the last, as above
-        val items = items(viewTypes = 7)
+        // Eight: more than the rows of one line, of two and narrow ones, each also as `_drawn`, and the space after
+        // the last, as above
+        val items = items(viewTypes = 8)
         val oneLine = !twoLines(size.widthDp, textScale)
         for ((place, item) in today.withIndex()) {
             events++
@@ -553,10 +557,10 @@ private class WidgetPainter(
         // 18 dp from both edges of the list. In a style with its own font, a heading over the images' limit
         // takes the phone's font like the rows after it
         val image = if (style.drawnText) {
-            val draw = { into: MutableMap<Any, Bitmap> ->
-                textImage(context, into, shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, px(widthDp - 36), shadow)
+            val draw = {
+                textImage(context, images, shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, px(widthDp - 36), shadow)
             }
-            if (style.ownFont) capped(draw) else draw(images)
+            if (style.ownFont) capped(draw) else draw()
         } else {
             null
         }
@@ -692,7 +696,7 @@ private class WidgetPainter(
         }
         // Null in a style with the phone's fonts, and for a row whose images no longer fit the update
         val pictures = if (style.ownFont) {
-            capped { rowImages(it, title, shownTime, location, detailColor(today), oneLine, timeAtRight, widthDp) }
+            capped { rowImages(title, shownTime, location, detailColor(today), oneLine, timeAtRight, widthDp) }
         } else {
             null
         }
@@ -753,11 +757,10 @@ private class WidgetPainter(
     private class RowImages(val time: Bitmap?, val title: Bitmap, val location: Bitmap?)
 
     /**
-     * Draws an event's texts into [into] for a list [widthDp] wide, each at the width that its text view would
-     * have in the row's layout. [time] stands where [timeAtRight] says.
+     * Draws an event's texts for a list [widthDp] wide, each at the width that its text view would have in the
+     * row's layout. [time] stands where [timeAtRight] says.
      */
     private fun rowImages(
-        into: MutableMap<Any, Bitmap>,
         title: String,
         time: CharSequence,
         location: String?,
@@ -771,13 +774,12 @@ private class WidgetPainter(
         // The card: the list's padding, the card's margins and padding and the pill are beside it. 2 dp spare,
         // for what Android rounds
         var width = px(widthDp) - px(2 * 2) - px(2 * 10) -
-            context.px(if (narrow) 2f else CARD_START) -
-            context.px(if (oneLine) SHORT_END else if (narrow) 8f else CARD_END) - px(16) - px(2)
+            context.px(cardStart()) - context.px(cardEnd(oneLine)) - px(16) - px(2)
         if (!oneLine) width -= px(if (narrow) 2 else 6)
         // The room that an image has at each side of its text, as textImage rounds it
         val room = context.px(3f)
         fun draw(text: CharSequence, sizeSp: Float, color: Int, maxWidth: Int, lines: TextLines = TextLines()) =
-            textImage(context, into, text, sizeSp * scale, 0f, color, maxWidth, shadow, lines = lines)
+            textImage(context, images, text, sizeSp * scale, 0f, color, maxWidth, shadow, lines = lines)
 
         val titleWidth: Int
         val timeImage: Bitmap?
@@ -820,16 +822,27 @@ private class WidgetPainter(
     }
 
     /**
-     * Returns what [draw] draws when the update's images then keep within their limit, else null. [draw] puts
-     * its images in the map it gets, which holds the update's images so far.
+     * Returns what [draw] draws when the update's images then keep within their limit, else null, and the
+     * images that it added are dropped.
      */
-    private fun <T> capped(draw: (MutableMap<Any, Bitmap>) -> T): T? {
+    private fun <T> capped(draw: () -> T): T? {
         if (budget.full) return null
-        val after = HashMap(images)
-        val drawn = draw(after)
-        if (!budget.take(after.values.sumOf { it.allocationByteCount.toLong() })) return null
-        images.putAll(after)
-        return drawn
+        val before = images.size
+        val drawn = draw()
+        if (budget.take(images.values.sumOf { it.allocationByteCount.toLong() })) return drawn
+        // The images stay in the order they were added, so the new ones are at the end
+        images.keys.drop(before).forEach(images::remove)
+        return null
+    }
+
+    /** The room in dp at the start of a plain row's card. */
+    private fun cardStart(): Float = if (size.narrow) 2f else CARD_START
+
+    /** The room in dp at the end of a plain row's card. */
+    private fun cardEnd(oneLine: Boolean): Float = when {
+        oneLine -> SHORT_END
+        size.narrow -> 8f
+        else -> CARD_END
     }
 
     /**
@@ -838,12 +851,8 @@ private class WidgetPainter(
      */
     private fun sizeCard(views: RemoteViews, oneLine: Boolean) {
         val narrow = size.narrow
-        val start = if (narrow) 2f else CARD_START
-        val end = when {
-            oneLine -> SHORT_END
-            narrow -> 8f
-            else -> CARD_END
-        }
+        val start = cardStart()
+        val end = cardEnd(oneLine)
         val ends = context.px(paddingDp(if (oneLine) SHORT_ENDS else CARD_ENDS, look.space))
         // RemoteViews sets a padding by left and right, not by start and end
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL

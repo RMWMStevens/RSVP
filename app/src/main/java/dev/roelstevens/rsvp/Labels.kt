@@ -2,7 +2,7 @@ package dev.roelstevens.rsvp
 
 // The labels of calendars and the filter on them. Plain Kotlin, so unit tests can run it without a phone.
 
-/** What the label that your own calendars start with is called, until it is renamed or removed. */
+/** The label of your own calendars in a widget from version 0.1.6 or older, until it is renamed or removed. */
 const val ME = "Me"
 
 /** The choice that filters nothing, so no label can have this name. */
