@@ -35,9 +35,13 @@ data class TextLines(
 // Kept: an update asks for it for each of its texts, and looking it up each time showed in a profile
 private var chakra: Typeface? = null
 
+/** Returns the font Chakra Petch. */
+fun chakraFont(context: Context): Typeface =
+    chakra ?: context.resources.getFont(R.font.chakra_petch).also { chakra = it }
+
 /** Returns the paint of a text in Chakra Petch at [size] in [unit]. */
 private fun chakraPaint(context: Context, size: Float, unit: Int, spacing: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-    typeface = chakra ?: context.resources.getFont(R.font.chakra_petch).also { chakra = it }
+    typeface = chakraFont(context)
     textSize = TypedValue.applyDimension(unit, size, context.resources.displayMetrics)
     letterSpacing = spacing
 }

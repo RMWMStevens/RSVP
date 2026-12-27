@@ -369,7 +369,7 @@ private class WidgetPainter(
         views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
         // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
         // button at each side of the pill, and 48 dp or more in all
-        val typeface = if (style.ownFont) context.resources.getFont(R.font.chakra_petch) else Typeface.DEFAULT
+        val typeface = if (style.ownFont) chakraFont(context) else Typeface.DEFAULT
         fun width(unit: Int) = maxOf(48, maxOf(36, context.textWidthDp(shown, LABEL_SIZE, 0f, typeface, unit) + 18) + 4)
         // At large text a long label can leave the date no room: then the label keeps its size at normal text
         val grows = roomForDate(width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
@@ -411,7 +411,7 @@ private class WidgetPainter(
     }
 
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
-        val chakra = context.resources.getFont(R.font.chakra_petch)
+        val chakra = chakraFont(context)
         val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
         views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, style.dateHalo(look.background)))
     }

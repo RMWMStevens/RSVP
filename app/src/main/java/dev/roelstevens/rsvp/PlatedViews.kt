@@ -124,8 +124,7 @@ class PlatedViews(
     fun dateWidth(date: String, sizeSp: Float): Int = when (plates.dateKind) {
         DateKind.FLAPS -> flapWidthDp(context, date.split(' '), sizeSp, tight)
         // Only the gradient date is drawn with room between its letters
-        DateKind.GRADIENT ->
-            context.textWidthDp(date, sizeSp, DATE_SPACING, context.resources.getFont(R.font.chakra_petch))
+        DateKind.GRADIENT -> context.textWidthDp(date, sizeSp, DATE_SPACING, chakraFont(context))
         DateKind.TEXT, DateKind.BAR -> context.textWidthDp(date, sizeSp, 0f, dateFace())
     }
 
