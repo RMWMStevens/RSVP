@@ -50,6 +50,13 @@
         <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Dialog</item>
     </style>
 
+    <!-- The Edit screen as the app screen opens it: not see-through, else the app screen shows behind it, but
+         with the wallpaper, on which it draws the widget -->
+    <style name="Theme.Rsvp.Edit.InApp">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowShowWallpaper">true</item>
+    </style>
+
     <!-- The dialogs of the Edit screen. No windowBackground: the standard rounded dialog shape takes
          colorBackground, which is the navy here -->
     <style name="Theme.Rsvp.Edit.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
@@ -74,6 +81,21 @@
         <item name="android:paddingEnd">2dp</item>
         <item name="android:requiresFadingEdge">vertical</item>
         <item name="android:scrollbars">none</item>
+    </style>
+
+    <!-- An event's text as an image (TextImage.kt), in a row of a style whose texts are images. The margins
+         take away the 3 dp of room around the text. Each side by itself: Android ignores a negative
+         `layout_margin` -->
+    <style name="DrawnText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">-3dp</item>
+        <item name="android:layout_marginTop">-3dp</item>
+        <item name="android:layout_marginEnd">-3dp</item>
+        <item name="android:layout_marginBottom">-3dp</item>
+        <item name="android:adjustViewBounds">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:visibility">gone</item>
     </style>
 
     <!-- The rows of the widgets' previews in the widget list -->

@@ -118,6 +118,20 @@ class SettingsStore(private val preferences: SharedPreferences) {
         preferences.edit().putStringSet("${labelPrefix(labelSet(widget))}$calendar", labels).apply()
     }
 
+    /**
+     * Saves [labels] for the calendar of [ids] in [widget]'s set, under every ID, so that a label taken off does
+     * not come back through a copy. A calendar that gets a label it did not have in [before] is also ticked in
+     * [widget], so that "All" shows it. Taking a label off leaves the tick as it is.
+     */
+    fun setCalendarLabels(widget: Int, ids: Set<Long>, before: Set<String>, labels: Set<String>) =
+        synchronized(preferences) {
+            ids.forEach { setLabels(widget, it, labels) }
+            if ((labels - before).isNotEmpty()) {
+                val settings = settings(widget)
+                save(widget, settings.copy(calendars = settings.calendars + ids))
+            }
+        }
+
     /** Returns what [widget]'s set calls "me" and "all". */
     fun names(widget: Int): LabelNames = synchronized(preferences) {
         ensure(widget)
@@ -212,11 +226,16 @@ class SettingsStore(private val preferences: SharedPreferences) {
         return set
     }
 
+    /** Saves the start of a [widget] that has nothing saved: the template's settings and no labels. */
     private fun ensure(widget: Int) {
         if (isKnown(widget)) return
         val editor = preferences.edit()
         write(editor, prefix(widget), read(""))
-        editor.putInt(prefix(widget) + LABEL_SET, newSet()).apply()
+        val set = newSet()
+        // An empty name is a removed label: your own calendars start without "me". Widgets from before have no
+        // name saved, so theirs keep it
+        editor.putString(namePrefix(set) + ME_NAME, "")
+        editor.putInt(prefix(widget) + LABEL_SET, set).apply()
     }
 
     private fun dropUnusedSets() {

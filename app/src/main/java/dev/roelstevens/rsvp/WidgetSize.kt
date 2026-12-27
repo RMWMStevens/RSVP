@@ -76,7 +76,7 @@ data class WidgetSize(val widthDp: Int, val low: Boolean) {
 }
 
 /** The width of a widget of which the home screen tells no size. */
-private const val DEFAULT_WIDTH_DP = 250
+const val DEFAULT_WIDTH_DP = 250
 
 /**
  * Returns the size of a widget [widthDp] by [heightDp] with text at [textScale]. Each is 0 when the home
@@ -153,6 +153,29 @@ fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1
+
+/** Returns the number of each placed widget, as in its name "Widget #1": one count over both kinds, by ID. */
+fun widgetNumbers(ids: Collection<Int>): Map<Int, Int> =
+    ids.sorted().withIndex().associate { (index, id) -> id to index + 1 }
+
+/**
+ * Returns the most bytes the text images of one update may hold on a screen of [screenWidth] by
+ * [screenHeight] pixels: two thirds of Android's limit for a widget's bitmaps, which is 6 x width x height.
+ * Android 17 refuses an update over its limit.
+ */
+fun imageCap(screenWidth: Int, screenHeight: Int): Long = 4L * screenWidth * screenHeight
+
+/** Keeps the images of an update within [cap] bytes: from the first that would not fit, none does. */
+class ImageBudget(private val cap: Long) {
+    var full = false
+        private set
+
+    /** Returns whether the update may hold images of [total] bytes in all. */
+    fun take(total: Long): Boolean {
+        full = full || total > cap
+        return !full
+    }
+}
 
 /**
  * The most bytes one widget update may hold. From about 0.5 MB one update can make Android drop the home

@@ -44,6 +44,12 @@
             </intent-filter>
         </activity>
 
+        <!-- A widget's settings as the app screen opens them, in the app's own task, so that Back goes there -->
+        <activity
+            android:name=".AppEditActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Rsvp.Edit.InApp" />
+
         <!-- Its own empty task affinity: a tap must not bring the app screen to the front -->
         <activity
             android:name=".OpenCalendarActivity"

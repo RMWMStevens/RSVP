@@ -121,6 +121,23 @@
                     android:shadowRadius="8"
                     android:textColor="#D9FFFFFF"
                     android:textSize="13sp" />
+
+                <!-- `label_text` for a style with `ownFont`: the padding is less by the 3 dp of room that the
+                     image has around its text -->
+                <ImageView
+                    android:id="@+id/label_image"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/label_outline"
+                    android:importantForAccessibility="no"
+                    android:minWidth="36dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:scaleType="center"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <!-- Hidden in the layout, so that a new widget shows no refresh icon before the first drawing,

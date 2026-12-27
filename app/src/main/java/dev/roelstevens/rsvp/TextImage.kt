@@ -8,18 +8,54 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.text.Layout
+import android.text.Spanned
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
+import android.text.TextUtils
 import android.util.TypedValue
+import android.view.View
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
+/** How an event's text lays out in its image, as its text view would. The defaults: any number of lines, no hyphen. */
+data class TextLines(
+    /** The most lines, the last one ending in "…" when the text is longer. */
+    val maxLines: Int = Int.MAX_VALUE,
+    /** A word too long for its line breaks with a hyphen. */
+    val hyphen: Boolean = false,
+    /** The least width of the text in pixels, so that titles line up after a time. */
+    val minWidth: Int = 0,
+    /** Where the first line's baseline must be at least, in pixels from the top of the text, so that it lines up. */
+    val baseline: Int = 0,
+)
+
+// Kept: an update asks for it for each of its texts, and looking it up each time showed in a profile
+private var chakra: Typeface? = null
+
+/** Returns the font Chakra Petch. */
+fun chakraFont(context: Context): Typeface =
+    chakra ?: context.resources.getFont(R.font.chakra_petch).also { chakra = it }
+
+/** Returns the paint of a text in Chakra Petch at [size] in [unit]. */
+private fun chakraPaint(context: Context, size: Float, unit: Int, spacing: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    typeface = chakraFont(context)
+    textSize = TypedValue.applyDimension(unit, size, context.resources.displayMetrics)
+    letterSpacing = spacing
+}
+
+/** Returns where the baseline of one line in Chakra Petch at [sizeSp] is, in pixels from the top of its text. */
+fun chakraBaseline(context: Context, sizeSp: Float): Int =
+    -chakraPaint(context, sizeSp, TypedValue.COMPLEX_UNIT_SP, 0f).fontMetricsInt.ascent
+
 /**
  * Returns [text] in Chakra Petch as an image: a home screen does not load an app's own font. Text wider than
- * [maxWidth] pixels wraps. The image has room around the text for the shadow and the halo: 6 dp with a
- * [halo] colour, else 3 dp. With a [gradient] the text's colours run from the top of its letters to their
- * foot, instead of [color].
+ * [maxWidth] pixels wraps, as [lines] says. The image has room around the text for the shadow and the halo:
+ * 6 dp with a [halo] colour, else 3 dp. With a [gradient] the text's colours run from the top of its letters
+ * to their foot, instead of [color]. [text] can hold the spans of a filled label. A letter that the font
+ * lacks shows in the phone's font.
  *
  * An image already in [images] is returned again: the drawings of one update then share it, and Android
  * counts it once.
@@ -27,7 +63,7 @@ import kotlin.math.roundToInt
 fun textImage(
     context: Context,
     images: MutableMap<Any, Bitmap>,
-    text: String,
+    text: CharSequence,
     sizeSp: Float,
     spacing: Float,
     color: Int,
@@ -35,24 +71,47 @@ fun textImage(
     shadow: Boolean,
     halo: Int = 0,
     gradient: IntArray? = null,
+    lines: TextLines = TextLines(),
+    unit: Int = TypedValue.COMPLEX_UNIT_SP,
 ): Bitmap {
     val metrics = context.resources.displayMetrics
-    val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = context.resources.getFont(R.font.chakra_petch)
-        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
-        letterSpacing = spacing
-        this.color = color
+    val paint = chakraPaint(context, sizeSp, unit, spacing).apply { this.color = color }
+    val limit = maxWidth.coerceAtLeast(1)
+    val width = ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceAtLeast(lines.minWidth).coerceIn(1, limit)
+    // A text's spans are not part of what it equals, so their places are in the key
+    val spans = (text as? Spanned)?.let { spanned ->
+        spanned.getSpans(0, spanned.length, Any::class.java)
+            .map { Triple(it.javaClass, spanned.getSpanStart(it), spanned.getSpanEnd(it)) }
     }
-    val width = ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceAtMost(maxWidth)
-    val key = listOf(text, sizeSp, spacing, color, width, shadow, halo, gradient?.toList())
+    val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val key = listOf(text.toString(), spans, sizeSp, unit, spacing, color, width, shadow, halo, gradient?.toList(), lines, rtl)
     images[key]?.let { return it }
-    val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width).setIncludePad(false).build()
+    // As a text view aligns at its start: the side of the screen's direction, also for a text of the other one
+    val textDirection = if (rtl) TextDirectionHeuristics.FIRSTSTRONG_RTL else TextDirectionHeuristics.FIRSTSTRONG_LTR
+    val alignment = if (textDirection.isRtl(text, 0, text.length) == rtl) {
+        Layout.Alignment.ALIGN_NORMAL
+    } else {
+        Layout.Alignment.ALIGN_OPPOSITE
+    }
+    val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+        .setIncludePad(false)
+        // As a text view: a line with letters of the phone's font gets the height that they need
+        .setUseLineSpacingFromFallbacks(true)
+        .setTextDirection(textDirection)
+        .setAlignment(alignment)
+        .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
+        .setHyphenationFrequency(
+            if (lines.hyphen) Layout.HYPHENATION_FREQUENCY_NORMAL else Layout.HYPHENATION_FREQUENCY_NONE,
+        )
+    if (lines.maxLines < Int.MAX_VALUE) builder.setMaxLines(lines.maxLines).setEllipsize(TextUtils.TruncateAt.END)
+    val layout = builder.build()
     val room = ((if (halo == 0) 3 else 6) * metrics.density).roundToInt()
-    val bitmap = Bitmap.createBitmap(width + 2 * room, layout.height + 2 * room, Bitmap.Config.ARGB_8888)
+    val drop = (lines.baseline - layout.getLineBaseline(0)).coerceAtLeast(0)
+    val bitmap = Bitmap.createBitmap(width + 2 * room, layout.height + drop + 2 * room, Bitmap.Config.ARGB_8888)
     // So that the image shows one pixel for one pixel
     bitmap.density = metrics.densityDpi
     val canvas = Canvas(bitmap)
-    canvas.translate(room.toFloat(), room.toFloat())
+    canvas.translate(room.toFloat(), (room + drop).toFloat())
     if (gradient != null) {
         // From the top of the letters to their foot
         val height = layout.height.toFloat()
@@ -68,8 +127,14 @@ fun textImage(
         paint.clearShadowLayer()
     }
     layout.draw(canvas)
-    images[key] = bitmap
-    return bitmap
+    // RemoteViews copies an image that can still change into shared memory: for a list's row once for the list
+    // and once more for the widget. A shared image is that copy already, so it is made once, here
+    val shared = bitmap.asShared()
+    // The copy does not keep it
+    shared.density = metrics.densityDpi
+    bitmap.recycle()
+    images[key] = shared
+    return shared
 }
 
 /** What a flap of the date has around its word, and between two flaps, in dp. */

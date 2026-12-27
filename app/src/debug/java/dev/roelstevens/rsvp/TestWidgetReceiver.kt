@@ -17,13 +17,14 @@ import java.time.ZoneId
  *   are saved for every widget;
  * - `place` (left or right) and `length` (0 or 1) are the place of the time and whether its length shows, saved
  *   for every widget like the sliders; any other value fails, as for `events`;
- * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget;
+ * - `wall` (a colour such as #FFFFFF, or none) is drawn behind the widget, also in the widget that an open
+ *   [AppEditActivity] draws;
  * - `events` (mockup, today, none: the message for no events, many: 40 events under 28 headings, colors:
- *   event colours that are hard to see on a card, ranges: events of several days that start later, or long:
+ *   event colours that are hard to see on a card, ranges: events of several days that start later, long:
  *   100 events whose title, location and calendar name go through [cutText] at full length, with letters that
- *   take 3 bytes each in UTF-8, the most per character, to measure the largest update) shows made-up events
- *   instead of the calendar, in five made-up calendars with the labels
- *   Me, Work and Others.
+ *   take 3 bytes each in UTF-8, the most per character, to measure the largest update, or crowd: 100 events
+ *   that all differ, each with a long title and place, to measure the most text images) shows made-up events
+ *   instead of the calendar, in five made-up calendars with the labels Me, Work and Others.
  *   Run `today` between 01:00 and 20:30: later, its 20:30 event is on or over; earlier, the event that is on
  *   began yesterday;
  * - `show` (a label) filters the made-up events. The other settings are each widget's own.
@@ -54,6 +55,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
             "none" -> madeUp.data(emptyList())
             "many" -> madeUp.data(madeUp.many())
             "long" -> madeUp.data(madeUp.long())
+            "crowd" -> madeUp.data(madeUp.crowd())
             "today" -> madeUp.data(madeUp.today())
             "colors" -> madeUp.data(madeUp.colors())
             "ranges" -> madeUp.data(madeUp.ranges())
@@ -101,6 +103,7 @@ class TestWidgetReceiver : BroadcastReceiver() {
                 }
             }
             manager.updateAppWidget(id, drawing.views)
+            CalendarWidgetProvider.onDrawn?.invoke(id, drawing.views)
             val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
             CalendarWidgetProvider.log(id, look, drawing, millis)
         }
@@ -200,6 +203,15 @@ private class MadeUp(private val today: LocalDate, private val now: Long, privat
     /** 40 events under 28 headings: 14 ranges that are on, then 14 days. */
     fun many() = (1L..14L).map { allDay("Project $it", green, -it, it) } +
         (0 until 26).map { allDay("Een afspraak met een lange titel $it", blue, 1L + it % 14) }
+
+    /** 100 events over 14 days, no two with the same title or place, both long. */
+    fun crowd() = (0 until 100).map { index ->
+        allDay(
+            "Afspraak $index: samen de schuur opruimen en daarna pizza eten met de hele buurt",
+            green, index.toLong() % 14,
+            location = "Proeflokaal $index, Voorbeeldstraat ${index + 1}, 1234 AB Nergenshuizen, Nederland",
+        )
+    }
 
     /**
      * 100 events whose title, location and calendar name go through [cutText] at full length, with a letter
