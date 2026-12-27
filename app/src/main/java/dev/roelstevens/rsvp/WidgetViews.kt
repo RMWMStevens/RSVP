@@ -116,7 +116,7 @@ fun drawWidget(
     widget: DrawnWidget,
     today: LocalDate,
     size: WidgetSize,
-    images: MutableMap<Any, Bitmap>,
+    images: LinkedHashMap<Any, Bitmap>,
     ring: Boolean,
 ): WidgetDrawing = WidgetPainter(context, widget, size, images).widget(content, today, ring)
 
@@ -126,7 +126,7 @@ fun drawTodayWidget(
     content: WidgetContent,
     widget: DrawnWidget,
     size: WidgetSize,
-    images: MutableMap<Any, Bitmap>,
+    images: LinkedHashMap<Any, Bitmap>,
 ): WidgetDrawing = WidgetPainter(context, widget, size, images).todayWidget(content)
 
 /**
@@ -136,8 +136,7 @@ fun drawTodayWidget(
  * a size that would pass the limit is dropped, and the next is tried against the sizes kept so far. The
  * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them.
  */
-fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, MutableMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
-    // In the order they are added: the painter drops the last ones when they pass their limit
+fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = LinkedHashMap<Any, Bitmap>()
     val drawn = HashMap<SizeF, WidgetDrawing>()
     val entries = sizes.entries.toList()
@@ -180,7 +179,8 @@ private class WidgetPainter(
     private val context: Context,
     private val widget: DrawnWidget,
     private val size: WidgetSize,
-    private val images: MutableMap<Any, Bitmap>,
+    /** In the order they are added: the last ones are dropped when they pass their limit. */
+    private val images: LinkedHashMap<Any, Bitmap>,
 ) {
     private val settings = widget.settings
     private val look = settings.look
@@ -238,8 +238,8 @@ private class WidgetPainter(
     private fun messageSide(): Int = if (size.narrow) 8 else 18
 
     /**
-     * Sets a message's padding, [less] dp of it, small in a narrow widget: a long message at large text needs
-     * the room there. The wide values are those of `widget_message.xml`.
+     * Sets a message's padding, small in a narrow widget: a long message at large text needs the room there.
+     * [less] dp comes off the start, top and end. The wide values are those of `widget_message.xml`.
      */
     private fun padMessage(views: RemoteViews, id: Int, less: Int = 0) {
         val side = px(messageSide() - less)
@@ -830,7 +830,6 @@ private class WidgetPainter(
         val before = images.size
         val drawn = draw()
         if (budget.take(images.values.sumOf { it.allocationByteCount.toLong() })) return drawn
-        // The images stay in the order they were added, so the new ones are at the end
         images.keys.drop(before).forEach(images::remove)
         return null
     }

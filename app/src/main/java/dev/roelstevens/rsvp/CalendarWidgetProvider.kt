@@ -249,7 +249,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             finish: (RemoteViews) -> Unit = {},
         ): WidgetDrawing {
             val todayWidget = id in ids(context, manager, TodayWidgetProvider::class.java)
-            fun draw(size: WidgetSize, images: MutableMap<Any, Bitmap>): WidgetDrawing {
+            fun draw(size: WidgetSize, images: LinkedHashMap<Any, Bitmap>): WidgetDrawing {
                 val drawing = if (todayWidget) {
                     drawTodayWidget(context, content, widget, size, images)
                 } else {
@@ -268,7 +268,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             return if (needDrawingEach(sizes.values, todayWidget, textScale, widget.settings.time)) {
                 drawEach(sizes, ::draw)
             } else {
-                draw(uprightSize(options, textScale), HashMap())
+                draw(uprightSize(options, textScale), LinkedHashMap())
             }
         }
 
