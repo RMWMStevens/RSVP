@@ -167,6 +167,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
         // The widgets that a queued drawing still has to draw
         private val waiting = mutableSetOf<Int>()
 
+        /** Told each drawing of a widget, on the drawing thread: [AppEditActivity] shows it too. */
+        @Volatile
+        var onDrawn: ((id: Int, views: RemoteViews) -> Unit)? = null
+
         /**
          * Draws [ids] on the drawing thread. Calls that come while that drawing waits join it, so that a
          * moving slider never queues up old values.
@@ -333,6 +337,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                     val (widget, loaded) = widgets.getValue(id)
                     val drawing = drawing(context, manager, id, loaded.content, widget, today, ring)
                     manager.updateAppWidget(id, drawing.views)
+                    onDrawn?.invoke(id, drawing.views)
                     if (BuildConfig.DEBUG) {
                         val millis = loadMillis + SystemClock.elapsedRealtime() - drawStarted
                         log(id, widget.settings.look, drawing, millis)

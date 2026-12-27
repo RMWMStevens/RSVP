@@ -315,4 +315,21 @@ class WidgetSizeTest {
     fun keptSizes_firstSize_staysEvenOverTheLimit() {
         assertEquals(listOf(0), keptSizes(2) { MAX_UPDATE_BYTES + 1 })
     }
+
+    @Test
+    fun imageBudget_afterTheFirstThatDoesNotFit_takesNoMore() {
+        // Two thirds of Android's 6 x width x height
+        val budget = ImageBudget(imageCap(1000, 2000))
+
+        assertTrue(budget.take(8_000_000))
+        assertFalse(budget.take(8_000_001))
+        assertFalse(budget.take(1))
+        assertTrue(budget.full)
+    }
+
+    @Test
+    fun widgetNumbers_countByWidgetId_fromOne() {
+        assertEquals(mapOf(7 to 1, 40 to 2), widgetNumbers(listOf(40, 7)))
+        assertEquals(mapOf(12 to 1), widgetNumbers(listOf(12)))
+    }
 }

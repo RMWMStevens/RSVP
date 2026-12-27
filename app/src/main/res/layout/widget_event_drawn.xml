@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An event row of a style whose texts are images, which draw their own shadow. A layout of its own, so
+     that rows of the other styles get nothing to set for the images -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:theme="@style/WidgetPlain">
+
+    <include layout="@layout/widget_event_body" />
+</FrameLayout>

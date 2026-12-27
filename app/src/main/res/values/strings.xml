@@ -67,7 +67,6 @@
     <string name="step_widget_done">Widget added</string>
     <string name="step_calendars_done">Calendars picked</string>
     <string name="step_calendars_body">A widget shows only the calendars you tick.</string>
-    <string name="step_calendars_done_body">To change a widget: press and hold it, then tap the pencil or gear.</string>
     <string name="pick_calendars_button">Pick calendars</string>
     <string name="ticked" translatable="false">✓</string>
     <string name="step_number" translatable="false">%1$d</string>
@@ -109,7 +108,14 @@
     <!-- The Edit screen of a widget -->
     <string name="events_widget">Coming events</string>
     <string name="today_widget">Today</string>
-    <string name="numbered_widget">%1$s %2$d</string>
+    <string name="numbered_widget">Widget #%1$d</string>
+    <!-- On the app screen: each widget with its name, kind and style, and the button that edits it -->
+    <string name="your_widgets">Your widgets</string>
+    <string name="widget_kind_style">%1$s, %2$s style</string>
+    <string name="edit">Edit</string>
+    <!-- What TalkBack reads on a widget's Edit button -->
+    <string name="edit_widget">Edit %1$s</string>
+    <string name="setup">Setup</string>
     <string name="move_top">Move the panel to the top</string>
     <string name="move_bottom">Move the panel to the bottom</string>
     <string name="panel_taller">Make the panel taller</string>
@@ -140,7 +146,7 @@
     <string name="labels">Labels</string>
     <string name="labels_own">Only for this widget</string>
     <string name="labels_own_hint">Changes stay here</string>
-    <string name="labels_same">Same as the widget “%1$s”</string>
+    <string name="labels_same">Same as widget #%1$d</string>
     <string name="labels_same_hint">%1$s. A change shows in both</string>
     <string name="labels_empty_hint">A change shows in both</string>
     <string name="labels_of">Labels for %1$s</string>
@@ -159,7 +165,7 @@
     <string name="shows_only_all">%1$s shows only under %2$s.</string>
     <string name="label_join">%1$s and %2$s</string>
     <string name="labels_now_own">Labels are only for this widget.</string>
-    <string name="labels_now_same">Labels are the same as in “%1$s”.</string>
+    <string name="labels_now_same">Labels are the same as in widget #%1$d.</string>
     <plurals name="calendar_on">
         <item quantity="one">%1$s on: %2$d event in the list.</item>
         <item quantity="other">%1$s on: %2$d events in the list.</item>

@@ -70,7 +70,32 @@ enum class WidgetStyle(
     val headerLineImage: Int = R.drawable.header_line,
     /** For a style with every text on a plate of its own: then the values above are not used. */
     val plates: Plates? = null,
+    /**
+     * Every text is an image in Chakra Petch, also an event's, the label button and a message: a home screen
+     * does not load an app's own font.
+     */
+    val ownFont: Boolean = false,
 ) {
+    /** Synth in the logo's colours: the line, the date's glow, the day lines and the "Now" label orange. */
+    RSVP(
+        drawnText = true,
+        glow = true,
+        pill = Pill.GLOWING,
+        headerLine = true,
+        headingLine = 0x73FFA24A,
+        todayWhite = 24,
+        todayMargin = 53,
+        cardOther = 3,
+        nowFill = 0xFFFFA24A.toInt(),
+        // Darker than the logo's navy: navy gives 4.12:1 on today's card at 65% on a white wallpaper,
+        // this 4.53:1 (calculated)
+        backgroundColor = 0xFF081024.toInt(),
+        nowText = 0xFF0D1C3D.toInt(),
+        halo = LOGO_HALO,
+        haloWeak = LOGO_HALO_WEAK,
+        headerLineImage = R.drawable.header_line_logo,
+        ownFont = true,
+    ),
     SYNTH(
         drawnText = true,
         glow = true,
@@ -98,26 +123,20 @@ enum class WidgetStyle(
     BOARD(BOARD_PLATES),
     MATERIAL(MATERIAL_PLATES),
     METRO(METRO_PLATES),
-    /** Synth in the logo's colours: the line, the date's glow, the day lines and the "Now" label orange. */
-    RSVP(
-        drawnText = true,
-        glow = true,
-        pill = Pill.GLOWING,
-        headerLine = true,
-        headingLine = 0x73FFA24A,
-        todayWhite = 24,
-        todayMargin = 53,
-        cardOther = 3,
-        nowFill = 0xFFFFA24A.toInt(),
-        // Darker than the logo's navy: navy gives 4.12:1 on today's card at 65% on a white wallpaper,
-        // this 4.53:1 (calculated)
-        backgroundColor = 0xFF081024.toInt(),
-        nowText = 0xFF0D1C3D.toInt(),
-        halo = LOGO_HALO,
-        haloWeak = LOGO_HALO_WEAK,
-        headerLineImage = R.drawable.header_line_logo,
-    ),
     ;
+
+    /** The style's name, in the settings and on the app screen. */
+    val title: Int
+        get() = when (this) {
+            RSVP -> R.string.style_rsvp
+            SYNTH -> R.string.style_synth
+            CLASSIC -> R.string.style_classic
+            SUNSET -> R.string.style_sunset
+            TICKET -> R.string.style_ticket
+            BOARD -> R.string.style_board
+            MATERIAL -> R.string.style_material
+            METRO -> R.string.style_metro
+        }
 
     constructor(plates: Plates) : this(
         drawnText = false,

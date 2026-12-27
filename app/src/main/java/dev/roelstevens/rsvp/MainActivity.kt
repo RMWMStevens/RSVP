@@ -25,11 +25,11 @@ private const val REQUEST_ON_OPEN = 1
 private const val REQUEST_APP_INFO = 3
 
 /**
- * The app screen: name, version, the sentence that RSVP sends nothing from your phone, and the setup as
- * a list of four steps, each with its own state, whatever the others are: allow calendar access, keep
- * it (Android can take it away when the app is not used for months), add a widget, and pick its calendars.
- * At the bottom, the credits: a card for Roel with his website and GitHub, then a card for Francisco
- * Franco, whose calendar widget RSVP is based on, with links to his apps.
+ * The app screen: name, version, the placed widgets with a button to edit each, and the setup as a list of
+ * four steps, each with its own state, whatever the others are: allow calendar access, keep it (Android
+ * can take it away when the app is not used for months), add a widget, and pick its calendars. Then the
+ * credits: a card for Roel with his website and GitHub, then a card for Francisco Franco, whose calendar
+ * widget RSVP is based on, with links to his apps. Last, that RSVP sends nothing from your phone.
  * What a widget shows is set in its own [EditActivity].
  */
 class MainActivity : Activity() {
@@ -138,13 +138,13 @@ class MainActivity : Activity() {
             R.id.step_widget_row,
         )
         showCalendarsStep()
+        showWidgets()
     }
 
     /**
      * Step 4: pick the calendars. Done when every placed widget has a ticked calendar that still exists on
      * the phone. The button opens the settings of the first widget without one, and is hidden without a
-     * widget. The body tells what a widget shows while the step is to do, and how to change a widget once
-     * it is done.
+     * widget. The body, what a widget shows, is there while the step is to do.
      */
     private fun showCalendarsStep() {
         val placed = CalendarWidgetProvider.placed(this, widgets)
@@ -158,19 +158,11 @@ class MainActivity : Activity() {
             done, 4,
             R.string.pick_calendars, R.string.step_calendars_done,
             R.id.step_calendars_marker, R.id.step_calendars_title,
-            R.id.step_calendars_row,
-        )
-        findViewById<TextView>(R.id.step_calendars_body).setText(
-            if (done) R.string.step_calendars_done_body else R.string.step_calendars_body,
+            R.id.step_calendars_row, R.id.step_calendars_body,
         )
         val button = findViewById<View>(R.id.pick_calendars)
         button.visibility = if (first == null) View.GONE else View.VISIBLE
-        button.setOnClickListener {
-            val id = first ?: return@setOnClickListener
-            startActivity(
-                Intent(this, EditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
-            )
-        }
+        button.setOnClickListener { editWidget(first ?: return@setOnClickListener) }
     }
 
     /**
@@ -223,12 +215,7 @@ class MainActivity : Activity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
             setShadowLayer(px(12f).toFloat(), 0f, 0f, 0x99FF7A40.toInt())
         }
-        findViewById<TextView>(R.id.app_note).gravity = Gravity.START
         findViewById<View>(R.id.app_rule).visibility = View.VISIBLE
-        // The rule's own margins give the room round the line, so the first step needs none
-        findViewById<View>(R.id.step_access_row).let {
-            (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0
-        }
         for (id in listOf(R.id.step_keep_row, R.id.step_widget_row, R.id.step_calendars_row)) {
             findViewById<View>(id).let {
                 (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
@@ -240,12 +227,48 @@ class MainActivity : Activity() {
             R.id.add_today_widget,
             R.id.my_website, R.id.my_github, R.id.original_widget, R.id.super_agenda,
         )) {
-            findViewById<Button>(id).apply {
-                setBackgroundResource(R.drawable.button_app_quiet)
-                setTextColor(getColor(R.color.logo_orange))
-            }
+            quiet(findViewById(id))
         }
     }
+
+    private fun quiet(button: Button) {
+        button.setBackgroundResource(R.drawable.button_app_quiet)
+        button.setTextColor(getColor(R.color.logo_orange))
+    }
+
+    /** Lists the placed widgets, each with its Edit button, under "Your widgets" when there is one. */
+    private fun showWidgets() {
+        val placed = CalendarWidgetProvider.placed(this, widgets)
+        val today = widgets.getAppWidgetIds(ComponentName(this, TodayWidgetProvider::class.java)).toSet()
+        val cards = findViewById<LinearLayout>(R.id.widget_cards)
+        cards.removeAllViews()
+        for ((id, number) in widgetNumbers(placed.toList())) {
+            val card = layoutInflater.inflate(R.layout.app_widget_card, cards, false) as FlowLayout
+            card.gap = dp(12)
+            card.lastAtEnd = true
+            val name = getString(R.string.numbered_widget, number)
+            val kind = getString(if (id in today) R.string.today_widget else R.string.events_widget)
+            val style = getString(store.settings(id).look.style.title)
+            card.findViewById<TextView>(R.id.card_name).text = name
+            card.findViewById<TextView>(R.id.card_kind).text = getString(R.string.widget_kind_style, kind, style)
+            card.findViewById<Button>(R.id.card_edit).apply {
+                quiet(this)
+                contentDescription = getString(R.string.edit_widget, name)
+                setOnClickListener { editWidget(id) }
+            }
+            cards.addView(card)
+        }
+        val any = placed.isNotEmpty()
+        findViewById<View>(R.id.widgets_heading).visibility = if (any) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.setup_heading).visibility = if (any) View.VISIBLE else View.GONE
+        // Under the line, whose own margins give the room, the first step needs none; under a heading it does
+        findViewById<View>(R.id.step_access_row).let {
+            it.layoutParams = (it.layoutParams as LinearLayout.LayoutParams).apply { topMargin = if (any) dp(10) else 0 }
+        }
+    }
+
+    private fun editWidget(id: Int) =
+        startActivity(Intent(this, AppEditActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         access.answered(requestCode, grantResults)

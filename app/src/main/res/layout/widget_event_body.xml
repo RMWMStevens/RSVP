@@ -8,7 +8,10 @@
      focusable view, so the gap is a view below the root, which gets a click listener of its own.
      With the time on the left it stands above the title; on the right it stands at the end of the title's
      first line, in `first_line`. The app shows one of the two and sets both, as rows are reused -->
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- The text images take importantForAccessibility from the style DrawnText, which lint does not see -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ContentDescription">
 
     <FrameLayout
         android:id="@+id/row"
@@ -55,6 +58,7 @@
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="5dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
             android:focusable="true"
             android:foreground="@drawable/tap_ripple"
             android:minHeight="56dp"
@@ -81,7 +85,14 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:clipChildren="false"
                 android:orientation="vertical">
+
+                <!-- Each text has an image beside it for a style with `ownFont`, with margins that take away
+                     the 3 dp of room around its text. The app shows one of the two -->
+                <ImageView
+                    android:id="@+id/time_image"
+                    style="@style/DrawnText" />
 
                 <TextView
                     android:id="@+id/time"
@@ -96,7 +107,22 @@
                     android:id="@+id/first_line"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
                     android:orientation="horizontal">
+
+                    <!-- Takes the line like the title, so that the time stays at its end -->
+                    <FrameLayout
+                        android:id="@+id/title_box"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:clipChildren="false"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/title_image"
+                            style="@style/DrawnText" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/title"
@@ -120,7 +146,17 @@
                         android:shadowRadius="8"
                         android:textSize="13sp"
                         android:visibility="gone" />
+
+                    <!-- 6 dp after the title, less the 3 dp of room of each image -->
+                    <ImageView
+                        android:id="@+id/time_right_image"
+                        style="@style/DrawnText"
+                        android:layout_marginStart="3dp" />
                 </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/location_image"
+                    style="@style/DrawnText" />
 
                 <TextView
                     android:id="@+id/location"

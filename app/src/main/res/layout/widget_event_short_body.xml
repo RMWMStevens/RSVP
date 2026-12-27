@@ -5,7 +5,10 @@
      stays 44 dp or more.
      With the time on the left it stands before the title; on the right it stands after it, at the end of the
      line. The app shows one of the two and sets both, as rows are reused -->
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- The text images take importantForAccessibility from the style DrawnText, which lint does not see -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ContentDescription">
 
     <FrameLayout
         android:id="@+id/row"
@@ -51,6 +54,7 @@
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="5dp"
             android:baselineAligned="false"
+            android:clipChildren="false"
             android:duplicateParentState="true"
             android:foreground="@drawable/tap_ripple"
             android:gravity="center_vertical"
@@ -72,6 +76,12 @@
 
             <!-- The app gives it a minimum width that grows with the text, so that titles line up, except after a
                  time left. And a maximum, so that a long time takes more lines and leaves the title its room -->
+            <!-- Each text has an image beside it, as in widget_event_body.xml -->
+            <ImageView
+                android:id="@+id/time_image"
+                style="@style/DrawnText"
+                android:layout_marginStart="3dp" />
+
             <TextView
                 android:id="@+id/time"
                 android:layout_width="wrap_content"
@@ -81,6 +91,20 @@
                 android:shadowDy="3"
                 android:shadowRadius="8"
                 android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/title_box"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/title_image"
+                    style="@style/DrawnText" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/title"
@@ -106,6 +130,11 @@
                 android:shadowRadius="8"
                 android:textSize="13sp"
                 android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/time_right_image"
+                style="@style/DrawnText"
+                android:layout_marginStart="3dp" />
         </LinearLayout>
     </FrameLayout>
 </merge>

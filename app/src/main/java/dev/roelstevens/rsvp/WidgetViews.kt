@@ -38,6 +38,9 @@ const val DATE_SPACING = 0.01f
 /** The label button's text. */
 private const val LABEL_SIZE = 13f
 
+/** A message's text as an image: the largest size of `widget_message.xml`. */
+private const val MESSAGE_SP = 16f
+
 /** An event's texts in sp at 100%, as the row layouts have them. */
 const val TITLE_SP = 16f
 const val DETAIL_SP = 13f
@@ -196,6 +199,9 @@ private class WidgetPainter(
     private val times = DateFormat.getTimeFormat(context)
     private var events = 0
 
+    /** What the images of a style with its own font may take; the screen's size sets Android's limit. */
+    private val budget = context.resources.displayMetrics.let { ImageBudget(imageCap(it.widthPixels, it.heightPixels)) }
+
     fun widget(content: WidgetContent, today: LocalDate, ring: Boolean): WidgetDrawing {
         val views = frame(size.header)
         if (size.header) header(views, today, ring)
@@ -274,14 +280,28 @@ private class WidgetPainter(
     private fun message(views: RemoteViews, text: CharSequence, opens: PendingIntent) {
         views.show(R.id.list, false)
         views.show(R.id.list_right, false)
-        views.show(R.id.message, true)
-        if (plated == null) {
+        // Set in every style: a widget can be drawn over one of another style
+        views.show(R.id.message, !style.ownFont)
+        views.show(R.id.message_drawn, style.ownFont)
+        if (style.ownFont) {
+            drawnMessage(views, text)
+        } else if (plated == null) {
             padMessage(views)
             views.setTextViewText(R.id.message, text)
         } else {
             plated.message(views, text)
         }
-        views.setOnClickPendingIntent(R.id.message, opens)
+        views.setOnClickPendingIntent(if (style.ownFont) R.id.message_drawn else R.id.message, opens)
+    }
+
+    /** Puts the message in as an image, with the text view's padding less the room that the image has. */
+    private fun drawnMessage(views: RemoteViews, text: CharSequence) {
+        val side = if (size.narrow) 8 else 18
+        val top = if (size.narrow) 4 else 14
+        views.setViewPadding(R.id.message_drawn, px(side - 3), px(top - 3), px(side - 3), 0)
+        val width = px(size.widthDp - 2 * side)
+        views.setImageViewBitmap(R.id.message_image, textImage(context, images, text, MESSAGE_SP, 0f, TEXT, width, shadow))
+        views.setContentDescription(R.id.message_drawn, text)
     }
 
     private fun header(views: RemoteViews, today: LocalDate, ring: Boolean) {
@@ -339,17 +359,24 @@ private class WidgetPainter(
         val all = filter.names.all ?: context.getString(R.string.all)
         val shown = filter.shown ?: all
         val next = filter.next ?: all
+        views.show(R.id.label_text, !style.ownFont)
+        views.show(R.id.label_image, style.ownFont)
         views.setTextViewText(R.id.label_text, shown)
         plated?.labelButton(views)
         views.setContentDescription(R.id.label, context.getString(R.string.label_button, shown, next))
         views.setOnClickPendingIntent(R.id.label, CalendarWidgetProvider.labelIntent(context, widget.id, filter.next))
         // As `widget_body.xml` draws it: 9 dp at each side of the text in a pill of 36 dp or more, 2 dp of the
         // button at each side of the pill, and 48 dp or more in all
-        fun width(unit: Int) = maxOf(48, maxOf(36, context.textWidthDp(shown, LABEL_SIZE, 0f, Typeface.DEFAULT, unit) + 18) + 4)
+        val typeface = if (style.ownFont) context.resources.getFont(R.font.chakra_petch) else Typeface.DEFAULT
+        fun width(unit: Int) = maxOf(48, maxOf(36, context.textWidthDp(shown, LABEL_SIZE, 0f, typeface, unit) + 18) + 4)
         // At large text a long label can leave the date no room: then the label keeps its size at normal text
         val grows = roomForDate(width(TypedValue.COMPLEX_UNIT_SP)) >= MIN_DATE_ROOM_DP
         val unit = if (grows) TypedValue.COMPLEX_UNIT_SP else TypedValue.COMPLEX_UNIT_DIP
         views.setTextViewTextSize(R.id.label_text, unit, LABEL_SIZE)
+        if (style.ownFont) {
+            val image = textImage(context, images, shown, LABEL_SIZE, 0f, TEXT_SOFT, px(size.widthDp), shadow, unit = unit)
+            views.setImageViewBitmap(R.id.label_image, image)
+        }
         return width(unit)
     }
 
@@ -471,6 +498,7 @@ private class WidgetPainter(
     private fun fill(views: RemoteViews, list: Int, items: RemoteViews.RemoteCollectionItems.Builder) {
         views.show(list, true)
         views.show(R.id.message, false)
+        views.show(R.id.message_drawn, false)
         // No heading or event gets this ID
         items.addItem(Long.MIN_VALUE, layout(R.layout.widget_end).apply { setOnClickFillInIntent(R.id.row, Intent()) })
         views.setRemoteAdapter(list, items.build())
@@ -522,13 +550,21 @@ private class WidgetPainter(
     /** Returns a heading of a style without plates. */
     private fun plainHeading(shown: String, widthDp: Int): RemoteViews {
         val views = layout(if (shadow) R.layout.widget_heading else R.layout.widget_heading_plain)
-        views.show(R.id.heading_text, !style.drawnText)
-        views.show(R.id.heading_image, style.drawnText)
+        // 18 dp from both edges of the list. In a style with its own font, a heading over the images' limit
+        // takes the phone's font like the rows after it
+        val image = if (style.drawnText) {
+            val draw = { into: MutableMap<Any, Bitmap> ->
+                textImage(context, into, shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, px(widthDp - 36), shadow)
+            }
+            if (style.ownFont) capped(draw) else draw(images)
+        } else {
+            null
+        }
+        views.show(R.id.heading_text, image == null)
+        views.show(R.id.heading_image, image != null)
         views.show(R.id.heading_line, style.headingLine != 0)
         views.setInt(R.id.heading_line, "setBackgroundColor", style.headingLine)
-        if (style.drawnText) {
-            // 18 dp from both edges of the list
-            val image = image(shown.uppercase(locale), 12f, 0.12f, HEADING_TEXT, widthDp - 36)
+        if (image != null) {
             views.setImageViewBitmap(R.id.heading_image, image)
         } else {
             views.setTextViewText(R.id.heading_text, shown)
@@ -607,7 +643,7 @@ private class WidgetPainter(
             )
             row.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
             row
-        } ?: plainRow(title, shown, location, color, today, item.onNow, oneLine, timeAtRight)
+        } ?: plainRow(title, shown, location, color, today, item.onNow, oneLine, timeAtRight, widthDp)
         // A maximum width, so that a long time ("All day, until …") wraps and leaves the title its room
         if (oneLine) {
             views.setInt(R.id.time, "setMaxWidth", px(size.widthDp * 2 / 5))
@@ -646,10 +682,27 @@ private class WidgetPainter(
         onNow: Boolean,
         oneLine: Boolean,
         timeAtRight: Boolean,
+        widthDp: Int,
     ): RemoteViews {
         val narrow = size.narrow
+        val shownTime: CharSequence = when {
+            shown.label == null -> shown.time.orEmpty()
+            shown.time == null -> filledLabel(shown.label)
+            else -> withLabel(shown.time, shown.label)
+        }
+        // Null in a style with the phone's fonts, and for a row whose images no longer fit the update
+        val pictures = if (style.ownFont) {
+            capped { rowImages(it, title, shownTime, location, detailColor(today), oneLine, timeAtRight, widthDp) }
+        } else {
+            null
+        }
         val views = layout(
             when {
+                pictures != null -> when {
+                    oneLine -> R.layout.widget_event_short_drawn
+                    narrow -> R.layout.widget_event_narrow_drawn
+                    else -> R.layout.widget_event_drawn
+                }
                 oneLine -> if (shadow) R.layout.widget_event_short else R.layout.widget_event_short_plain
                 narrow -> if (shadow) R.layout.widget_event_narrow else R.layout.widget_event_narrow_plain
                 else -> if (shadow) R.layout.widget_event else R.layout.widget_event_plain
@@ -674,10 +727,9 @@ private class WidgetPainter(
         val pill = if (style.pill == Pill.GLOWING) R.drawable.pill_glow else R.drawable.pill_plain
         views.setImageViewResource(R.id.pill, pill)
         views.setInt(R.id.pill, "setColorFilter", color)
-        val shownTime: CharSequence = when {
-            shown.label == null -> shown.time.orEmpty()
-            shown.time == null -> filledLabel(shown.label)
-            else -> withLabel(shown.time, shown.label)
+        if (pictures != null) {
+            showImages(views, pictures, timeAtRight)
+            return views
         }
         // With Choose and everything off, a row is its title and location. With the time on the right, the
         // time or the label stands at the end of the title's first line, in `time_right`; a row is drawn over
@@ -695,6 +747,89 @@ private class WidgetPainter(
         views.setTextColor(R.id.location, detailColor(today))
         views.setInt(R.id.location, "setMaxLines", locationLines(textScale, narrow))
         return views
+    }
+
+    /** The texts of an event's row as images. */
+    private class RowImages(val time: Bitmap?, val title: Bitmap, val location: Bitmap?)
+
+    /**
+     * Draws an event's texts into [into] for a list [widthDp] wide, each at the width that its text view would
+     * have in the row's layout. [time] stands where [timeAtRight] says.
+     */
+    private fun rowImages(
+        into: MutableMap<Any, Bitmap>,
+        title: String,
+        time: CharSequence,
+        location: String?,
+        detail: Int,
+        oneLine: Boolean,
+        timeAtRight: Boolean,
+        widthDp: Int,
+    ): RowImages {
+        val narrow = size.narrow
+        val scale = look.eventText / 100f
+        // The card: the list's padding, the card's margins and padding and the pill are beside it. 2 dp spare,
+        // for what Android rounds
+        var width = px(widthDp) - px(2 * 2) - px(2 * 10) -
+            context.px(if (narrow) 2f else CARD_START) -
+            context.px(if (oneLine) SHORT_END else if (narrow) 8f else CARD_END) - px(16) - px(2)
+        if (!oneLine) width -= px(if (narrow) 2 else 6)
+        // The room that an image has at each side of its text, as textImage rounds it
+        val room = context.px(3f)
+        fun draw(text: CharSequence, sizeSp: Float, color: Int, maxWidth: Int, lines: TextLines = TextLines()) =
+            textImage(context, into, text, sizeSp * scale, 0f, color, maxWidth, shadow, lines = lines)
+
+        val titleWidth: Int
+        val timeImage: Bitmap?
+        if (oneLine) {
+            val most = px(size.widthDp * 2 / 5)
+            val least = if (settings.time.right) 0 else context.px(TIME_WIDTH_SP * textScale)
+            timeImage = time.takeIf { it.isNotEmpty() }?.let {
+                draw(it, DETAIL_SP, detail, most, TextLines(minWidth = if (timeAtRight) 0 else least.coerceAtMost(most)))
+            }
+            // 8 dp before the title, and 6 dp between it and the time
+            titleWidth = width - px(8) - (timeImage?.let { px(6) + it.width - 2 * room } ?: 0)
+        } else if (timeAtRight) {
+            // On the title's baseline, as the two text views would be
+            val onTitle = TextLines(baseline = chakraBaseline(context, TITLE_SP * scale))
+            timeImage = time.takeIf { it.isNotEmpty() }?.let { draw(it, DETAIL_SP, detail, width, onTitle) }
+            titleWidth = width - (timeImage?.let { px(6) + it.width - 2 * room } ?: 0)
+        } else {
+            timeImage = time.takeIf { it.isNotEmpty() }?.let { draw(it, DETAIL_SP, detail, width) }
+            titleWidth = width
+        }
+        val titleLines = if (oneLine) TextLines(maxLines = 1) else TextLines(hyphen = narrow)
+        val titleImage = draw(title, TITLE_SP, TEXT, titleWidth, titleLines)
+        val locationImage = location?.let {
+            draw(it, DETAIL_SP, detail, width, TextLines(maxLines = locationLines(textScale, narrow)))
+        }
+        return RowImages(timeImage, titleImage, locationImage)
+    }
+
+    /** Shows [pictures] in a row of a `_drawn` layout. A row is drawn over an earlier one, so each view is set. */
+    private fun showImages(views: RemoteViews, pictures: RowImages, timeAtRight: Boolean) {
+        listOf(R.id.time, R.id.time_right, R.id.title, R.id.location).forEach { views.show(it, false) }
+        views.show(R.id.time_image, !timeAtRight && pictures.time != null)
+        views.show(R.id.time_right_image, timeAtRight && pictures.time != null)
+        pictures.time?.let { views.setImageViewBitmap(if (timeAtRight) R.id.time_right_image else R.id.time_image, it) }
+        views.show(R.id.title_box, true)
+        views.show(R.id.title_image, true)
+        views.setImageViewBitmap(R.id.title_image, pictures.title)
+        views.show(R.id.location_image, pictures.location != null)
+        pictures.location?.let { views.setImageViewBitmap(R.id.location_image, it) }
+    }
+
+    /**
+     * Returns what [draw] draws when the update's images then keep within their limit, else null. [draw] puts
+     * its images in the map it gets, which holds the update's images so far.
+     */
+    private fun <T> capped(draw: (MutableMap<Any, Bitmap>) -> T): T? {
+        if (budget.full) return null
+        val after = HashMap(images)
+        val drawn = draw(after)
+        if (!budget.take(after.values.sumOf { it.allocationByteCount.toLong() })) return null
+        images.putAll(after)
+        return drawn
     }
 
     /**

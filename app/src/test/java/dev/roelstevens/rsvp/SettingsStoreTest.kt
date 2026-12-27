@@ -13,6 +13,10 @@ class SettingsStoreTest {
     private fun change(widget: Int, change: WidgetSettings.() -> WidgetSettings) =
         store.save(widget, store.settings(widget).change())
 
+    /** Saves widget 1 as v0.1.6 left a new one: in label set 1, with no name for "me". */
+    private fun savedBefore() =
+        preferences.edit().putInt("widget.1.labelSet", 1).putInt("nextLabelSet", 2).apply()
+
     @Test
     fun settings_fromBeforeWidgetsHadTheirOwn_keepsCalendarsAndLook() {
         preferences.edit()
@@ -210,7 +214,40 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun names_aNewWidget_haveNoMeNextToAWidgetThatKeepsIt() {
+        savedBefore()
+
+        assertNull(store.names(2).me)
+        assertEquals("Me", store.names(1).me)
+    }
+
+    @Test
+    fun setCalendarLabels_aNewLabel_ticksTheCalendarInThatWidgetOnly() {
+        store.settings(2)
+
+        store.setCalendarLabels(1, setOf(9, 90), emptySet(), setOf("Work"))
+
+        assertEquals(setOf(9L, 90L), store.settings(1).calendars)
+        assertEquals(setOf("Work"), store.labels(1)[9])
+        assertEquals(emptySet<Long>(), store.settings(2).calendars)
+    }
+
+    @Test
+    fun setCalendarLabels_aLabelTakenOffRenamedOrShared_leavesTheTicks() {
+        store.setCalendarLabels(1, setOf(9), emptySet(), setOf("Work", "Club"))
+        change(1) { copy(calendars = emptySet()) }
+
+        store.setCalendarLabels(1, setOf(9), setOf("Work", "Club"), setOf("Work"))
+        store.changeLabel(1, "Work", "Job")
+        store.shareLabels(2, 1)
+
+        assertEquals(emptySet<Long>(), store.settings(1).calendars)
+        assertEquals(emptySet<Long>(), store.settings(2).calendars)
+    }
+
+    @Test
     fun changeLabel_me_followsAsTheDefaultOrEndsIt() {
+        savedBefore()
         store.setShow(1, "Me")
 
         store.changeLabel(1, "Me", "ME")
@@ -238,6 +275,7 @@ class SettingsStoreTest {
 
     @Test
     fun ownLabels_takesTheNamesAlongAndRemoveDropsThem() {
+        savedBefore()
         store.setAllName(1, "Every")
         store.changeLabel(1, "Me", "Mine")
         store.shareLabels(2, 1)
@@ -272,7 +310,7 @@ class SettingsStoreTest {
 
     @Test
     fun settings_eachStyle_comesBackByItsSavedName() {
-        val saved = listOf("SYNTH", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO", "RSVP")
+        val saved = listOf("RSVP", "SYNTH", "CLASSIC", "SUNSET", "TICKET", "BOARD", "MATERIAL", "METRO")
 
         // A widget takes over the style saved before it had its own, so each name gets a widget of its own
         val found = saved.mapIndexed { widget, name ->

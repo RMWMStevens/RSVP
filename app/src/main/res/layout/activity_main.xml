@@ -61,17 +61,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- The privacy promise, directly under the version. Primary text colour, as the step bodies -->
-        <TextView
-            android:id="@+id/app_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/sends_nothing_from_phone"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary" />
-
         <!-- The line under the header. 17 dp high with its glow; styleScreen shows it -->
         <ImageView
             android:id="@+id/app_rule"
@@ -86,11 +75,38 @@
             android:src="@drawable/header_line_logo"
             android:visibility="gone" />
 
+        <!-- The placed widgets, a card each (app_widget_card.xml). This heading and the one of the steps
+             only show when there is a widget -->
+        <TextView
+            android:id="@+id/widgets_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/your_widgets"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="?android:attr/textColorPrimary"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/widget_cards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/setup_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:accessibilityHeading="true"
+            android:text="@string/setup"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="?android:attr/textColorPrimary"
+            android:visibility="gone" />
+
         <!-- The setup as four steps. Each row: a marker column, then the title. Step 1 has a button,
-             steps 2 and 4 a body and a button. Step 1's button and step 2's body, button and (i) show
-             only while the step is to do; step 4's body stays and tells how to change a widget once the
-             step is done. Step 3 keeps its buttons, for a second widget. The bodies keep the primary
-             text colour -->
+             steps 2 and 4 a body and a button, which show only while the step is to do, as step 2's (i).
+             Step 3 keeps its buttons, for a second widget. The bodies keep the primary text colour -->
         <LinearLayout
             android:id="@+id/step_access_row"
             android:layout_width="match_parent"
@@ -414,5 +430,15 @@
                     android:text="@string/super_agenda" />
             </dev.roelstevens.rsvp.FlowLayout>
         </LinearLayout>
+
+        <!-- The privacy promise, last on the screen, in the soft colour -->
+        <TextView
+            android:id="@+id/app_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/sends_nothing_from_phone"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="?android:attr/textColorSecondary" />
     </LinearLayout>
 </ScrollView>

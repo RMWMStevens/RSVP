@@ -60,14 +60,15 @@ private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.s
 
 /**
  * The Edit screen of one widget: a panel over the home screen, so that the widget itself shows what each
- * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu; the
- * widget's "Tap to pick your calendars" and the app screen's step 4 open it too.
+ * change does. Every change is saved and drawn at once. The home screen opens it from the widget's menu and
+ * from the widget's "Tap to pick your calendars". The app screen opens [AppEditActivity].
  */
-class EditActivity : Activity() {
+open class EditActivity : Activity() {
 
-    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    protected var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        private set
     private val store by lazy { SettingsStore(preferences(this)) }
-    private val widgets by lazy { getSystemService(AppWidgetManager::class.java) }
+    protected val widgets: AppWidgetManager by lazy { getSystemService(AppWidgetManager::class.java) }
     private val access = AccessRequest(this)
     private val zone = ZoneId.systemDefault()
 
@@ -227,9 +228,16 @@ class EditActivity : Activity() {
         }
         handle = panelHandle()
         placeHandle()
+        behindPanel(root)
         placePanel()
         return root
     }
+
+    /** Adds what the screen shows behind the panel, to [root]: here nothing, as the home screen shows there. */
+    protected open fun behindPanel(root: FrameLayout) = Unit
+
+    /** Told where the panel stands: its [height] in pixels, at the top or the bottom, and the system [bars]. */
+    protected open fun panelPlaced(atTop: Boolean, height: Int, bars: Insets) = Unit
 
     /** The layout params of an (i) box in the panel: full width, with the room the mockup gives it. */
     private fun panelBoxParams() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
@@ -241,6 +249,7 @@ class EditActivity : Activity() {
     private fun placePanel() {
         val height = dragHeight ?: panelHeight(tall)
         panel.layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, height, if (atTop) Gravity.TOP else Gravity.BOTTOM)
+        panelPlaced(atTop, height, bars)
         panel.setBackgroundResource(if (atTop) R.drawable.edit_panel_top else R.drawable.edit_panel)
         panel.setPadding(
             dp(16) + bars.left,
@@ -343,7 +352,7 @@ class EditActivity : Activity() {
 
     private fun topBar(): View {
         val bar = row()
-        val name = widgetNames().getValue(widgetId)
+        val name = getString(R.string.numbered_widget, widgetNumbers().getValue(widgetId))
         // What TalkBack calls the screen: the theme shows no title bar
         title = name
         bar.addView(heading(name, 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
@@ -593,16 +602,14 @@ class EditActivity : Activity() {
             say(resources.getQuantityString(message, events, calendar.name, events))
             return
         }
-        // A calendar that gets the label is ticked too, else its events would not show
-        if (on) save { copy(calendars = calendars + calendar.ids) }
         val now = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
         saveLabels(calendar, if (on) now + label else now - label)
     }
 
-    /** Saves [labels] for [calendar], and says under which labels it shows now. */
+    /** Saves [labels] for [calendar], ticks it when it got one, and says under which labels it shows now. */
     private fun saveLabels(calendar: PhoneCalendar, labels: Set<String>) {
-        // Under every ID, so that a label taken off does not come back through a copy
-        calendar.ids.forEach { store.setLabels(widgetId, it, labels) }
+        val before = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
+        store.setCalendarLabels(widgetId, calendar.ids, before, labels)
         // Drawing switches the filter off when no calendar has its label: back on when one has it again
         shownLabel?.let { store.setShow(widgetId, it) }
         body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
@@ -745,23 +752,14 @@ class EditActivity : Activity() {
         }
     }
 
-    /** Returns each placed widget's name, numbered when there are more of its kind. */
-    private fun widgetNames(): Map<Int, String> = listOf(
-        CalendarWidgetProvider::class.java to R.string.events_widget,
-        TodayWidgetProvider::class.java to R.string.today_widget,
-    ).flatMap { (provider, title) ->
-        val ids = widgets.getAppWidgetIds(ComponentName(this, provider)).sorted()
-        ids.mapIndexed { index, id ->
-            val name = getString(title)
-            id to if (ids.size == 1) name else getString(R.string.numbered_widget, name, index + 1)
-        }
-    }.toMap()
+    /** Returns the number of each placed widget, as in its name "Widget #1". */
+    private fun widgetNumbers(): Map<Int, Int> = widgetNumbers(placed())
 
     /** Returns the first other widget with the same labels, null when this widget's are its own. */
     private fun labelSource(): Int? = store.sharing(widgetId, placed()).firstOrNull { it != widgetId }
 
     private fun labelSourceRow(): View {
-        val source = labelSource()?.let { getString(R.string.labels_same, widgetNames()[it]) }
+        val source = labelSource()?.let { getString(R.string.labels_same, widgetNumbers()[it]) }
             ?: getString(R.string.labels_own)
         val lines = column().apply {
             addView(text(getString(R.string.labels), 16f))
@@ -791,7 +789,7 @@ class EditActivity : Activity() {
 
     private fun labelSourceDialog() {
         val group = RadioGroup(this).apply { setPadding(dp(24), dp(8), dp(24), 0) }
-        val names = widgetNames()
+        val numbers = widgetNumbers()
         val calendars = data.calendars.orEmpty()
         val own = RadioButton(this)
         val choices = mutableListOf<Pair<RadioButton, Int?>>()
@@ -814,7 +812,7 @@ class EditActivity : Activity() {
             } else {
                 getString(R.string.labels_same_hint, theirs.joinToString())
             }
-            choice(RadioButton(this), other, getString(R.string.labels_same, names[other]), hint)
+            choice(RadioButton(this), other, getString(R.string.labels_same, numbers[other]), hint)
         }
         val source = labelSource()
         group.check(choices.firstOrNull { it.second == source }?.first?.id ?: own.id)
@@ -825,7 +823,7 @@ class EditActivity : Activity() {
                 getString(R.string.labels_now_own)
             } else {
                 store.shareLabels(widgetId, other)
-                getString(R.string.labels_now_same, names[other])
+                getString(R.string.labels_now_same, numbers[other])
             }
             // A label the new set has no calendar for is no longer picked
             shownLabel = shownLabel?.takeIf { it in usedLabels() }
@@ -846,20 +844,7 @@ class EditActivity : Activity() {
     private fun lookTab() {
         body.addView(heading(getString(R.string.style), 16f))
         val styles = WidgetStyle.entries
-        val names = styles.map {
-            getString(
-                when (it) {
-                    WidgetStyle.SYNTH -> R.string.style_synth
-                    WidgetStyle.CLASSIC -> R.string.style_classic
-                    WidgetStyle.SUNSET -> R.string.style_sunset
-                    WidgetStyle.TICKET -> R.string.style_ticket
-                    WidgetStyle.BOARD -> R.string.style_board
-                    WidgetStyle.MATERIAL -> R.string.style_material
-                    WidgetStyle.METRO -> R.string.style_metro
-                    WidgetStyle.RSVP -> R.string.style_rsvp
-                },
-            )
-        }
+        val names = styles.map { getString(it.title) }
         val flow = choiceRow()
         addChoices(flow, names, settings.look.style.ordinal) { index ->
             save { copy(look = look.copy(style = styles[index])) }

@@ -113,7 +113,10 @@ class LabelsTest {
 
     @Test
     fun labelsInUse_afterARename_hasTheNewNameOnly() {
-        val store = SettingsStore(FakePreferences())
+        // A widget from before new ones started without "Me"
+        val preferences = FakePreferences()
+        preferences.edit().putInt("widget.1.labelSet", 1).putInt("nextLabelSet", 2).apply()
+        val store = SettingsStore(preferences)
         store.setLabels(1, 2, setOf("Me", "Work"))
         store.shareLabels(2, 1)
 

@@ -5,27 +5,34 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 
-/** Puts its children next to each other, [gap] pixels apart, and on a next line when they do not fit. */
+/**
+ * Puts its children next to each other, [gap] pixels apart, and on a next line when they do not fit, within
+ * its padding. With [lastAtEnd] the last child of a line with more than one stands at the line's end.
+ */
 class FlowLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : ViewGroup(context, attrs) {
 
     var gap = 0
+    var lastAtEnd = false
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
+        val inside = width - paddingStart - paddingEnd
         children().forEach {
-            measureChild(it, MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), heightMeasureSpec)
+            measureChild(it, MeasureSpec.makeMeasureSpec(inside, MeasureSpec.AT_MOST), heightMeasureSpec)
         }
-        setMeasuredDimension(width, place(width) { _, _, _ -> })
+        setMeasuredDimension(width, paddingTop + place(inside) { _, _, _ -> } + paddingBottom)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        place(r - l) { child, x, y ->
-            val left = if (rtl) r - l - x - child.measuredWidth else x
-            child.layout(left, y, left + child.measuredWidth, y + child.measuredHeight)
+        place(r - l - paddingStart - paddingEnd) { child, x, y ->
+            val start = paddingStart + x
+            val left = if (rtl) r - l - start - child.measuredWidth else start
+            val top = paddingTop + y
+            child.layout(left, top, left + child.measuredWidth, top + child.measuredHeight)
         }
     }
 
@@ -38,7 +45,11 @@ class FlowLayout @JvmOverloads constructor(
         var line = 0
         val row = mutableListOf<Pair<View, Int>>()
         fun placeRow() {
-            for ((child, childX) in row) at(child, childX, y + (line - child.measuredHeight) / 2)
+            for ((index, placed) in row.withIndex()) {
+                val (child, childX) = placed
+                val end = lastAtEnd && index > 0 && index == row.lastIndex
+                at(child, if (end) width - child.measuredWidth else childX, y + (line - child.measuredHeight) / 2)
+            }
             y += line
             row.clear()
             line = 0
