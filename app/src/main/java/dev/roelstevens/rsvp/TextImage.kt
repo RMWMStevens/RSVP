@@ -32,9 +32,12 @@ data class TextLines(
     val baseline: Int = 0,
 )
 
+// Kept: an update asks for it for each of its texts, and looking it up each time showed in a profile
+private var chakra: Typeface? = null
+
 /** Returns the paint of a text in Chakra Petch at [size] in [unit]. */
 private fun chakraPaint(context: Context, size: Float, unit: Int, spacing: Float) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-    typeface = context.resources.getFont(R.font.chakra_petch)
+    typeface = chakra ?: context.resources.getFont(R.font.chakra_petch).also { chakra = it }
     textSize = TypedValue.applyDimension(unit, size, context.resources.displayMetrics)
     letterSpacing = spacing
 }
@@ -120,8 +123,14 @@ fun textImage(
         paint.clearShadowLayer()
     }
     layout.draw(canvas)
-    images[key] = bitmap
-    return bitmap
+    // RemoteViews copies an image that can still change into shared memory: for a list's row once for the list
+    // and once more for the widget. A shared image is that copy already, so it is made once, here
+    val shared = bitmap.asShared()
+    // The copy does not keep it
+    shared.density = metrics.densityDpi
+    bitmap.recycle()
+    images[key] = shared
+    return shared
 }
 
 /** What a flap of the date has around its word, and between two flaps, in dp. */
