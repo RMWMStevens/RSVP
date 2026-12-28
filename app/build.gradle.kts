@@ -68,7 +68,7 @@ dependencies {
         add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.87")
         add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.87")
         add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.87")
-        add("androidLintTool", "com.google.guava:guava:33.7.2-jre")
+        add("androidLintTool", "com.google.guava:guava:33.8.0-jre")
         add("androidLintTool", "org.apache.commons:commons-lang3:3.18.0")
         add("androidLintTool", "org.apache.httpcomponents:httpclient:4.5.13")
     }
