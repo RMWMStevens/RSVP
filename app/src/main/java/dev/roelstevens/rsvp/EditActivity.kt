@@ -55,7 +55,7 @@ private const val PANEL_SHARE_TALL = 0.91f
 private const val LARGE_TEXT = 1.5f
 private const val SHORT_SCREEN_DP = 600
 
-/** How far a row with a focus ring reaches out to the start of the others, in dp. The panel's padding holds it. */
+/** How far before the other rows a row with a focus ring starts, in dp. It must fit in the panel's side padding. */
 private const val ROW_REACH = 12
 
 private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.string.tab_look), EVENTS(R.string.tab_events) }
