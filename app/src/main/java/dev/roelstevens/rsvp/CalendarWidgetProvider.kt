@@ -14,7 +14,6 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.Parcel
 import android.os.SystemClock
 import android.provider.CalendarContract
 import android.util.Log
@@ -321,7 +320,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 all.associateWith { loadWidget(store, data, it, now, zone) }
             } catch (e: Exception) {
                 // Without the list no next change can be computed: try again soon, so a failed read does not
-                // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
+                // leave the widgets without a redraw. An earlier redraw of the standing alarm stays, and so
+                // does the second read after a refresh
                 logFailure("Reading the calendars failed", e)
                 // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
                 val failedAt = System.currentTimeMillis()
@@ -365,16 +365,13 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
         fun log(id: Int, look: Look, drawing: WidgetDrawing, millis: Long) {
-            val parcel = Parcel.obtain()
-            drawing.views.writeToParcel(parcel, 0)
             val sizes = drawing.sizes.joinToString(" + ") { "${it.widthDp} dp wide${if (it.low) ", low" else ""}" }
             Log.d(
                 "RSVP",
                 "Update of widget $id, $sizes: " +
                     "${look.style} ${look.background}%, ${drawing.events} events, " +
-                    "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
+                    "${drawing.views.parcelBytes()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
-            parcel.recycle()
         }
 
         private fun showRing(context: Context, ring: Boolean) {

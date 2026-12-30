@@ -180,8 +180,9 @@ class ImageBudget(private val cap: Long) {
 /**
  * The most bytes one widget update may hold. From about 0.5 MB one update can make Android drop the home
  * screen as listener, and then the widgets of all apps stop updating; over 1 MB the update call fails. One
- * size measures at most 333,104 bytes (100 events with the longest texts), so this stays well under 0.5 MB
- * with room for one such size.
+ * size measured at most 333,104 bytes on the test phone (100 events with the longest texts), so this stays
+ * well under 0.5 MB with room for one such size. The text images grow with the screen's density, so a denser
+ * screen measures more.
  */
 const val MAX_UPDATE_BYTES = 400 * 1024
 

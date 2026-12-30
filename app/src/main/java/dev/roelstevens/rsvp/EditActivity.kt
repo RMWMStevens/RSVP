@@ -1062,7 +1062,7 @@ open class EditActivity : Activity() {
             say(resources.getQuantityString(R.plurals.shows_up_to, events, day, events))
         }
         fewer = roundButton(R.string.minus, R.string.day_fewer) { step(-1) }
-        more = roundButton(R.string.plus, R.string.day_more) { step(1) }
+        more = roundButton(R.string.plus, R.string.day_extra) { step(1) }
         line.addView(fewer, LinearLayout.LayoutParams(dp(48), dp(48)))
         line.addView(shown)
         line.addView(more, LinearLayout.LayoutParams(dp(48), dp(48)))

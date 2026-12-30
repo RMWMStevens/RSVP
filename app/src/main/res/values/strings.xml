@@ -23,8 +23,9 @@
 
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
-    <!-- Two dates or two times: a plain hyphen, as in the design -->
-    <string name="range" tools:ignore="TypographyDashes">%1$s - %2$s</string>
+    <!-- Two dates or two times: a plain hyphen, as in the design. U+2068 and U+2069 isolate the range, so
+         that in a right-to-left layout two times do not read end first -->
+    <string name="range" tools:ignore="TypographyDashes">\u2068%1$s - %2$s\u2069</string>
     <string name="all_day">All day</string>
     <string name="until">", until %1$s"</string>
     <!-- A last day, an end time, or both: in a narrow widget's heading and in an event's time -->
@@ -65,6 +66,8 @@
     <string name="open_app_info">Open App info</string>
     <string name="step_widget_todo">Add a widget</string>
     <string name="step_widget_done">Widget added</string>
+    <!-- Instead of the add buttons, on a home screen that cannot add a widget from an app -->
+    <string name="step_widget_by_hand">Add it from your home screen’s widget list.</string>
     <string name="step_calendars_done">Calendars picked</string>
     <string name="step_calendars_body">A widget shows only the calendars you tick.</string>
     <string name="pick_calendars_button">Pick calendars</string>
@@ -202,7 +205,7 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="day_fewer">One day fewer</string>
-    <string name="day_more">One day more</string>
+    <string name="day_extra">One day more</string>
     <plurals name="shows_up_to">
         <item quantity="one">Shows events up to %1$s: %2$d event.</item>
         <item quantity="other">Shows events up to %1$s: %2$d events.</item>

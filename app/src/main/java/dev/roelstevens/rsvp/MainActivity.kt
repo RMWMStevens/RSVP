@@ -47,9 +47,10 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
-        // Not every home screen can add a widget from an app
-        findViewById<View>(R.id.widget_buttons).visibility =
-            if (widgets.isRequestPinAppWidgetSupported) View.VISIBLE else View.GONE
+        // Not every home screen can add a widget from an app: there a line says how to add one instead
+        val canPin = widgets.isRequestPinAppWidgetSupported
+        findViewById<View>(R.id.widget_buttons).visibility = if (canPin) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.step_widget_by_hand).visibility = if (canPin) View.GONE else View.VISIBLE
         mapOf(
             R.id.add_widget to CalendarWidgetProvider::class.java,
             R.id.add_today_widget to TodayWidgetProvider::class.java,

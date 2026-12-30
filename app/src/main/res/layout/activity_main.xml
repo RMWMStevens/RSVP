@@ -229,6 +229,15 @@
                     android:textAppearance="?android:attr/textAppearanceMedium"
                     android:textColor="?android:attr/textColorPrimary" />
 
+                <TextView
+                    android:id="@+id/step_widget_by_hand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/step_widget_by_hand"
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textColor="?android:attr/textColorPrimary" />
+
                 <!-- Side by side where they fit, on a next line when they do not. FlowLayout takes no
                      child margins, so the space above the buttons is its own -->
                 <dev.roelstevens.rsvp.FlowLayout

@@ -32,7 +32,7 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 
 ## 4. Which phone gets which builds?
 
-**Decision:** every test build goes to the ASUS Zenfone 9; the Pixel 11 gets only releases (Roel, 2026-12-08, from a note line).
+**Decision:** every test build goes to the ASUS Zenfone 9; the Pixel 9 Pro gets only releases (Roel, 2026-12-08, from a note line).
 
 **Alternatives:** Not recorded, to fill in with Roel.
 

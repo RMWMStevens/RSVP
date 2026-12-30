@@ -13,8 +13,8 @@ The pictures are the Zenfone screenshots of the app screen, the settings panel a
 the repo. The default folder is the pixel-findings built/ folder for Roel, whose lasting copies carry
 date-prefixed names (20261225-r10-*), so the checks below use those names; pass a folder to check other
 copies. The colours they measure are unchanged in the current screens.
-Exits with status 1 when any pair measures under the needed contrast, so a caller (CI, the autopilot) can
-read the exit code; it prints FAIL for each such pair either way.
+Exits with status 1 when any pair measures under the needed contrast, so a caller can read the exit
+code; it prints FAIL for each such pair either way.
 """
 import sys
 from PIL import Image

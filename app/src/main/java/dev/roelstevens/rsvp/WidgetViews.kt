@@ -168,12 +168,16 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any
     )
 }
 
-/** The bytes the update of [drawings] writes to a parcel, as `log` in CalendarWidgetProvider measures it. */
-private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int {
+/** Returns the bytes this update writes to a parcel. */
+internal fun RemoteViews.parcelBytes(): Int {
     val parcel = Parcel.obtain()
-    RemoteViews(drawings.mapValues { it.value.views }).writeToParcel(parcel, 0)
+    writeToParcel(parcel, 0)
     return parcel.dataSize().also { parcel.recycle() }
 }
+
+/** Returns the bytes the update of [drawings] writes to a parcel. */
+private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int =
+    RemoteViews(drawings.mapValues { it.value.views }).parcelBytes()
 
 private class WidgetPainter(
     private val context: Context,
@@ -909,7 +913,7 @@ private class WidgetPainter(
         return textImage(context, images, text, sizeSp, spacing, color, px(maxWidthDp), shadow, halo)
     }
 
-    private fun px(dp: Int): Int = context.px(dp.toFloat())
+    private fun px(dp: Int): Int = context.dp(dp)
 
     private fun date(day: LocalDate): String = day.format(dates)
 

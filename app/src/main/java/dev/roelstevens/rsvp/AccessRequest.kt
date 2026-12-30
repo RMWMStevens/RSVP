@@ -34,6 +34,8 @@ class AccessRequest(private val activity: Activity) {
             !reasonWanted &&
             !activity.shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)
         if (notAskedAnymore) {
+            // A plain start is enough here: the docs ask for startActivityForResult only for the
+            // "Unused app settings" switch, which MainActivity opens
             activity.startActivity(appInfoPage(activity))
         }
     }
