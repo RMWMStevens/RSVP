@@ -134,11 +134,14 @@ fun drawTodayWidget(
  * screen gives. Android picks from them by itself. [keptSizes] decides which sizes stay in the update:
  * each is kept while the update stays within [MAX_UPDATE_BYTES], measured on the parcel the update writes;
  * a size that would pass the limit is dropped, and the next is tried against the sizes kept so far. The
- * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them.
+ * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them. Sizes
+ * drawn at the same [WidgetSize] are drawn once and get a copy each: Android writes the size on the views.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = LinkedHashMap<Any, Bitmap>()
     val drawn = HashMap<SizeF, WidgetDrawing>()
+    // Only drawings that stay: a dropped one's images leave the map again
+    val made = HashMap<WidgetSize, WidgetDrawing>()
     val entries = sizes.entries.toList()
     // The bytes of a set of sizes do not change once its sizes are drawn, so each set is measured once
     val measured = HashMap<List<Int>, Int>()
@@ -148,12 +151,15 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any
     var kept = emptyList<Int>()
     for ((index, entry) in entries.withIndex()) {
         val before = LinkedHashMap(images)
-        drawn[entry.key] = draw(entry.value, images)
+        drawn[entry.key] = made[entry.value]?.let { WidgetDrawing(RemoteViews(it.views), it.imageBytes, it.events, it.sizes) }
+            ?: draw(entry.value, images)
         // keptSizes tries the sizes in order and measures the same drawings at every step, so its verdict
         // for an earlier size is the same each time. Only the new size's verdict is used here, to roll
         // back a dropped size's images before the next size is drawn
         kept = keptSizes(index + 1, ::measure)
-        if (index !in kept) {
+        if (index in kept) {
+            made[entry.value] = drawn.getValue(entry.key)
+        } else {
             // This size would push the update over the limit: drop the images only it added
             images.clear()
             images.putAll(before)
