@@ -6,11 +6,4 @@
     <attr name="widgetHyphenation" format="integer" />
     <!-- The colour of a press: a layout that shows one needs a theme that sets it -->
     <attr name="widgetRipple" format="color" />
-
-    <!-- The screens' colours: the theme of the screen that reads them sets them -->
-    <attr name="editSurface" format="color" />
-    <attr name="editText" format="color" />
-    <attr name="editTextSoft" format="color" />
-    <attr name="editAccent" format="color" />
-    <attr name="editOutline" format="color" />
 </resources>

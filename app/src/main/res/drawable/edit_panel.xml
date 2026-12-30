@@ -2,7 +2,7 @@
 <!-- The panel at the bottom of the screen -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="?attr/editSurface" />
+    <solid android:color="@color/logo_navy" />
     <corners
         android:topLeftRadius="24dp"
         android:topRightRadius="24dp" />

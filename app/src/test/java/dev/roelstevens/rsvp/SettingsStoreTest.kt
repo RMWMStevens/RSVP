@@ -202,7 +202,6 @@ class SettingsStoreTest {
 
     @Test
     fun clearShow_filterRenamedSinceItWasRead_keepsTheNewName() {
-        val store = SettingsStore(FakePreferences())
         store.setShow(1, "Mine")
 
         store.clearShow(1, "Me")

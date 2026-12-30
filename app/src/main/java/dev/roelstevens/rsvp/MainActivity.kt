@@ -10,7 +10,6 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -42,10 +41,11 @@ class MainActivity : Activity() {
     private lateinit var keepInfo: InfoButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // No setTheme here: the manifest's theme is the dark one, and the starting window is drawn from it
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
+        // The title's glow. In code, as XML takes its radius in pixels
+        findViewById<TextView>(R.id.app_title).setShadowLayer(dp(12).toFloat(), 0f, 0f, 0x99FF7A40.toInt())
 
         // Not every home screen can add a widget from an app: there a line says how to add one instead
         val canPin = widgets.isRequestPinAppWidgetSupported
@@ -59,7 +59,7 @@ class MainActivity : Activity() {
                 widgets.requestPinAppWidget(ComponentName(this, provider), null, null)
             }
         }
-        findViewById<FlowLayout>(R.id.widget_buttons).gap = px(10f)
+        findViewById<FlowLayout>(R.id.widget_buttons).gap = dp(10)
 
         // The (i) of step 2 and of Franco's card: the button after its title, the box under the short line
         keepInfo = InfoButton(this, getString(R.string.more_about_keeping_access), getString(R.string.step_keep_more))
@@ -79,8 +79,8 @@ class MainActivity : Activity() {
         }
         val francoCard = findViewById<LinearLayout>(R.id.credit_franco_card)
         francoCard.addView(creditsInfo.box, francoCard.indexOfChild(findViewById(R.id.franco_line)) + 1, boxParams())
-        findViewById<FlowLayout>(R.id.my_buttons).gap = px(10f)
-        findViewById<FlowLayout>(R.id.franco_buttons).gap = px(10f)
+        findViewById<FlowLayout>(R.id.my_buttons).gap = dp(10)
+        findViewById<FlowLayout>(R.id.franco_buttons).gap = dp(10)
 
         findViewById<View>(R.id.allow_access).setOnClickListener { access.ask() }
         findViewById<View>(R.id.open_app_info).setOnClickListener {
@@ -100,10 +100,9 @@ class MainActivity : Activity() {
             preferences(this).edit().putBoolean(ASKED_FIRST, true).apply()
             requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQUEST_ON_OPEN)
         }
-        styleScreen()
     }
 
-    /** The layout params of an (i) box on this screen: full width, with the room the mockup gives it. */
+    /** The layout params of an (i) box on this screen: full width, 12 dp under the text above it. */
     private fun boxParams() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) }
 
     override fun onResume() {
@@ -113,8 +112,10 @@ class MainActivity : Activity() {
     }
 
     private fun showSteps() {
+        val hasAccess = hasCalendarAccess(this)
+        val placed = CalendarWidgetProvider.placed(this, widgets)
         step(
-            hasCalendarAccess(this), 1,
+            hasAccess, 1,
             R.string.step_access_todo, R.string.step_access_done,
             R.id.step_access_marker, R.id.step_access_title,
             R.id.step_access_row, R.id.allow_access,
@@ -133,13 +134,13 @@ class MainActivity : Activity() {
         marker.layoutParams = marker.layoutParams.apply { height = if (kept) WRAP_CONTENT else dp(44) }
         marker.gravity = if (kept) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START
         step(
-            CalendarWidgetProvider.placed(this, widgets).isNotEmpty(), 3,
+            placed.isNotEmpty(), 3,
             R.string.step_widget_todo, R.string.step_widget_done,
             R.id.step_widget_marker, R.id.step_widget_title,
             R.id.step_widget_row,
         )
-        showCalendarsStep()
-        showWidgets()
+        showCalendarsStep(placed, hasAccess)
+        showWidgets(placed)
     }
 
     /**
@@ -147,9 +148,8 @@ class MainActivity : Activity() {
      * the phone. The button opens the settings of the first widget without one, and is hidden without a
      * widget. The body, what a widget shows, is there while the step is to do.
      */
-    private fun showCalendarsStep() {
-        val placed = CalendarWidgetProvider.placed(this, widgets)
-        val calendars = if (hasCalendarAccess(this)) readCalendars(this) else null
+    private fun showCalendarsStep(placed: IntArray, hasAccess: Boolean) {
+        val calendars = if (hasAccess) readCalendars(this) else null
         val first = placed.firstOrNull { id ->
             val ticked = store.settings(id).calendars
             calendars.orEmpty().none { it.tickedIn(ticked) }
@@ -186,17 +186,17 @@ class MainActivity : Activity() {
         val edge = getColor(if (done) R.color.logo_soft_white else R.color.logo_todo)
         findViewById<View>(row).apply {
             val card = GradientDrawable().apply {
-                cornerRadius = px(14f).toFloat()
+                cornerRadius = dp(14).toFloat()
                 setStroke(dp(1), edge)
-                // White at 4% done and 9% to do, as in the mockup
+                // White at 4% done and 9% to do
                 setColor(if (done) 0x0AFFFFFF else 0x17FFFFFF)
             }
             val bar = GradientDrawable().apply {
-                cornerRadius = px(2f).toFloat()
+                cornerRadius = dp(2).toFloat()
                 setColor(edge)
             }
             background = LayerDrawable(arrayOf(card, bar)).apply {
-                // The bar keeps the place its view had: 14 dp from the start edge, 12 dp from top and bottom
+                // The bar: 14 dp from the start edge, 12 dp from top and bottom
                 setLayerInset(1, dp(14), dp(12), dp(14), dp(12))
                 setLayerWidth(1, dp(4))
                 setLayerGravity(1, Gravity.START or Gravity.FILL_VERTICAL)
@@ -206,40 +206,8 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Gives the screen its look: the icon and the drawn title, the line, and the quiet buttons. */
-    private fun styleScreen() {
-        findViewById<LinearLayout>(R.id.app_column).gravity = Gravity.TOP or Gravity.START
-        findViewById<LinearLayout>(R.id.app_names).gravity = Gravity.START
-        findViewById<View>(R.id.app_icon).visibility = View.VISIBLE
-        findViewById<TextView>(R.id.app_title).apply {
-            typeface = resources.getFont(R.font.chakra_petch)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-            setShadowLayer(px(12f).toFloat(), 0f, 0f, 0x99FF7A40.toInt())
-        }
-        findViewById<View>(R.id.app_rule).visibility = View.VISIBLE
-        for (id in listOf(R.id.step_keep_row, R.id.step_widget_row, R.id.step_calendars_row)) {
-            findViewById<View>(id).let {
-                (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(10)
-            }
-        }
-        // The quiet buttons: an orange outline, no fill. The first add button keeps the theme's filled
-        // look; the today one and the four credit buttons are quiet
-        for (id in listOf(
-            R.id.add_today_widget,
-            R.id.my_website, R.id.my_github, R.id.original_widget, R.id.super_agenda,
-        )) {
-            quiet(findViewById(id))
-        }
-    }
-
-    private fun quiet(button: Button) {
-        button.setBackgroundResource(R.drawable.button_app_quiet)
-        button.setTextColor(getColor(R.color.logo_orange))
-    }
-
     /** Lists the placed widgets, each with its Edit button, under "Your widgets" when there is one. */
-    private fun showWidgets() {
-        val placed = CalendarWidgetProvider.placed(this, widgets)
+    private fun showWidgets(placed: IntArray) {
         val today = widgets.getAppWidgetIds(ComponentName(this, TodayWidgetProvider::class.java)).toSet()
         val cards = findViewById<LinearLayout>(R.id.widget_cards)
         // Cards stay, so that the button that was tapped keeps the focus, for TalkBack and keyboard users
@@ -255,7 +223,6 @@ class MainActivity : Activity() {
             card.findViewById<TextView>(R.id.card_name).text = name
             card.findViewById<TextView>(R.id.card_kind).text = getString(R.string.widget_kind_style, kind, style)
             card.findViewById<Button>(R.id.card_edit).apply {
-                quiet(this)
                 contentDescription = getString(R.string.edit_widget, name)
                 setOnClickListener { editWidget(id) }
             }

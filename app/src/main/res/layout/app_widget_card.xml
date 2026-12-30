@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    android:background="@drawable/credit_card"
+    android:background="@drawable/app_card"
     android:paddingStart="14dp"
     android:paddingTop="12dp"
     android:paddingEnd="14dp"
@@ -34,6 +34,7 @@
 
     <Button
         android:id="@+id/card_edit"
+        style="@style/Widget.Rsvp.Button.Quiet"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minHeight="48dp"

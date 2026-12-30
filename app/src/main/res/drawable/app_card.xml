@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A card in the credits: white at 4% with a soft edge, no bar, so it does not read as a step -->
+<!-- A card on the app screen: white at 4% with a soft edge and no bar, so it does not read as a step -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="#0AFFFFFF" />

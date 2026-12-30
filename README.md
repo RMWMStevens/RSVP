@@ -33,7 +33,7 @@ A new widget is 4 x 5 cells. You can resize it down to one row and two columns, 
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, label button or location; the first day heading names the filter |
 
-The text scale, and the text size in this file's 130%, is the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
+In this file, text scale and text size (as in "130% text size") both mean the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
 
 With the place of the time on Right, the time stands above the title instead when there's no room for it at the right: in a list under 220 dp wide, under 280 dp with the length, or from 130% text. The today widget keeps the time at the right end of its one line; under 280 dp wide with the length on, only the start shows there, so the time stays on one line. With the time at the right, a row with a one-line title and no location is 44 dp tall at the start values, with the space around it. With Right the whole row opens the event.
 

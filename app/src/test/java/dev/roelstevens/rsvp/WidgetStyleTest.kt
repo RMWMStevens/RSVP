@@ -112,16 +112,20 @@ class WidgetStyleTest {
     }
 
     @Test
-    fun contrast_logoColours_meetWcagOnTheNavy() {
+    fun contrast_logoColours_meetWcagOnTheNavyAndTheCards() {
         val colors = colors("values", file = "colors.xml")
         val navy = over(colors.getValue("logo_navy"), black)
+        // The cards on the app screen are white at 4%, a step that is to do at 9%
+        val cards = listOf(0x0AFFFFFF, 0x17FFFFFF).map { over(it, navy) }
         val needed = mapOf(
             "logo_white" to 4.5, "logo_soft_white" to 4.5, "logo_orange" to 4.5,
             "logo_outline" to 3.0, "logo_todo" to 3.0,
         )
         for ((name, limit) in needed) {
-            val found = contrast(colors.getValue(name), navy)
-            assertTrue("$name has $found on logo_navy", found >= limit)
+            for (below in listOf(navy) + cards) {
+                val found = contrast(colors.getValue(name), below)
+                assertTrue("$name has $found on logo_navy or a card", found >= limit)
+            }
         }
         // The text of a button on its orange fill
         val button = contrast(colors.getValue("logo_navy"), over(colors.getValue("logo_orange"), navy))

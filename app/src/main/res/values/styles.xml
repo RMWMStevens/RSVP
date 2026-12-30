@@ -14,11 +14,6 @@
         <item name="android:textColorPrimary">@color/logo_white</item>
         <item name="android:textColorSecondary">@color/logo_soft_white</item>
         <item name="android:buttonStyle">@style/Widget.Rsvp.Button</item>
-        <!-- The (i) buttons and their boxes read the edit… colours: the logo's, as on the settings panel -->
-        <item name="editText">@color/logo_white</item>
-        <item name="editTextSoft">@color/logo_soft_white</item>
-        <item name="editAccent">@color/logo_orange</item>
-        <item name="editOutline">@color/logo_outline</item>
     </style>
 
     <!-- A button on the app screen: orange with navy text -->
@@ -27,7 +22,13 @@
         <item name="android:textColor">@color/logo_navy</item>
     </style>
 
-    <!-- The Edit screen: see-through, so that the widget behind the panel shows; always dark, whatever
+    <!-- A quiet button on the app screen: an orange outline, no fill -->
+    <style name="Widget.Rsvp.Button.Quiet">
+        <item name="android:background">@drawable/button_app_quiet</item>
+        <item name="android:textColor">@color/logo_orange</item>
+    </style>
+
+    <!-- The Edit screen:see-through, so that the widget behind the panel shows; always dark, whatever
          the phone's theme. The wallpaper shows behind both system bars, as on the home screen. From
          Android 15 it always does -->
     <style name="Theme.Rsvp.Edit" parent="@android:style/Theme.DeviceDefault">
@@ -41,11 +42,6 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="editSurface">@color/logo_navy</item>
-        <item name="editText">@color/logo_white</item>
-        <item name="editTextSoft">@color/logo_soft_white</item>
-        <item name="editAccent">@color/logo_orange</item>
-        <item name="editOutline">@color/logo_outline</item>
         <!-- A dialog takes its own theme, not the activity's: without this it keeps the phone's accent -->
         <item name="android:alertDialogTheme">@style/Theme.Rsvp.Edit.Dialog</item>
     </style>
