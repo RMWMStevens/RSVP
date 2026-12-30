@@ -212,11 +212,11 @@ fun keptSizes(sizeCount: Int, measure: (List<Int>) -> Int): List<Int> {
 }
 
 /**
- * Returns the indices of the sizes to draw, in the order to add them. The narrowest comes first: Android can
- * show its layout on any screen that is tall enough, also after a fold or turn the home screen does not tell
- * RSVP about. Then the current screen's size, the widest that fits [screenWidthDp], then the others from
- * narrow to wide. A size that would draw the same as one already picked is left out, as [needDrawingEach]
- * compares them.
+ * Returns the drawings to make, in the order to add them: for each, the indices of the sizes it serves.
+ * Sizes that draw the same, as [needDrawingEach] compares them, share one. The narrowest size's drawing comes
+ * first: Android can show its layout on any screen that is tall enough, also after a fold or turn the home
+ * screen does not tell RSVP about. Then the drawing of the current screen's size, the widest that fits
+ * [screenWidthDp], then the others from narrow to wide.
  */
 fun pickSizes(
     sizes: List<WidgetSize>,
@@ -224,14 +224,15 @@ fun pickSizes(
     todayWidget: Boolean,
     textScale: Float,
     time: TimeSetting,
-): List<Int> {
+): List<List<Int>> {
     val byWidth = sizes.indices.sortedBy { sizes[it].widthDp }
     val current = sizes.indices.filter { sizes[it].widthDp <= screenWidthDp }.maxByOrNull { sizes[it].widthDp }
     val order = (listOfNotNull(byWidth.firstOrNull(), current) + byWidth).distinct()
-    val picked = mutableListOf<Int>()
-    val keys = HashSet<List<Boolean>>()
-    for (index in order) {
-        if (keys.add(drawingKey(sizes[index], todayWidget, textScale, time))) picked += index
-    }
-    return picked
+    return order.groupBy { drawingKey(sizes[it], todayWidget, textScale, time) }.values.toList()
 }
+
+/**
+ * Returns the smallest width and the smallest height in [sizes], each a width and a height in dp. Android
+ * shows a drawing only where its size fits, so one made for this size is shown at each of them.
+ */
+fun smallestOf(sizes: List<Pair<Float, Float>>): Pair<Float, Float> = sizes.minOf { it.first } to sizes.minOf { it.second }
