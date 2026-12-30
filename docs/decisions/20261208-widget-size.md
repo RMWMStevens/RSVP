@@ -1,6 +1,6 @@
 # The widget's size
 
-Source: the features "Resizable widget" and "Resize to any reasonable size", and the health check of 2026-12-23. Only Roel's decisions are here.
+Source: the features "Resizable widget" and "Resize to any reasonable size", the health check of 2026-12-23 and "Maintenance pass 2026-12-30". Only Roel's decisions are here.
 
 ## 1. How wide is the widget?
 
@@ -94,3 +94,13 @@ Source: the features "Resizable widget" and "Resize to any reasonable size", and
 **Why:** from about 0.5 MB an update can make Android drop the home screen as listener, and then no app's widgets update. **Undo:** easy: raise the cap.
 
 **Replaces** [record 7](#7-what-happens-to-a-long-title-at-2-columns).
+
+## 10. What does a tablet or fold show at sizes that share one drawing?
+
+**Decision:** one drawing, made for the smallest width and height that share it (Roel, 2026-12-30, from the autopilot question).
+
+**Alternatives**
+- **Fix it now, one drawing for the smallest size (chosen):** the drawing fits each size; on a wider one some texts are cut a bit early.
+- **Design it first:** until then a screen between two sizes can show the narrower layout.
+
+**Why:** the drawing for a narrower size was dropped when a wider one looked the same. **Undo:** easy.
