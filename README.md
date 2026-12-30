@@ -39,7 +39,7 @@ With the place of the time on Right, the time stands above the title instead whe
 
 In the top bar a date that doesn't fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 
-On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size that needs its own layout, and Android picks one. The narrowest size is always drawn, then the current screen's size, then the others. Each size is kept while the update stays within 400 KB; one that would pass the limit is dropped, so a later size can still fit. From about 0.5 MB one update can make Android drop the home screen as listener, and then no app's widgets update. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
+On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each of those sizes, and Android picks one. Sizes with the same layout get the same drawing, made for the narrowest of them, so on a wider one some texts are cut a bit early. The narrowest size is always drawn, then the current screen's size, then each other layout, then the remaining sizes. Each size is kept while the update stays within 400 KB; one that would pass the limit is dropped, so a later size can still fit. From about 0.5 MB one update can make Android drop the home screen as listener, and then no app's widgets update. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 

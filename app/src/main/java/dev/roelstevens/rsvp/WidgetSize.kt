@@ -211,12 +211,18 @@ fun keptSizes(sizeCount: Int, measure: (List<Int>) -> Int): List<Int> {
     return kept
 }
 
+/** The most sizes that Android takes in one update. */
+private const val MAX_SIZES = 16
+
 /**
- * Returns the drawings to make, in the order to add them: for each, the indices of the sizes it serves.
- * Sizes that draw the same, as [needDrawingEach] compares them, share one. The narrowest size's drawing comes
- * first: Android can show its layout on any screen that is tall enough, also after a fold or turn the home
- * screen does not tell RSVP about. Then the drawing of the current screen's size, the widest that fits
- * [screenWidthDp], then the others from narrow to wide.
+ * Returns the size to draw for each of [sizes], by its index, in the order to add them. Sizes that draw the
+ * same, as [needDrawingEach] compares them, are all drawn at the narrowest of them. Each still goes in the
+ * update under its own size: Android shows the nearest size that fits, which else can be another layout.
+ *
+ * One size of each layout comes first: the narrowest size, which Android can show on any screen that is tall
+ * enough, also after a fold or turn the home screen does not tell RSVP about. Then the current screen's size,
+ * the widest that fits [screenWidthDp], then the other layouts from narrow to wide. The rest follow, so that
+ * they are dropped first when the update gets too large.
  */
 fun pickSizes(
     sizes: List<WidgetSize>,
@@ -224,15 +230,15 @@ fun pickSizes(
     todayWidget: Boolean,
     textScale: Float,
     time: TimeSetting,
-): List<List<Int>> {
+): Map<Int, WidgetSize> {
     val byWidth = sizes.indices.sortedBy { sizes[it].widthDp }
     val current = sizes.indices.filter { sizes[it].widthDp <= screenWidthDp }.maxByOrNull { sizes[it].widthDp }
     val order = (listOfNotNull(byWidth.firstOrNull(), current) + byWidth).distinct()
-    return order.groupBy { drawingKey(sizes[it], todayWidget, textScale, time) }.values.toList()
+    val layouts = order.groupBy { drawingKey(sizes[it], todayWidget, textScale, time) }.values
+    val drawnAt = layouts.flatMap { same ->
+        val narrowest = same.map { sizes[it] }.minBy { it.widthDp }
+        same.map { it to narrowest }
+    }.toMap()
+    return (layouts.map { it.first() } + layouts.flatMap { it.drop(1) }).take(MAX_SIZES)
+        .associateWith { drawnAt.getValue(it) }
 }
-
-/**
- * Returns the smallest width and the smallest height in [sizes], each a width and a height in dp. Android
- * shows a drawing only where its size fits, so one made for this size is shown at each of them.
- */
-fun smallestOf(sizes: List<Pair<Float, Float>>): Pair<Float, Float> = sizes.minOf { it.first } to sizes.minOf { it.second }

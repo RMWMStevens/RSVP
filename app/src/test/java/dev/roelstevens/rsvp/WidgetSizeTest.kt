@@ -242,38 +242,45 @@ class WidgetSizeTest {
         widgetSize(850, 558, 1f),
     )
 
-    /** The drawings for [sizes] on a screen [screenWidthDp] wide, each as the indices of the sizes it serves. */
-    private fun picked(sizes: List<WidgetSize>, screenWidthDp: Int): List<List<Int>> =
+    /** The picked sizes of [sizes] on a screen [screenWidthDp] wide: each index with the width it is drawn at. */
+    private fun picked(sizes: List<WidgetSize>, screenWidthDp: Int): List<Pair<Int, Int>> =
         pickSizes(sizes, screenWidthDp, todayWidget = false, textScale = 1f, TimeSetting())
+            .map { it.key to it.value.widthDp }
 
     @Test
-    fun pickSizes_unfolded_putsTheCurrentScreensDrawingSecond() {
+    fun pickSizes_unfolded_putsTheCurrentScreenSecond() {
         // On the unfolded screen (880 dp) all four sizes fit; the narrowest stays for when the phone folds
-        assertEquals(listOf(listOf(0), listOf(3, 2, 1)), picked(foldSizes, screenWidthDp = 880))
+        assertEquals(listOf(0 to 350, 3 to 640, 2 to 640, 1 to 640), picked(foldSizes, screenWidthDp = 880))
     }
 
     @Test
     fun pickSizes_folded_keepsTheNarrowestAndThenTheWideOnes() {
         // On the folded screen (400 dp) only 350 dp fits
-        assertEquals(listOf(listOf(0), listOf(2, 1, 3)), picked(foldSizes, screenWidthDp = 400))
+        assertEquals(listOf(0 to 350, 2 to 640, 1 to 640, 3 to 640), picked(foldSizes, screenWidthDp = 400))
     }
 
     @Test
-    fun pickSizes_sizesThatDrawTheSame_shareOneDrawing() {
-        // 640 and 750 dp both draw two lists with a header: one drawing serves both
-        val sizes = listOf(widgetSize(640, 558, 1f), widgetSize(750, 558, 1f))
-        assertEquals(listOf(listOf(0, 1)), picked(sizes, screenWidthDp = 880))
+    fun pickSizes_turnedSizesOfOtherHeights_eachKeepsItsOwnSize() {
+        // Sent only for the lowest of the wide ones, 640 x 700 dp would get the 350 dp layout: it is nearer
+        val sizes = listOf(widgetSize(350, 700, 1f), widgetSize(750, 330, 1f), widgetSize(640, 700, 1f), widgetSize(850, 500, 1f))
+        assertEquals(listOf(0 to 350, 2 to 640, 1 to 640, 3 to 640), picked(sizes, screenWidthDp = 700))
+    }
+
+    @Test
+    fun pickSizes_twoSizesOfEachLayout_putsOneOfEachFirst() {
+        val sizes = listOf(350, 360, 640, 750).map { widgetSize(it, 558, 1f) }
+        assertEquals(listOf(0 to 350, 3 to 640, 1 to 350, 2 to 640), picked(sizes, screenWidthDp = 880))
+    }
+
+    @Test
+    fun pickSizes_moreSizesThanAndroidTakes_keepsSixteen() {
+        val sizes = (0 until 20).map { widgetSize(300 + it, 558, 1f) }
+        assertEquals(16, picked(sizes, screenWidthDp = 880).size)
     }
 
     @Test
     fun pickSizes_noSizes_isEmpty() {
-        assertEquals(emptyList<List<Int>>(), picked(emptyList(), screenWidthDp = 400))
-    }
-
-    @Test
-    fun smallestOf_aSharedDrawing_fitsTheNarrowestAndTheLowestSize() {
-        // The drawing of the unfolded screen (850 dp) also serves 640 dp, so it is sent for 640 dp
-        assertEquals(640f to 500f, smallestOf(listOf(850f to 558f, 640f to 600f, 750f to 500f)))
+        assertEquals(emptyList<Pair<Int, Int>>(), picked(emptyList(), screenWidthDp = 400))
     }
 
     @Test

@@ -1,6 +1,6 @@
 # Build and release
 
-Source: the features "Walking skeleton", "Resize to any reasonable size" and "Copyright notice and public readiness", "Maintenance pass 2026-12-30", and the health check of 2026-12-23. Only Roel's decisions are here.
+Source: the features "Walking skeleton", "Resize to any reasonable size", "Copyright notice and public readiness" and "Maintenance pass 2026-12-30", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What is the app written in?
 

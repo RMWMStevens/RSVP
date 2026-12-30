@@ -288,8 +288,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
 
         /**
-         * Returns the sizes to draw, in the order to draw them (see [pickSizes]), keyed by the size in dp to
-         * send each drawing for: the smallest of the home screen's sizes that it serves.
+         * Returns the size to draw for each size in dp that the home screen can give the widget, in the order
+         * to draw them (see [pickSizes]).
          */
         private fun launcherSizes(
             context: Context,
@@ -303,10 +303,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
             val screenWidth = context.resources.configuration.screenWidthDp
             val widgetSizes = sizes.map { widgetSize(it.width.toInt(), it.height.toInt(), textScale) }
-            return pickSizes(widgetSizes, screenWidth, todayWidget, textScale, time).associate { served ->
-                val (width, height) = smallestOf(served.map { sizes[it].width to sizes[it].height })
-                SizeF(width, height) to widgetSize(width.toInt(), height.toInt(), textScale)
-            }
+            return pickSizes(widgetSizes, screenWidth, todayWidget, textScale, time).mapKeys { sizes[it.key] }
         }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {

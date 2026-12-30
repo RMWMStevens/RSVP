@@ -599,7 +599,7 @@ open class EditActivity : Activity() {
         saveLabels(calendar, if (on) now + label else now - label)
     }
 
-    /** Saves [labels] for [calendar], ticks it when it got one, and says under which labels it shows now. */
+    /** Saves [labels] for [calendar], ticks it when it got one, and says under which labels it shows now, or which it has when it is not ticked. */
     private fun saveLabels(calendar: PhoneCalendar, labels: Set<String>) {
         val before = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
         store.setCalendarLabels(widgetId, calendar.ids, before, labels)
