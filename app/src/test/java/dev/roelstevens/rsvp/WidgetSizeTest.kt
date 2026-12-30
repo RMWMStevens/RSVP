@@ -262,7 +262,7 @@ class WidgetSizeTest {
     fun pickSizes_sizesThatDrawTheSame_shareOneDrawing() {
         // 640 and 750 dp both draw two lists with a header: one drawing serves both
         val sizes = listOf(widgetSize(640, 558, 1f), widgetSize(750, 558, 1f))
-        assertEquals(listOf(listOf(1, 0)), picked(sizes, screenWidthDp = 880))
+        assertEquals(listOf(listOf(0, 1)), picked(sizes, screenWidthDp = 880))
     }
 
     @Test
