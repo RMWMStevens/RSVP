@@ -22,7 +22,6 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.CheckBox
@@ -200,7 +199,7 @@ open class EditActivity : Activity() {
         }
         fixed.addView(result)
         fixed.addView(tabBar(large))
-        fixed.addView(View(this).apply { setBackgroundColor(colour(R.attr.editOutline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
+        fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.logo_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
 
         body = column().apply { setPadding(0, dp(4), 0, dp(16)) }
         val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
@@ -239,7 +238,7 @@ open class EditActivity : Activity() {
     /** Told where the panel stands: its [height] in pixels, at the top or the bottom, and the system [bars]. */
     protected open fun panelPlaced(atTop: Boolean, height: Int, bars: Insets) = Unit
 
-    /** The layout params of an (i) box in the panel: full width, with the room the mockup gives it. */
+    /** The layout params of an (i) box in the panel: full width, 4 dp above it and 6 dp below. */
     private fun panelBoxParams() = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
         topMargin = dp(4)
         bottomMargin = dp(6)
@@ -259,13 +258,6 @@ open class EditActivity : Activity() {
         )
         move.contentDescription = getString(if (atTop) R.string.move_bottom else R.string.move_top)
         handle.contentDescription = getString(if (tall) R.string.panel_shorter else R.string.panel_taller)
-        // The panel is always dark, so the system bars take light icons in both phone themes.
-        // Null until the panel is in the window: the insets call this again then
-        panel.windowInsetsController?.setSystemBarsAppearance(
-            0,
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-        )
     }
 
     /** The panel's height in pixels, low or pulled up, clear of the system bars. */
@@ -292,7 +284,7 @@ open class EditActivity : Activity() {
             scaleType = ImageView.ScaleType.CENTER
             setImageDrawable(GradientDrawable().apply {
                 cornerRadius = dp(2).toFloat()
-                setColor(colour(R.attr.editTextSoft))
+                setColor(getColor(R.color.logo_soft_white))
                 setSize(dp(40), dp(4))
             })
             background = null
@@ -314,7 +306,7 @@ open class EditActivity : Activity() {
         panel.removeView(handle)
         val params = LinearLayout.LayoutParams(dp(96), dp(44))
         params.gravity = Gravity.CENTER_HORIZONTAL
-        // Overlaps the next view by 14 dp, as in the mockup, so it costs 30 dp of the panel. At the bottom
+        // Overlaps the next view by 14 dp, so it costs 30 dp of the panel. At the bottom
         // that view is the top bar, with no button in the middle; at the top the handle lies over the list
         // and takes the touch
         if (atTop) {
@@ -358,8 +350,9 @@ open class EditActivity : Activity() {
         bar.addView(heading(name, 18f), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         move = ImageButton(this).apply {
             setImageResource(R.drawable.move_panel)
-            imageTintList = ColorStateList.valueOf(colour(R.attr.editAccent))
+            imageTintList = ColorStateList.valueOf(getColor(R.color.logo_orange))
             background = selectable(android.R.attr.selectableItemBackgroundBorderless)
+            foreground = getDrawable(R.drawable.focus_ring)
             setOnClickListener {
                 atTop = !atTop
                 placeHandle()
@@ -380,7 +373,7 @@ open class EditActivity : Activity() {
                 isAllCaps = false
                 textSize = 14f
                 setBackgroundResource(R.drawable.edit_tab)
-                setTextColor(stateColours(android.R.attr.state_selected, colour(R.attr.editAccent), colour(R.attr.editTextSoft)))
+                setTextColor(stateColours(android.R.attr.state_selected, getColor(R.color.logo_orange), getColor(R.color.logo_soft_white)))
                 contentDescription = getString(R.string.tab, getString(each.title))
                 minHeight = dp(48)
                 setOnClickListener {
@@ -399,7 +392,7 @@ open class EditActivity : Activity() {
     /** The filter: all, and each label a calendar on the phone has. */
     private fun showChoices() {
         val filter = filter()
-        val all = filter.names.all ?: getString(R.string.all)
+        val all = allName()
         showInfo.setText(getString(R.string.show_more, all))
         val names = listOf(all) + sortedLabels(filter.choices + listOfNotNull(shownLabel), filter.names.me)
         val chosen = names.indexOf(shownLabel ?: all)
@@ -606,7 +599,7 @@ open class EditActivity : Activity() {
         saveLabels(calendar, if (on) now + label else now - label)
     }
 
-    /** Saves [labels] for [calendar], ticks it when it got one, and says under which labels it shows now. */
+    /** Saves [labels] for [calendar], ticks it when it got one, and says under which labels it shows now, or which it has when it is not ticked. */
     private fun saveLabels(calendar: PhoneCalendar, labels: Set<String>) {
         val before = labelsOf(calendar, store.labels(widgetId), store.names(widgetId).me)
         store.setCalendarLabels(widgetId, calendar.ids, before, labels)
@@ -614,7 +607,10 @@ open class EditActivity : Activity() {
         shownLabel?.let { store.setShow(widgetId, it) }
         body.findViewWithTag<Button>(calendar.id)?.let { showLabels(it, calendar, labels) }
         val names = sortedLabels(labels, store.names(widgetId).me)
-        val message = if (names.isEmpty()) {
+        val message = if (!calendar.tickedIn(settings.calendars)) {
+            // An unticked calendar shows nowhere, so say only which labels it has
+            getString(R.string.labels_spoken, calendar.name, names.joinToString().ifEmpty { getString(R.string.none) })
+        } else if (names.isEmpty()) {
             getString(R.string.shows_only_all, calendar.name, allName())
         } else {
             val joined = names.reduce { first, next -> getString(R.string.label_join, first, next) }
@@ -628,7 +624,7 @@ open class EditActivity : Activity() {
         val box = CheckBox(this).apply {
             text = if (calendar.synced) calendar.name else twoLines(calendar.name, getString(R.string.not_synced))
             textSize = 16f
-            setTextColor(colour(R.attr.editText))
+            setTextColor(getColor(R.color.logo_white))
             isChecked = checked
             minHeight = dp(48)
             setCompoundDrawablesRelativeWithIntrinsicBounds(dot(calendar.color), null, null, null)
@@ -642,7 +638,7 @@ open class EditActivity : Activity() {
             isAllCaps = false
             textSize = 14f
             setBackgroundResource(R.drawable.edit_choice)
-            setTextColor(colour(R.attr.editTextSoft))
+            setTextColor(getColor(R.color.logo_soft_white))
             setPadding(dp(14), dp(4), dp(14), dp(4))
             minHeight = dp(48)
             minimumHeight = dp(48)
@@ -669,7 +665,7 @@ open class EditActivity : Activity() {
     private fun dot(color: Int) = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(color or 0xFF000000.toInt())
-        setStroke(dp(1), colour(R.attr.editOutline))
+        setStroke(dp(1), getColor(R.color.logo_outline))
         setSize(dp(12), dp(12))
     }
 
@@ -773,6 +769,7 @@ open class EditActivity : Activity() {
             minimumHeight = dp(48)
             setPadding(0, dp(4), dp(8), dp(4))
             background = selectable(android.R.attr.selectableItemBackground)
+            foreground = getDrawable(R.drawable.focus_ring)
             isFocusable = true
             // TalkBack reads the two lines and calls the row a button
             accessibilityDelegate = object : View.AccessibilityDelegate() {
@@ -968,19 +965,20 @@ open class EditActivity : Activity() {
             }
             leftPart.addView(flow)
 
+            fun sayTimes() {
+                val now = settings.time
+                say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
+            }
+
             fun part(title: Int, on: Boolean, change: TimeSetting.(Boolean) -> TimeSetting) =
                 switches.addView(switch(title, on) { checked ->
                     save { copy(time = this.time.change(checked)) }
-                    val now = settings.time
-                    say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
+                    sayTimes()
                 })
             part(R.string.start_time, time.start) { copy(start = it) }
             part(R.string.end_time, time.end) { copy(end = it) }
             leftTimeLeft = switch(R.string.time_left, time.left) { checked ->
-                timeLeftChanged(leftTimeLeft, checked) {
-                    val now = settings.time
-                    say(getString(if (now.start || now.end || now.left) R.string.time_changes else R.string.no_times))
-                }
+                timeLeftChanged(leftTimeLeft, checked) { sayTimes() }
             }
             switches.addView(leftTimeLeft)
             switches.visibility = if (time.automatic) View.GONE else View.VISIBLE
@@ -1062,7 +1060,7 @@ open class EditActivity : Activity() {
             say(resources.getQuantityString(R.plurals.shows_up_to, events, day, events))
         }
         fewer = roundButton(R.string.minus, R.string.day_fewer) { step(-1) }
-        more = roundButton(R.string.plus, R.string.day_more) { step(1) }
+        more = roundButton(R.string.plus, R.string.day_extra) { step(1) }
         line.addView(fewer, LinearLayout.LayoutParams(dp(48), dp(48)))
         line.addView(shown)
         line.addView(more, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -1084,7 +1082,7 @@ open class EditActivity : Activity() {
     private fun switch(title: Int, on: Boolean, change: (Boolean) -> Unit) = Switch(this).apply {
         setText(title)
         textSize = 16f
-        setTextColor(colour(R.attr.editText))
+        setTextColor(getColor(R.color.logo_white))
         minHeight = dp(48)
         isChecked = on
         setOnCheckedChangeListener { _, checked -> change(checked) }
@@ -1094,7 +1092,7 @@ open class EditActivity : Activity() {
         Button(this, null, android.R.attr.borderlessButtonStyle).apply {
             setText(sign)
             textSize = 24f
-            setTextColor(stateColours(android.R.attr.state_enabled, colour(R.attr.editText), colour(R.attr.editOutline)))
+            setTextColor(stateColours(android.R.attr.state_enabled, getColor(R.color.logo_white), getColor(R.color.logo_outline)))
             contentDescription = getString(spoken)
             setBackgroundResource(R.drawable.edit_choice)
             minWidth = 0
@@ -1110,7 +1108,7 @@ open class EditActivity : Activity() {
             text = title
             isAllCaps = false
             textSize = 15f
-            setTextColor(colour(R.attr.editAccent))
+            setTextColor(getColor(R.color.logo_orange))
             minHeight = dp(48)
             minimumHeight = dp(48)
             setOnClickListener { tap() }
@@ -1119,10 +1117,10 @@ open class EditActivity : Activity() {
     private fun text(content: String, size: Float) = TextView(this).apply {
         text = content
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        setTextColor(colour(R.attr.editText))
+        setTextColor(getColor(R.color.logo_white))
     }
 
-    private fun softText(content: String) = text(content, 14f).apply { setTextColor(colour(R.attr.editTextSoft)) }
+    private fun softText(content: String) = text(content, 14f).apply { setTextColor(getColor(R.color.logo_soft_white)) }
 
     /**
      * [title] and [hint] on two lines, as [R.string.two_lines] joins them: the hint at 14 sp in the soft
@@ -1132,7 +1130,7 @@ open class EditActivity : Activity() {
         val full = SpannableString(getString(R.string.two_lines, title, hint))
         val from = title.length + 1
         full.setSpan(RelativeSizeSpan(14f / 16f), from, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        full.setSpan(ForegroundColorSpan(colour(R.attr.editTextSoft)), from, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        full.setSpan(ForegroundColorSpan(getColor(R.color.logo_soft_white)), from, full.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return full
     }
 

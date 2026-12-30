@@ -19,7 +19,7 @@ private const val DAY_MILLIS = 86_400_000L
 private const val DAY_MINUTES = 24 * 60
 
 /** The longest time left that is shown: 23h59m. */
-private const val MAX_MINUTES_LEFT = 24 * 60 - 1
+private const val MAX_MINUTES_LEFT = DAY_MINUTES - 1
 
 /** One occurrence of an event, as the calendar storage has it. */
 data class CalendarEvent(

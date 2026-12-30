@@ -6,15 +6,7 @@ import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.widget.RadioButton
 
-// The choice buttons the Edit screen builds in code, and the colour readers both screens share.
-// The colours come from the theme's edit… attributes.
-
-/** Returns the colour of a theme attribute, such as one of the edit… colours. */
-fun Context.colour(attribute: Int): Int = obtainStyledAttributes(intArrayOf(attribute)).let {
-    val color = it.getColor(0, 0)
-    it.recycle()
-    color
-}
+// The choice buttons the Edit screen builds in code, and the helpers that screen's parts share
 
 /** Returns the drawable of a theme attribute, such as the ripple behind a button. */
 fun Context.selectable(attribute: Int): Drawable = obtainStyledAttributes(intArrayOf(attribute)).let {
@@ -37,7 +29,7 @@ fun Context.addChoices(flow: FlowLayout, names: List<String>, chosen: Int, pick:
         button.apply {
             buttonDrawable = null
             setBackgroundResource(R.drawable.edit_choice)
-            setTextColor(stateColours(android.R.attr.state_checked, colour(R.attr.editAccent), colour(R.attr.editTextSoft)))
+            setTextColor(stateColours(android.R.attr.state_checked, getColor(R.color.logo_orange), getColor(R.color.logo_soft_white)))
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(dp(14), dp(4), dp(14), dp(4))

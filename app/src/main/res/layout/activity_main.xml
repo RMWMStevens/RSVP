@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The ID lets Android restore the scroll position -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/app_scroll"
@@ -8,14 +9,12 @@
     android:fitsSystemWindows="true">
 
     <LinearLayout
-        android:id="@+id/app_column"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- The name, with the app's icon beside it; styleScreen shows the icon -->
+        <!-- The name, with the app's icon beside it -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -23,21 +22,16 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/app_icon"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
                 android:layout_marginEnd="2dp"
                 android:importantForAccessibility="no"
-                android:src="@mipmap/ic_launcher"
-                android:visibility="gone" />
+                android:src="@mipmap/ic_launcher" />
 
-            <!-- The name and the version, each under the other; styleScreen sets this column to START.
-                 The title's padding gives its glow room -->
+            <!-- The name and the version, each under the other. The title's padding gives its glow room -->
             <LinearLayout
-                android:id="@+id/app_names"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <TextView
@@ -48,7 +42,9 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="@string/app_name"
-                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                    android:textAppearance="?android:attr/textAppearanceLarge"
+                    android:fontFamily="@font/chakra_petch"
+                    android:textSize="28sp" />
 
                 <TextView
                     android:id="@+id/version"
@@ -61,9 +57,8 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- The line under the header. 17 dp high with its glow; styleScreen shows it -->
+        <!-- The line under the header. 17 dp high with its glow -->
         <ImageView
-            android:id="@+id/app_rule"
             android:layout_width="match_parent"
             android:layout_height="17dp"
             android:layout_marginStart="2dp"
@@ -72,8 +67,7 @@
             android:layout_marginBottom="6dp"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
-            android:src="@drawable/header_line_logo"
-            android:visibility="gone" />
+            android:src="@drawable/header_line_logo" />
 
         <!-- The placed widgets, a card each (app_widget_card.xml). This heading and the one of the steps
              only show when there is a widget -->
@@ -111,7 +105,6 @@
             android:id="@+id/step_access_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
             android:orientation="horizontal">
 
             <TextView
@@ -149,7 +142,7 @@
             android:id="@+id/step_keep_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
@@ -205,7 +198,7 @@
             android:id="@+id/step_widget_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
@@ -229,6 +222,15 @@
                     android:textAppearance="?android:attr/textAppearanceMedium"
                     android:textColor="?android:attr/textColorPrimary" />
 
+                <TextView
+                    android:id="@+id/step_widget_by_hand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/step_widget_by_hand"
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textColor="?android:attr/textColorPrimary" />
+
                 <!-- Side by side where they fit, on a next line when they do not. FlowLayout takes no
                      child margins, so the space above the buttons is its own -->
                 <dev.roelstevens.rsvp.FlowLayout
@@ -246,6 +248,7 @@
 
                     <Button
                         android:id="@+id/add_today_widget"
+                        style="@style/Widget.Rsvp.Button.Quiet"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
@@ -258,7 +261,7 @@
             android:id="@+id/step_calendars_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
@@ -317,7 +320,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/credit_card"
+            android:background="@drawable/app_card"
             android:orientation="vertical"
             android:paddingStart="14dp"
             android:paddingTop="12dp"
@@ -351,6 +354,7 @@
 
                 <Button
                     android:id="@+id/my_website"
+                    style="@style/Widget.Rsvp.Button.Quiet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:drawableStart="@drawable/globe_icon"
@@ -360,6 +364,7 @@
 
                 <Button
                     android:id="@+id/my_github"
+                    style="@style/Widget.Rsvp.Button.Quiet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:drawableStart="@drawable/github_icon"
@@ -374,7 +379,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/credit_card"
+            android:background="@drawable/app_card"
             android:orientation="vertical"
             android:paddingStart="14dp"
             android:paddingTop="12dp"
@@ -415,6 +420,7 @@
 
                 <Button
                     android:id="@+id/original_widget"
+                    style="@style/Widget.Rsvp.Button.Quiet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/original_widget_play"
@@ -423,6 +429,7 @@
 
                 <Button
                     android:id="@+id/super_agenda"
+                    style="@style/Widget.Rsvp.Button.Quiet"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/super_agenda_play"
@@ -433,7 +440,6 @@
 
         <!-- The privacy promise, last on the screen, in the soft colour -->
         <TextView
-            android:id="@+id/app_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"

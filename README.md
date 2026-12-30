@@ -8,7 +8,7 @@ I built it because the calendar widget I used for years no longer seems to be up
 
 ## How it behaves
 
-An event that's on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A tap on an event opens that event, a message about access opens RSVP, "Tap to pick your calendars" opens the settings, and a tap anywhere else but the label button opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says there's none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. It follows what the phone's own calendar sync brings. Decisions: [`docs/decisions/`](docs/decisions/README.md).
+An event that's on shows its time left, unless the widget's settings turn that off, and one with a location shows it under its title. A title, location or calendar name longer than 50 characters is cut, with "…" at the end. A tap on an event opens that event, a message about access opens RSVP, "Tap to pick your calendars" opens the settings, and a tap anywhere else but the label button opens Google Calendar. When Google Calendar is off or not installed, a tap that would open it opens the same day or event in another calendar app, or says there's none. The widget redraws when an event starts or ends, each minute while it shows a time left, at midnight, after a change in the calendars, the clock, the time zone, the language, or the text or display size, and after a restart. It follows what the phone's own calendar sync brings. Decisions: [`docs/decisions/`](docs/decisions/README.md).
 
 ## Settings
 
@@ -33,17 +33,17 @@ A new widget is 4 x 5 cells. You can resize it down to one row and two columns, 
 | from 600 dp wide | two lists: what is on and the first day left, later days right |
 | lower than `155 + 45 x text scale` dp (200 dp at normal text) | no date, label button or location; the first day heading names the filter |
 
-The text scale, and the text size in this file's 130%, is the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
+In this file, text scale and text size (as in "130% text size") both mean the phone's font size times **Text size of events**. From 130% a location gets two lines at any width.
 
 With the place of the time on Right, the time stands above the title instead when there's no room for it at the right: in a list under 220 dp wide, under 280 dp with the length, or from 130% text. The today widget keeps the time at the right end of its one line; under 280 dp wide with the length on, only the start shows there, so the time stays on one line. With the time at the right, a row with a one-line title and no location is 44 dp tall at the start values, with the space around it. With Right the whole row opens the event.
 
 In the top bar a date that doesn't fit loses its weekday, then gets smaller. Where a long label leaves it no room, the date is left out.
 
-On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each size that needs its own layout, and Android picks one. The narrowest size is always drawn, then the current screen's size, then the others. Each size is kept while the update stays within 400 KB; one that would pass the limit is dropped, so a later size can still fit. From about 0.5 MB one update can make Android drop the home screen as listener, and then no app's widgets update. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
+On a tablet or a fold, where the launcher tells the sizes of several screens or rotations, an update holds a drawing for each of those sizes, and Android picks one. Sizes with the same layout get the same drawing, made for the narrowest of them, so on a wider one some texts are cut a bit early. The narrowest size is always drawn, then the current screen's size, then each other layout, then the remaining sizes. Each size is kept while the update stays within 400 KB; one that would pass the limit is dropped, so a later size can still fit. From about 0.5 MB one update can make Android drop the home screen as listener, and then no app's widgets update. A launcher that tells only the current size (seen on a Samsung Galaxy Tab S7 FE) has RSVP draw again after a turn.
 
 ## RSVP today
 
-A second widget with only today's events, one line per event: the time, then the title. With the place of the time on Right, the title comes first and the time stands at the right end of the line. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that's over says "Ended". It has no date, refresh button, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
+A second widget with only today's events, one line per event: the time, then the title. With the place of the time on Right, the title comes first and the time stands at the right end of the line. With the time setting on Automatic (the default) the time is "All day", the time left or the start time. With today's ended events on, an event that's over says "Ended". It has no date, label button or location line. An event opens that event; free space and "No more events today" open Google Calendar.
 
 A new one is 4 x 2 cells. You can resize it down to one row and two columns, and up to the whole page. Narrower than 220 dp, or from 130% text size, each event takes the first widget's two lines, under 220 dp as a narrow row. It redraws together with the first widget. Add it with **Add today widget** in the app.
 

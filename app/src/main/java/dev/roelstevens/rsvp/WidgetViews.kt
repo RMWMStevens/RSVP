@@ -134,11 +134,14 @@ fun drawTodayWidget(
  * screen gives. Android picks from them by itself. [keptSizes] decides which sizes stay in the update:
  * each is kept while the update stays within [MAX_UPDATE_BYTES], measured on the parcel the update writes;
  * a size that would pass the limit is dropped, and the next is tried against the sizes kept so far. The
- * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them.
+ * first size always stays. [draw] puts its images in the map it gets, so that the drawings share them. Sizes
+ * drawn at the same [WidgetSize] are drawn once and get a copy each: Android writes the size on the views.
  */
 fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any, Bitmap>) -> WidgetDrawing): WidgetDrawing {
     val images = LinkedHashMap<Any, Bitmap>()
     val drawn = HashMap<SizeF, WidgetDrawing>()
+    // Only drawings that stay: a dropped one's images leave the map again
+    val made = HashMap<WidgetSize, WidgetDrawing>()
     val entries = sizes.entries.toList()
     // The bytes of a set of sizes do not change once its sizes are drawn, so each set is measured once
     val measured = HashMap<List<Int>, Int>()
@@ -148,12 +151,15 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any
     var kept = emptyList<Int>()
     for ((index, entry) in entries.withIndex()) {
         val before = LinkedHashMap(images)
-        drawn[entry.key] = draw(entry.value, images)
+        drawn[entry.key] = made[entry.value]?.let { WidgetDrawing(RemoteViews(it.views), it.imageBytes, it.events, it.sizes) }
+            ?: draw(entry.value, images)
         // keptSizes tries the sizes in order and measures the same drawings at every step, so its verdict
         // for an earlier size is the same each time. Only the new size's verdict is used here, to roll
         // back a dropped size's images before the next size is drawn
         kept = keptSizes(index + 1, ::measure)
-        if (index !in kept) {
+        if (index in kept) {
+            made[entry.value] = drawn.getValue(entry.key)
+        } else {
             // This size would push the update over the limit: drop the images only it added
             images.clear()
             images.putAll(before)
@@ -168,12 +174,16 @@ fun drawEach(sizes: Map<SizeF, WidgetSize>, draw: (WidgetSize, LinkedHashMap<Any
     )
 }
 
-/** The bytes the update of [drawings] writes to a parcel, as `log` in CalendarWidgetProvider measures it. */
-private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int {
+/** Returns the bytes this update writes to a parcel. */
+internal fun RemoteViews.parcelBytes(): Int {
     val parcel = Parcel.obtain()
-    RemoteViews(drawings.mapValues { it.value.views }).writeToParcel(parcel, 0)
+    writeToParcel(parcel, 0)
     return parcel.dataSize().also { parcel.recycle() }
 }
+
+/** Returns the bytes the update of [drawings] writes to a parcel. */
+private fun updateBytes(drawings: Map<SizeF, WidgetDrawing>): Int =
+    RemoteViews(drawings.mapValues { it.value.views }).parcelBytes()
 
 private class WidgetPainter(
     private val context: Context,
@@ -413,7 +423,9 @@ private class WidgetPainter(
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = chakraFont(context)
         val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
-        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, style.dateHalo(look.background)))
+        val halo = style.dateHalo(look.background)
+        val date = textImage(context, images, text, size, DATE_SPACING, TEXT, px(room), shadow, halo)
+        views.setImageViewBitmap(R.id.date_image, date)
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
@@ -668,7 +680,7 @@ private class WidgetPainter(
         // up to whole pixels: Android cuts margins down to whole pixels, so the card's minimum alone can
         // leave the row just under 44 dp
         if (right && !oneLine) {
-            views.setInt(R.id.row, "setMinimumHeight", ceil(44f * context.resources.displayMetrics.density).toInt())
+            views.setInt(R.id.row, "setMinimumHeight", ceil(ROW_DP * context.resources.displayMetrics.density).toInt())
         } else {
             views.setInt(R.id.row, "setMinimumHeight", 0)
         }
@@ -905,11 +917,7 @@ private class WidgetPainter(
         return text
     }
 
-    private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
-        return textImage(context, images, text, sizeSp, spacing, color, px(maxWidthDp), shadow, halo)
-    }
-
-    private fun px(dp: Int): Int = context.px(dp.toFloat())
+    private fun px(dp: Int): Int = context.dp(dp)
 
     private fun date(day: LocalDate): String = day.format(dates)
 

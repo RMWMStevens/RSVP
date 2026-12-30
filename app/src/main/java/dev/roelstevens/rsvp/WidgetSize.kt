@@ -33,6 +33,9 @@ fun dateRoom(
     besideDp: Int = if (SHOW_REFRESH) BESIDE_DATE_DP else BESIDE_DATE_NO_REFRESH_DP,
 ): Int = widthDp - besideDp - labelDp
 
+/** The least height of a row that takes a tap, in dp. */
+const val ROW_DP = 44f
+
 /** The height a row needs to be tapped is 44 dp. Android cuts margins down to whole pixels, so keep 1 dp spare. */
 private const val TARGET_DP = 45
 
@@ -149,7 +152,7 @@ fun showsLength(oneLine: Boolean, widthDp: Int, textScale: Float, time: TimeSett
  * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
  * together: the row with its gaps is 44 dp, and the whole row takes the event's tap.
  */
-fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
+fun rightCardHeightDp(gaps: Float): Float = ROW_DP - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1
@@ -179,9 +182,10 @@ class ImageBudget(private val cap: Long) {
 
 /**
  * The most bytes one widget update may hold. From about 0.5 MB one update can make Android drop the home
- * screen as listener, and then the widgets of all apps stop updating; over 1 MB the update call fails. One
- * size measures at most 333,104 bytes (100 events with the longest texts), so this stays well under 0.5 MB
- * with room for one such size.
+ * screen as listener, and then the widgets of all apps stop updating; over 1 MB the update call fails. The
+ * largest size measured was 333,104 bytes (the test phone, 100 events with the longest texts), so this stays
+ * under 0.5 MB with room for one such size. The text images grow with the screen's density, so a denser
+ * screen measures more.
  */
 const val MAX_UPDATE_BYTES = 400 * 1024
 
@@ -207,12 +211,18 @@ fun keptSizes(sizeCount: Int, measure: (List<Int>) -> Int): List<Int> {
     return kept
 }
 
+/** The most sizes that Android takes in one update. */
+private const val MAX_SIZES = 16
+
 /**
- * Returns the indices of the sizes to draw, in the order to add them. The narrowest comes first: Android can
- * show its layout on any screen that is tall enough, also after a fold or turn the home screen does not tell
- * RSVP about. Then the current screen's size, the widest that fits [screenWidthDp], then the others from
- * narrow to wide. A size that would draw the same as one already picked is left out, as [needDrawingEach]
- * compares them.
+ * Returns the size to draw for each of [sizes], by its index, in the order to add them. Sizes that draw the
+ * same, as [needDrawingEach] compares them, are all drawn at the narrowest of them. Each still goes in the
+ * update under its own size: Android shows the nearest size that fits, which else can be another layout.
+ *
+ * One size of each layout comes first: the narrowest size, which Android can show on any screen that is tall
+ * enough, also after a fold or turn the home screen does not tell RSVP about. Then the current screen's size,
+ * the widest that fits [screenWidthDp], then the other layouts from narrow to wide. The rest follow, so that
+ * they are dropped first when the update gets too large.
  */
 fun pickSizes(
     sizes: List<WidgetSize>,
@@ -220,14 +230,15 @@ fun pickSizes(
     todayWidget: Boolean,
     textScale: Float,
     time: TimeSetting,
-): List<Int> {
+): Map<Int, WidgetSize> {
     val byWidth = sizes.indices.sortedBy { sizes[it].widthDp }
     val current = sizes.indices.filter { sizes[it].widthDp <= screenWidthDp }.maxByOrNull { sizes[it].widthDp }
     val order = (listOfNotNull(byWidth.firstOrNull(), current) + byWidth).distinct()
-    val picked = mutableListOf<Int>()
-    val keys = HashSet<List<Boolean>>()
-    for (index in order) {
-        if (keys.add(drawingKey(sizes[index], todayWidget, textScale, time))) picked += index
-    }
-    return picked
+    val layouts = order.groupBy { drawingKey(sizes[it], todayWidget, textScale, time) }.values
+    val drawnAt = layouts.flatMap { same ->
+        val narrowest = same.map { sizes[it] }.minBy { it.widthDp }
+        same.map { it to narrowest }
+    }.toMap()
+    return (layouts.map { it.first() } + layouts.flatMap { it.drop(1) }).take(MAX_SIZES)
+        .associateWith { drawnAt.getValue(it) }
 }

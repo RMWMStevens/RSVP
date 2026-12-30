@@ -35,6 +35,7 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
             scaleType = ImageView.ScaleType.CENTER
             contentDescription = context.getString(R.string.more_about, about)
             layoutParams = LinearLayout.LayoutParams(context.dp(44), context.dp(44))
+            foreground = context.getDrawable(R.drawable.focus_ring)
             setOnClickListener { setOpen(!open) }
         }
         box.apply {
@@ -42,7 +43,7 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
             visibility = View.GONE
             background = GradientDrawable().apply {
                 cornerRadius = context.dp(12).toFloat()
-                setColor(withAlpha(context.colour(R.attr.editText), if (context.isDark()) 0x1A else 0x14))
+                setColor(withAlpha(context.getColor(R.color.logo_white), 0x1A))
             }
             setPadding(context.dp(14), context.dp(10), context.dp(14), context.dp(10))
         }
@@ -50,7 +51,7 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
             box.addView(TextView(context).apply {
                 text = line
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                setTextColor(context.colour(R.attr.editText))
+                setTextColor(context.getColor(R.color.logo_white))
                 setLineSpacing(0f, 1.4f)
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 if (index > 0) topMargin = context.dp(8)
@@ -75,10 +76,10 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         box.visibility = if (now) View.VISIBLE else View.GONE
         button.setImageResource(if (now) R.drawable.info_icon_open else R.drawable.info_icon)
         button.imageTintList =
-            ColorStateList.valueOf(button.context.colour(if (now) R.attr.editAccent else R.attr.editTextSoft))
+            ColorStateList.valueOf(button.context.getColor(if (now) R.color.logo_orange else R.color.logo_soft_white))
         val ripple = button.context.selectable(android.R.attr.selectableItemBackgroundBorderless)
         button.background = if (now) {
-            // The faint fill inside the ring, under the ripple that shows a press and the keyboard focus
+            // The faint fill inside the ring, under the ripple that shows a press
             LayerDrawable(arrayOf(faintFill(button.context), ripple)).apply {
                 setLayerInset(0, button.context.dp(6), button.context.dp(6), button.context.dp(6), button.context.dp(6))
             }
@@ -88,14 +89,11 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
         button.stateDescription = button.context.getString(if (now) R.string.info_open else R.string.info_closed)
     }
 
-    /** The faint accent fill of an open (i): stronger on a dark screen, as in the mockup. */
+    /** The faint accent fill of an open (i). */
     private fun faintFill(context: Context) = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(withAlpha(context.colour(R.attr.editAccent), if (context.isDark()) 0x29 else 0x1A))
+        setColor(withAlpha(context.getColor(R.color.logo_orange), 0x29))
     }
-
-    /** Whether the screen's text is light, so its background is dark. */
-    private fun Context.isDark() = luminance(colour(R.attr.editText)) > 0.5
 
     private fun withAlpha(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
 }

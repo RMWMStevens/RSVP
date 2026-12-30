@@ -242,34 +242,45 @@ class WidgetSizeTest {
         widgetSize(850, 558, 1f),
     )
 
+    /** The picked sizes of [sizes] on a screen [screenWidthDp] wide: each index with the width it is drawn at. */
+    private fun picked(sizes: List<WidgetSize>, screenWidthDp: Int): List<Pair<Int, Int>> =
+        pickSizes(sizes, screenWidthDp, todayWidget = false, textScale = 1f, TimeSetting())
+            .map { it.key to it.value.widthDp }
+
     @Test
-    fun pickSizes_unfolded_keepsTheNarrowestAndTheCurrentScreen() {
+    fun pickSizes_unfolded_putsTheCurrentScreenSecond() {
         // On the unfolded screen (880 dp) all four sizes fit; the narrowest stays for when the phone folds
-        assertEquals(listOf(0, 3), pickSizes(foldSizes, screenWidthDp = 880, todayWidget = false, textScale = 1f, TimeSetting()))
+        assertEquals(listOf(0 to 350, 3 to 640, 2 to 640, 1 to 640), picked(foldSizes, screenWidthDp = 880))
     }
 
     @Test
-    fun pickSizes_folded_keepsTheNarrowestAndTheNextSize() {
-        // On the folded screen (400 dp) only 350 dp fits; the next size kept is the narrowest wide one
-        assertEquals(listOf(0, 2), pickSizes(foldSizes, screenWidthDp = 400, todayWidget = false, textScale = 1f, TimeSetting()))
+    fun pickSizes_folded_keepsTheNarrowestAndThenTheWideOnes() {
+        // On the folded screen (400 dp) only 350 dp fits
+        assertEquals(listOf(0 to 350, 2 to 640, 1 to 640, 3 to 640), picked(foldSizes, screenWidthDp = 400))
     }
 
     @Test
-    fun pickSizes_turned_keepsTheNarrowestAndTheCurrentScreen() {
-        // Turned, the screen is 800 dp wide and 750 dp is the widest size that fits
-        assertEquals(listOf(0, 1), pickSizes(foldSizes, screenWidthDp = 800, todayWidget = false, textScale = 1f, TimeSetting()))
+    fun pickSizes_turnedSizesOfOtherHeights_eachKeepsItsOwnSize() {
+        // Sent only for the lowest of the wide ones, 640 x 700 dp would get the 350 dp layout: it is nearer
+        val sizes = listOf(widgetSize(350, 700, 1f), widgetSize(750, 330, 1f), widgetSize(640, 700, 1f), widgetSize(850, 500, 1f))
+        assertEquals(listOf(0 to 350, 2 to 640, 1 to 640, 3 to 640), picked(sizes, screenWidthDp = 700))
     }
 
     @Test
-    fun pickSizes_sizesThatDrawTheSame_collapseToOne() {
-        // 640 and 750 dp both draw two lists with a header: one drawing serves both
-        val sizes = listOf(widgetSize(640, 558, 1f), widgetSize(750, 558, 1f))
-        assertEquals(listOf(0), pickSizes(sizes, screenWidthDp = 880, todayWidget = false, textScale = 1f, TimeSetting()))
+    fun pickSizes_twoSizesOfEachLayout_putsOneOfEachFirst() {
+        val sizes = listOf(350, 360, 640, 750).map { widgetSize(it, 558, 1f) }
+        assertEquals(listOf(0 to 350, 3 to 640, 1 to 350, 2 to 640), picked(sizes, screenWidthDp = 880))
+    }
+
+    @Test
+    fun pickSizes_moreSizesThanAndroidTakes_keepsSixteen() {
+        val sizes = (0 until 20).map { widgetSize(300 + it, 558, 1f) }
+        assertEquals(16, picked(sizes, screenWidthDp = 880).size)
     }
 
     @Test
     fun pickSizes_noSizes_isEmpty() {
-        assertEquals(emptyList<Int>(), pickSizes(emptyList(), screenWidthDp = 400, todayWidget = false, textScale = 1f, TimeSetting()))
+        assertEquals(emptyList<Pair<Int, Int>>(), picked(emptyList(), screenWidthDp = 400))
     }
 
     @Test
@@ -279,7 +290,7 @@ class WidgetSizeTest {
 
     @Test
     fun keepSize_secondWorstCaseSize_isDropped() {
-        // One size measures at most 333,104 bytes with the longest texts; two of them pass the limit
+        // The largest size measured was 333,104 bytes (the longest texts); two of them pass the limit
         assertFalse(keepSize(keptCount = 1, bytesAfter = 666_208))
     }
 

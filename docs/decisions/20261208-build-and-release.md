@@ -1,6 +1,6 @@
 # Build and release
 
-Source: the features "Walking skeleton", "Resize to any reasonable size" and "Copyright notice and public readiness", and the health check of 2026-12-23. Only Roel's decisions are here.
+Source: the features "Walking skeleton", "Resize to any reasonable size", "Copyright notice and public readiness" and "Maintenance pass 2026-12-30", and the health check of 2026-12-23. Only Roel's decisions are here.
 
 ## 1. What is the app written in?
 
@@ -32,7 +32,7 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 
 ## 4. Which phone gets which builds?
 
-**Decision:** every test build goes to the ASUS Zenfone 9; the Pixel 11 gets only releases (Roel, 2026-12-08, from a note line).
+**Decision:** every test build goes to the ASUS Zenfone 9; the Pixel 9 Pro gets only releases (Roel, 2026-12-08, from a note line).
 
 **Alternatives:** Not recorded, to fill in with Roel.
 
@@ -121,3 +121,13 @@ Source: the features "Walking skeleton", "Resize to any reasonable size" and "Co
 - **Not shrunk, as before:** 2.46 MB, most of it the Kotlin library.
 
 **Why:** a smaller APK downloads and installs faster; the mapping file keeps crash reports readable. **Undo:** easy: turn R8 off.
+
+## 13. Does the script that measures contrast in screenshots stay?
+
+**Decision:** no, it is deleted (Roel, 2026-12-30, from the autopilot question).
+
+**Alternatives**
+- **Delete it (chosen):** the colours are already checked by a test.
+- **Keep it and fix its folder:** it still fits only the screenshots of 2026-12-25.
+
+**Why:** it pointed at a folder on one PC and fitted one set of pictures. **Undo:** easy: take it from the history.

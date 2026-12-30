@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The GitHub mark, after the mockup's path. White: GitHub allows its logo on a button to your own
-     profile only in white or black (brand.github.com/foundations/logo) -->
+<!-- The GitHub mark. White: GitHub allows its logo on a button to your own profile only in white or
+     black (brand.github.com/foundations/logo) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="18dp"
     android:height="18dp"

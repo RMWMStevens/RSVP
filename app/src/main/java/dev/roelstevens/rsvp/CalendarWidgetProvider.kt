@@ -14,7 +14,6 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.Parcel
 import android.os.SystemClock
 import android.provider.CalendarContract
 import android.util.Log
@@ -96,9 +95,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * A widget got another size. In the first widget, the height and the width pick the layout and the drawn
-     * texts wrap at the width. In the today widget, the width picks one or two lines per event and narrow
-     * rows, and how wide a one-line row's time can get.
+     * A widget got another size. In the first widget, the height and the width pick the layout, the drawn
+     * texts wrap at the width, and the width says whether the time has room at the right of the title. In the
+     * today widget, the width picks one or two lines per event and narrow rows, how wide a one-line row's
+     * time can get, and whether it shows the length.
      */
     override fun onAppWidgetOptionsChanged(
         context: Context,
@@ -288,8 +288,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
 
         /**
-         * Returns the sizes, in dp, that the home screen can give the widget, in the order to draw them (see
-         * [pickSizes]), keyed by the size in dp that the home screen gives.
+         * Returns the size to draw for each size in dp that the home screen can give the widget, in the order
+         * to draw them (see [pickSizes]).
          */
         private fun launcherSizes(
             context: Context,
@@ -303,8 +303,7 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
             val screenWidth = context.resources.configuration.screenWidthDp
             val widgetSizes = sizes.map { widgetSize(it.width.toInt(), it.height.toInt(), textScale) }
-            return pickSizes(widgetSizes, screenWidth, todayWidget, textScale, time)
-                .associate { index -> sizes[index] to widgetSizes[index] }
+            return pickSizes(widgetSizes, screenWidth, todayWidget, textScale, time).mapKeys { sizes[it.key] }
         }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray, ring: Boolean = false) {
@@ -321,7 +320,8 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
                 all.associateWith { loadWidget(store, data, it, now, zone) }
             } catch (e: Exception) {
                 // Without the list no next change can be computed: try again soon, so a failed read does not
-                // leave the widgets without a redraw, but an earlier redraw the standing alarm had set stays
+                // leave the widgets without a redraw. An earlier redraw of the standing alarm stays, and so
+                // does the second read after a refresh
                 logFailure("Reading the calendars failed", e)
                 // The read can take long: an alarm that came due meanwhile has fired, so count from the failure
                 val failedAt = System.currentTimeMillis()
@@ -365,16 +365,13 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
 
         /** Logs the widget's size, the size of the update and how long loading and drawing it took. */
         fun log(id: Int, look: Look, drawing: WidgetDrawing, millis: Long) {
-            val parcel = Parcel.obtain()
-            drawing.views.writeToParcel(parcel, 0)
             val sizes = drawing.sizes.joinToString(" + ") { "${it.widthDp} dp wide${if (it.low) ", low" else ""}" }
             Log.d(
                 "RSVP",
                 "Update of widget $id, $sizes: " +
                     "${look.style} ${look.background}%, ${drawing.events} events, " +
-                    "${parcel.dataSize()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
+                    "${drawing.views.parcelBytes()} bytes, ${drawing.imageBytes} image bytes, $millis ms",
             )
-            parcel.recycle()
         }
 
         private fun showRing(context: Context, ring: Boolean) {
