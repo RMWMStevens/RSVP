@@ -279,7 +279,7 @@ class WidgetSizeTest {
 
     @Test
     fun keepSize_secondWorstCaseSize_isDropped() {
-        // One size measures at most 333,104 bytes with the longest texts; two of them pass the limit
+        // The largest size measured was 333,104 bytes (the longest texts); two of them pass the limit
         assertFalse(keepSize(keptCount = 1, bytesAfter = 666_208))
     }
 

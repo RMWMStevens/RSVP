@@ -417,7 +417,9 @@ private class WidgetPainter(
     private fun drawnDate(views: RemoteViews, today: LocalDate, room: Int) {
         val chakra = chakraFont(context)
         val (_, text, size) = fittingDate(today, room) { text, sp -> context.textWidthDp(text, sp, DATE_SPACING, chakra) }
-        views.setImageViewBitmap(R.id.date_image, image(text, size, DATE_SPACING, TEXT, room, style.dateHalo(look.background)))
+        val halo = style.dateHalo(look.background)
+        val date = textImage(context, images, text, size, DATE_SPACING, TEXT, px(room), shadow, halo)
+        views.setImageViewBitmap(R.id.date_image, date)
     }
 
     private fun clockDate(views: RemoteViews, today: LocalDate, room: Int) {
@@ -907,10 +909,6 @@ private class WidgetPainter(
         listOf(BackgroundColorSpan(style.nowFill), ForegroundColorSpan(style.nowText), RelativeSizeSpan(0.9f))
             .forEach { text.setSpan(it, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         return text
-    }
-
-    private fun image(text: String, sizeSp: Float, spacing: Float, color: Int, maxWidthDp: Int, halo: Int = 0): Bitmap {
-        return textImage(context, images, text, sizeSp, spacing, color, px(maxWidthDp), shadow, halo)
     }
 
     private fun px(dp: Int): Int = context.dp(dp)
