@@ -28,6 +28,8 @@ fun Activity.nameDialog(
     val input = nameField().apply {
         setText(name)
         setSelectAllOnFocus(true)
+        // What a screen reader calls the field
+        hint = title
     }
     val content = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -36,7 +38,7 @@ fun Activity.nameDialog(
         addView(TextView(context).apply {
             text = note
             textSize = 14f
-            setTextColor(colour(R.attr.editTextSoft))
+            setTextColor(getColor(R.color.logo_soft_white))
         })
     }
     val builder = AlertDialog.Builder(this)

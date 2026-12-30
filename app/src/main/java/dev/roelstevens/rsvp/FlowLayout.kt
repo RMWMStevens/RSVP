@@ -20,8 +20,9 @@ class FlowLayout @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val inside = width - paddingStart - paddingEnd
+        // The whole width: measureChild takes the padding off itself
         children().forEach {
-            measureChild(it, MeasureSpec.makeMeasureSpec(inside, MeasureSpec.AT_MOST), heightMeasureSpec)
+            measureChild(it, MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), heightMeasureSpec)
         }
         setMeasuredDimension(width, paddingTop + place(inside) { _, _, _ -> } + paddingBottom)
     }
