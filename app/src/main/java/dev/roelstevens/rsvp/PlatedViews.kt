@@ -341,11 +341,7 @@ class PlatedViews(
             }
         }
 
-        // What stands before the title, and what at the end of its first line. Both places are set, as a row
-        // is drawn over an earlier one
-        val none = RowTime(null, null)
-        val before = if (timeAtRight) none else event.shown
-        val atEnd = if (timeAtRight) event.shown else none
+        val (before, atEnd) = places(event.shown, timeAtRight)
         // The column has the time already: the line above the title then only has the label
         val time = before.time.takeIf { !column }
         // Without room for both on one line, the label goes under the time
@@ -374,6 +370,15 @@ class PlatedViews(
     }
 
     /**
+     * Returns what stands before the title, and what at the end of its first line. The caller sets both
+     * places, as a row is drawn over an earlier one.
+     */
+    private fun places(shown: RowTime, atRight: Boolean): Pair<RowTime, RowTime> {
+        val none = RowTime(null, null)
+        return if (atRight) none to shown else shown to none
+    }
+
+    /**
      * Returns whether [time] and [label] fit on one line of a row that is not narrow and has no time column, in
      * a list of [widthDp].
      */
@@ -393,12 +398,7 @@ class PlatedViews(
         textSize(views, R.id.time, DETAIL_SP)
         textSize(views, R.id.time_right, DETAIL_SP)
         textSize(views, R.id.title, TITLE_SP)
-        // What stands before the title, and what at the end of the line. Both places are set, as a row is
-        // drawn over an earlier one
-        val none = RowTime(null, null)
-        val before = if (timeAtRight) none else event.shown
-        val atEnd = if (timeAtRight) event.shown else none
-        views.show(R.id.time_line, true)
+        val (before, atEnd) = places(event.shown, timeAtRight)
         // On a stub the label is plain text in the stub's colour
         val time = if (plates.stub) listOfNotNull(before.time, before.label).joinToString("  ") else before.time.orEmpty()
         label(views, R.id.label, before.label.takeIf { !plates.stub }, event.today, after = time.isNotEmpty())
@@ -429,7 +429,6 @@ class PlatedViews(
         views.show(R.id.time_line_right, timeAtRight)
         views.show(R.id.time_right, atEnd.time != null)
         views.setTextViewText(R.id.time_right, styled(atEnd.time.orEmpty(), plates.textFont))
-        views.setInt(R.id.time_right, "setBackgroundResource", 0)
         views.setColor(R.id.time_right, "setTextColor", if (event.today) colors.detail else colors.detailLater)
         views.setViewPadding(R.id.time_right, 0, px(padding.top), 0, px(padding.bottom))
         label(views, R.id.label_right, atEnd.label, event.today, after = atEnd.time != null)

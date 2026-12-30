@@ -95,9 +95,10 @@ open class CalendarWidgetProvider : AppWidgetProvider() {
     }
 
     /**
-     * A widget got another size. In the first widget, the height and the width pick the layout and the drawn
-     * texts wrap at the width. In the today widget, the width picks one or two lines per event and narrow
-     * rows, and how wide a one-line row's time can get.
+     * A widget got another size. In the first widget, the height and the width pick the layout, the drawn
+     * texts wrap at the width, and the width says whether the time has room at the right of the title. In the
+     * today widget, the width picks one or two lines per event and narrow rows, how wide a one-line row's
+     * time can get, and whether it shows the length.
      */
     override fun onAppWidgetOptionsChanged(
         context: Context,

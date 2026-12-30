@@ -2,9 +2,8 @@ package dev.roelstevens.rsvp
 
 import kotlin.math.pow
 
-// How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of what
-// the widget draws; only the line under the top bar is an image from res. The styles with plates are in
-// Plates.kt.
+// How each style looks. Plain Kotlin with ARGB colours, so a unit test can calculate the contrast of the
+// texts. The images (glow, lines, pill, background) are in res. The styles with plates are in Plates.kt.
 
 /**
  * The default background colour of the styles without plates, at the opacity of the background setting.

@@ -33,6 +33,9 @@ fun dateRoom(
     besideDp: Int = if (SHOW_REFRESH) BESIDE_DATE_DP else BESIDE_DATE_NO_REFRESH_DP,
 ): Int = widthDp - besideDp - labelDp
 
+/** The least height of a row that takes a tap, in dp. */
+const val ROW_DP = 44f
+
 /** The height a row needs to be tapped is 44 dp. Android cuts margins down to whole pixels, so keep 1 dp spare. */
 private const val TARGET_DP = 45
 
@@ -149,7 +152,7 @@ fun showsLength(oneLine: Boolean, widthDp: Int, textScale: Float, time: TimeSett
  * Returns the minimum height in dp of a card with the time on the right, with [gaps] dp above and below it
  * together: the row with its gaps is 44 dp, and the whole row takes the event's tap.
  */
-fun rightCardHeightDp(gaps: Float): Float = 44f - gaps
+fun rightCardHeightDp(gaps: Float): Float = ROW_DP - gaps
 
 /** Returns how many lines a location gets: with large text or in a narrow row, one line shows little of it. */
 fun locationLines(textScale: Float, narrow: Boolean): Int = if (narrow || textScale >= LARGE_TEXT) 2 else 1

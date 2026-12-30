@@ -674,7 +674,7 @@ private class WidgetPainter(
         // up to whole pixels: Android cuts margins down to whole pixels, so the card's minimum alone can
         // leave the row just under 44 dp
         if (right && !oneLine) {
-            views.setInt(R.id.row, "setMinimumHeight", ceil(44f * context.resources.displayMetrics.density).toInt())
+            views.setInt(R.id.row, "setMinimumHeight", ceil(ROW_DP * context.resources.displayMetrics.density).toInt())
         } else {
             views.setInt(R.id.row, "setMinimumHeight", 0)
         }
