@@ -55,6 +55,9 @@ private const val PANEL_SHARE_TALL = 0.91f
 private const val LARGE_TEXT = 1.5f
 private const val SHORT_SCREEN_DP = 600
 
+/** How far a row with a focus ring reaches out to the start of the others, in dp. The panel's padding holds it. */
+private const val ROW_REACH = 12
+
 private enum class Tab(val title: Int) { CALENDARS(R.string.calendars), LOOK(R.string.tab_look), EVENTS(R.string.tab_events) }
 
 /**
@@ -201,10 +204,17 @@ open class EditActivity : Activity() {
         fixed.addView(tabBar(large))
         fixed.addView(View(this).apply { setBackgroundColor(getColor(R.color.logo_outline)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
 
-        body = column().apply { setPadding(0, dp(4), 0, dp(16)) }
-        val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)
+        // The tabs' scrolled part starts ROW_REACH further out, in the panel's padding, and is padded back, so
+        // that a row's focus ring can stand clear of its text
+        panel.clipToPadding = false
+        body = column().apply {
+            setPaddingRelative(dp(ROW_REACH), dp(4), 0, dp(16))
+            clipToPadding = false
+        }
+        val rest = LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { marginStart = -dp(ROW_REACH) }
         // With large text, and with the phone on its side, the fixed part leaves the tab almost no height
         if (large || resources.configuration.screenHeightDp < SHORT_SCREEN_DP) {
+            fixed.setPaddingRelative(dp(ROW_REACH), 0, 0, 0)
             val both = column()
             both.addView(fixed)
             both.addView(body)
@@ -767,7 +777,8 @@ open class EditActivity : Activity() {
         }
         return row().apply {
             minimumHeight = dp(48)
-            setPadding(0, dp(4), dp(8), dp(4))
+            setPaddingRelative(dp(ROW_REACH), dp(4), dp(8), dp(4))
+            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { marginStart = -dp(ROW_REACH) }
             background = selectable(android.R.attr.selectableItemBackground)
             foreground = getDrawable(R.drawable.focus_ring)
             isFocusable = true
