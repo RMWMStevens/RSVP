@@ -196,6 +196,10 @@ fun flapImage(
         canvas.drawRect(box.left, height / 2f, box.right, height / 2f + dp, fold)
         start = box.right + gap
     }
-    images[key] = bitmap
-    return bitmap
+    // Shared as in textImage: a copy of a drawing then holds this same image, not a second one
+    val shared = bitmap.asShared()
+    shared.density = metrics.densityDpi
+    bitmap.recycle()
+    images[key] = shared
+    return shared
 }
