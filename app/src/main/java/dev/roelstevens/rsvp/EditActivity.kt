@@ -352,6 +352,7 @@ open class EditActivity : Activity() {
             setImageResource(R.drawable.move_panel)
             imageTintList = ColorStateList.valueOf(getColor(R.color.logo_orange))
             background = selectable(android.R.attr.selectableItemBackgroundBorderless)
+            foreground = getDrawable(R.drawable.focus_ring)
             setOnClickListener {
                 atTop = !atTop
                 placeHandle()
@@ -768,6 +769,7 @@ open class EditActivity : Activity() {
             minimumHeight = dp(48)
             setPadding(0, dp(4), dp(8), dp(4))
             background = selectable(android.R.attr.selectableItemBackground)
+            foreground = getDrawable(R.drawable.focus_ring)
             isFocusable = true
             // TalkBack reads the two lines and calls the row a button
             accessibilityDelegate = object : View.AccessibilityDelegate() {

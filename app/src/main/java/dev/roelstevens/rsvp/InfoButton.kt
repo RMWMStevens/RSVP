@@ -35,6 +35,7 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
             scaleType = ImageView.ScaleType.CENTER
             contentDescription = context.getString(R.string.more_about, about)
             layoutParams = LinearLayout.LayoutParams(context.dp(44), context.dp(44))
+            foreground = context.getDrawable(R.drawable.focus_ring)
             setOnClickListener { setOpen(!open) }
         }
         box.apply {
@@ -78,7 +79,7 @@ class InfoButton(context: Context, about: String, vararg lines: String) {
             ColorStateList.valueOf(button.context.getColor(if (now) R.color.logo_orange else R.color.logo_soft_white))
         val ripple = button.context.selectable(android.R.attr.selectableItemBackgroundBorderless)
         button.background = if (now) {
-            // The faint fill inside the ring, under the ripple that shows a press and the keyboard focus
+            // The faint fill inside the ring, under the ripple that shows a press
             LayerDrawable(arrayOf(faintFill(button.context), ripple)).apply {
                 setLayerInset(0, button.context.dp(6), button.context.dp(6), button.context.dp(6), button.context.dp(6))
             }
